@@ -3,6 +3,7 @@ import { initAssets, DD } from './assets.js';
 import { esc } from '../core/util.js';
 import { initPWA } from './pwa.js';
 import { initImageLoader, setImgDebug } from './imgLoader.js';
+import { loadDialogues } from '../engine/manager.js';
 
 const screens = {};
 export function registerScreen(name, mod) { screens[name] = mod; }
@@ -15,7 +16,7 @@ export const App = {
 };
 
 function loadSettings() {
-  const def = { showBigEvents: true, defaultSpeed: 1, autoSkipBigEvents: false, debugMatch: false, moveTrails: false, autoRoutine: false, communityTone: 'spicy' };
+  const def = { showBigEvents: true, defaultSpeed: 1, autoSkipBigEvents: false, debugMatch: false, moveTrails: false, autoRoutine: false, communityTone: 'spicy', dialogSpeed: 'normal', mgrMatchTalk: true };
   try { return { ...def, ...JSON.parse(localStorage.getItem('lckc.settings') || '{}') }; } catch { return def; }
 }
 export function saveSettings() { try { localStorage.setItem('lckc.settings', JSON.stringify(App.settings)); } catch { } }
@@ -32,6 +33,7 @@ export function go(name, params = {}) {
   const r = mod.render(root, params);
   if (typeof r === 'function') cleanup = r;
   fit();
+  document.dispatchEvent(new CustomEvent('app:screen', { detail: { name, params } }));
 }
 export function rerender() { go(App.current, App.params); }
 
@@ -134,6 +136,8 @@ async function boot() {
   ]);
   for (const m of mods) if (m.register) m.register(registerScreen);
   initImageLoader();
+  loadDialogues();
+  import('./manager-flow.js').then(m => m.initFlow());
   await initAssets();
   setImgDebug(!!App.settings.debugMatch);
   window.__DD = DD;

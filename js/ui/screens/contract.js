@@ -1,4 +1,5 @@
 // 계약·FA·이적 요청·은퇴·명예의 전당
+import * as flow from '../manager-flow.js';
 import { App, go, modal, toast } from '../app.js';
 import { shell } from '../layout.js';
 import { CONFIG } from '../../config.js';
@@ -71,6 +72,8 @@ function render(root) {
     saveTo('auto', st, App.rng);
     toast(`${t.name}와(과) 계약했습니다!`);
     go('contract');
+    await flow.bigEvent('contract');
+    await flow.checkTransferEvent();
   }));
   c.querySelectorAll('[data-neg]').forEach(b => b.addEventListener('click', async () => {
     const id = Number(b.dataset.neg);
@@ -78,7 +81,7 @@ function render(root) {
     const lv = await modal({ title: '연봉 협상', body: '얼마나 올려 달라고 할까요?', buttons: [{ label: `+${N.small.raise * 100}% (무난)`, value: 'small' }, { label: `+${N.mid.raise * 100}% (강하게)`, value: 'mid' }, { label: `+${N.big.raise * 100}% (도박)`, value: 'big' }, { label: '취소', value: null }] });
     if (!lv) return;
     const r = negotiate(st, App.rng, id, lv);
-    await modal({ title: '협상 결과', body: r.ok ? `구단이 수락했습니다! 새 연봉: <b class="gold">${fmtWon(r.offer.salary)}</b>${r.offer.starter ? ' (주전 보장)' : ''}` : r.withdrawn ? '<span class="neg">구단이 불쾌해하며 제안을 철회했습니다.</span>' : '구단이 인상을 거절했습니다. 기존 조건은 유효합니다.', buttons: [{ label: '확인', primary: true }] });
+    await modal({ title: '협상 결과', body: r.ok ? `구단이 수락했습니다! 새 연봉: <b class="gold">${fmtWon(r.offer.salary)}</b>${r.offer.starter ? ' (주전 보장)' : ''}${r.bonus ? `<div class="small gold" style="margin-top:6px">💬 한서아 매니저의 협상 지원 (수락 확률 +${Math.round(r.bonus * 100)}%p)</div>` : ''}` : r.withdrawn ? '<span class="neg">구단이 불쾌해하며 제안을 철회했습니다.</span>' : '구단이 인상을 거절했습니다. 기존 조건은 유효합니다.', buttons: [{ label: '확인', primary: true }] });
     go('contract');
   }));
   const req = c.querySelector('#req');

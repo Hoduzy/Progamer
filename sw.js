@@ -3,7 +3,7 @@
 // 알림의 새로고침을 누르면 SKIP_WAITING → 새 버전으로 바뀐 뒤 페이지를 다시 불러온다.
 
 // BUILD:BEGIN (node tools/build-pages.mjs 가 채움)
-const VERSION = 'c9517e50850c';
+const VERSION = 'dc926a3edeee';
 const FILES = [
   "./",
   "assets/teams/BFX.png",
@@ -18,6 +18,7 @@ const FILES = [
   "assets/teams/T1.png",
   "css/style.css",
   "data/champions.js",
+  "data/characters/manager.js",
   "data/commentary.js",
   "data/community/bodies.js",
   "data/community/comments.js",
@@ -27,6 +28,11 @@ const FILES = [
   "data/community/titles.js",
   "data/community/users.js",
   "data/community/words.js",
+  "data/dialogue/briefing.json",
+  "data/dialogue/event.json",
+  "data/dialogue/match.json",
+  "data/dialogue/memo.json",
+  "data/dialogue/story.json",
   "data/events.js",
   "data/items.js",
   "data/map.js",
@@ -37,6 +43,7 @@ const FILES = [
   "data/scenarios.js",
   "data/sceneNeeds.js",
   "data/teams.js",
+  "data/tutorial.js",
   "icons/icon-180.png",
   "icons/icon-192.png",
   "icons/icon-512.png",
@@ -56,6 +63,8 @@ const FILES = [
   "js/engine/draft.js",
   "js/engine/events.js",
   "js/engine/international.js",
+  "js/engine/manager-state.js",
+  "js/engine/manager.js",
   "js/engine/mapgeo.js",
   "js/engine/match.js",
   "js/engine/matchcore.js",
@@ -80,6 +89,10 @@ const FILES = [
   "js/ui/hooks.js",
   "js/ui/imgLoader.js",
   "js/ui/layout.js",
+  "js/ui/manager-debug.js",
+  "js/ui/manager-flow.js",
+  "js/ui/manager-overlay.js",
+  "js/ui/manager-sprite.js",
   "js/ui/matchScreen.js",
   "js/ui/pwa.js",
   "js/ui/save.js",

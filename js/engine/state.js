@@ -10,6 +10,7 @@ import { academyTarget, aceTarget, userStartTarget, styleBonus, ovr, genStats, s
 import { STAT_KEYS } from '../core/util.js';
 import { CHAMPIONS } from '../../data/champions.js';
 import { rosterOf, LCK_ROSTERS } from '../../data/rosters.js';
+import { newManagerState, needsManagerMigration, migrateManager } from './manager-state.js';
 
 
 const COACH_STYLES = ['공격형', '운영형', '데이터형', '베테랑형', '육성형'];
@@ -177,6 +178,7 @@ export function createUserPlayer(state, rng, { nick, pos, age, style, mains, dif
     evalLevel: 0, lastReview: state.date, totalGames: 0, retired: false, competitorId: null, lastLineup: null,
     salaryHistory: [], seasonStart: { fans: 500 }, flags: {},
     difficulty, startStats: { ...p.stats }, statsVersion: STATS_VERSION,
+    manager: newManagerState(),
   };
   return p;
 }
@@ -323,13 +325,15 @@ export function migrateStats(state) {
   u.statsVersion = STATS_VERSION;
   return u.statFix;
 }
-export const needsMigration = state => needsNameMigration(state) || needsDailyMigration(state) || needsStatsMigration(state);
+export { needsManagerMigration };
+export const needsMigration = state => needsNameMigration(state) || needsDailyMigration(state) || needsStatsMigration(state) || needsManagerMigration(state);
 
 export function deserialize(json) {
   const state = typeof json === 'string' ? JSON.parse(json) : json;
   migrateNames(state);
   migrateDaily(state);
   migrateStats(state);
+  migrateManager(state);
   setNextPlayerId(state.nextPlayerId || 10000);
   const rng = RNG.from(state.rng);
   return { state, rng };

@@ -19,6 +19,11 @@
 ## 내 선수 사진 — `assets/player/me.png`
 정사각형 PNG/JPG를 `me.png` 이름으로 넣으면 캐릭터 화면·허브·기록실에 표시됩니다.
 
+## 매니저 한서아 — `assets/characters/manager/`
+512×512 투명 PNG(도트). 파일 이름은 `manager_neutral.png` `manager_happy.png` `manager_surprised.png` `manager_worried.png` `manager_annoyed.png` `manager_proud.png`, 표정 없는 기본 그림은 `manager_base.png`.
+- 허리 아래는 화면 밖으로 잘려도 되는 그림이면 됩니다 (화면 높이의 약 55% 크기로 왼쪽 아래에 나옵니다).
+- 표정 파일이 없으면 `manager_base.png`를, 그것도 없으면 코드로 그린 도트 그림을 씁니다. 파일 이름·표정 목록은 `data/characters/manager.js`.
+
 ## 챔피언·아이템·소환사 주문·미니맵
 Riot Data Dragon에서 자동으로 불러오므로 따로 넣을 필요가 없습니다.
 처음 접속할 때 받은 데이터는 localStorage에 캐시되고, 인터넷이 없으면 이니셜 원과 코드로 그린 3라인 맵을 씁니다.

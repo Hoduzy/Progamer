@@ -14,6 +14,8 @@ import * as hooks from './hooks.js';
 import { seasonTick, newSeason } from '../engine/career.js';
 import { generateTopicPosts } from '../engine/community.js';
 import { autoApply } from '../routine-advisor.js';
+import * as MGR from '../engine/manager.js';
+import * as flow from './manager-flow.js';
 
 // 오늘 활동: 직접 고른 것(dayAct) 또는 요일 루틴
 export function todayAct(state) {
@@ -50,17 +52,21 @@ export async function runDay(act = null) {
         <div class="dc-state">컨디션 ${Math.round(computeCondition(st))} · 피로 ${Math.round(st.user.fatigue)} · 멘탈 ${Math.round(st.user.mental)}</div></div>`,
       buttons: [{ label: '경기 준비 ▶', primary: true }],
     });
+    await flow.matchPre(match);
     playUserMatch(match, () => finishDay());
     return;
   }
   if (act) setTodayAct(st, act);
   const res = runDayActivity(st, rng, todayAct(st));
+  const adv = MGR.onActivity(st, res.act);
   const evs = await hooks.afterActivities(st, rng, { manual: true });
   await modal({
     title: `${fmtDate(st.date)} 하루 요약`,
-    body: dayCardHTML(st, res, evs),
+    body: dayCardHTML(st, res, evs) + (adv ? `<div class="small gold" style="margin-top:6px">💬 ${esc(adv.text)} (매니저 신뢰 +${adv.d})</div>` : ''),
     buttons: [{ label: '다음 날로 ▶', primary: true }],
   });
+  if (res.injury) await flow.bigEvent('injury');
+  else if (res.controversy) await flow.bigEvent('controversy');
   finishDay();
 }
 // 그날 결과 요약 카드
@@ -83,7 +89,10 @@ export async function handleSeasonEvents(evs) {
       autosave();
       go('contract'); navigated = true;
       const free = st.fa && st.fa.status === 'free';
-      await modal({ title: 'FA 기간 시작', body: free ? `계약이 만료되어 FA가 됐습니다. <b>${st.fa.offers.filter(o => o.status === 'open').length}개</b>의 제안이 도착했습니다. 계약·FA 화면에서 확인하세요.` : '계약 기간이 남아 있습니다. 원한다면 구단에 이적을 요청할 수 있습니다.', buttons: [{ label: '확인', primary: true }] });
+      const faModal = () => modal({ title: 'FA 기간 시작', body: free ? `계약이 만료되어 FA가 됐습니다. <b>${st.fa.offers.filter(o => o.status === 'open').length}개</b>의 제안이 도착했습니다. 계약·FA 화면에서 확인하세요.` : '계약 기간이 남아 있습니다. 원한다면 구단에 이적을 요청할 수 있습니다.', buttons: [{ label: '확인', primary: true }] });
+      await faModal();
+      await flow.checkTransferEvent();
+      if (free && st.fa.offers.some(o => o.status === 'open')) await flow.bigEvent('faOffer');
     } else if (e.type === 'faEnd') {
       if (st.fa && (st.fa.status === 'free' || st.fa.status === 'transfer') && !st.fa.signed) {
         const best = st.fa.offers.filter(o => o.status === 'open').sort((a, b) => b.salary - a.salary)[0];
@@ -91,6 +100,8 @@ export async function handleSeasonEvents(evs) {
           const { acceptOffer } = await import('../engine/career.js');
           acceptOffer(st, rng, best.id);
           await modal({ title: 'FA 마감', body: `FA 기간이 끝나 가장 좋은 제안(<b>${esc(st.teams[best.teamId].name)}</b>, ${fmtWonS(best.salary)})과 자동으로 계약했습니다.`, buttons: [{ label: '확인', primary: true }] });
+          await flow.bigEvent('contract');
+          await flow.checkTransferEvent();
         }
       }
     } else if (e.type === 'newSeasonReady') {
@@ -110,11 +121,16 @@ export async function finishDay(extraLines = []) {
   const sevs = seasonTick(st, rng);
   autosave();
   const lines = [...extraLines];
-  if (r.patch) { lines.push(`📝 패치 ${r.patch}가 적용됐습니다. 메타가 바뀌었습니다.`); generateTopicPosts(st, rng, 'patch'); }
-  if (r.review && r.review.type === 'callup') lines.push('🎉 1군으로 콜업됐습니다!');
+  if (r.patch) { lines.push(`📝 패치 ${r.patch}가 적용됐습니다. 메타가 바뀌었습니다.`); generateTopicPosts(st, rng, 'patch'); MGR.notePatch(st); }
+  if (r.review && r.review.type === 'callup') { lines.push('🎉 1군으로 콜업됐습니다!'); MGR.onCallup(st); }
   if (r.review && r.review.type === 'demote') lines.push('⬇ 2군으로 내려갔습니다.');
   go('hub');
   if (lines.length) await modal({ title: '알림', body: lines.map(esc).join('<br>'), buttons: [{ label: '확인', primary: true }] });
+  if (r.review && r.review.type === 'callup') await flow.bigEvent('callup');
+  if (r.review && r.review.type === 'demote') await flow.bigEvent('demote');
+  const intl = MGR.checkIntl(st);
+  if (intl) await flow.bigEvent('intl');
+  await flow.checkTransferEvent();
   await hooks.afterDayEnd(st, rng);
   if (sevs.length) await handleSeasonEvents(sevs);
 }
@@ -126,7 +142,7 @@ export async function autoAdvance(maxDays = 60, title = '자동 진행', { advis
   if (userMatchOn(st, st.date)) { toast('오늘은 경기일입니다. "경기 준비"로 경기를 진행하세요.'); return; }
   const notes = [];
   const tally = {};
-  let days = 0, stopReason = '';
+  let days = 0, stopReason = '', review = null, intlHit = false;
   while (days < maxDays) {
     // 설정 "매주 자동으로 균형형 추천 적용": 일주일 넘기기 때 그 주 상황으로 추천 루틴을 새로 계산해 쓴다
     if (advise && App.settings.autoRoutine && days % 7 === 0 && !userMatchOn(st, st.date)) {
@@ -137,6 +153,8 @@ export async function autoAdvance(maxDays = 60, title = '자동 진행', { advis
     if (userMatchOn(st, st.date)) { stopReason = '경기일'; break; }
     const before = { inj: st.user.injury };
     const res = runDayActivity(st, rng, todayAct(st));
+    const adv = MGR.onActivity(st, res.act);
+    if (adv) notes.push(`${st.date} 💬 ${adv.text} (매니저 신뢰 +${adv.d})`);
     tally[res.act] = (tally[res.act] || 0) + 1;
     if (res.injury) notes.push(`${st.date} 🚑 ${res.injury.type} (${res.injury.days}일 결장)`);
     if (res.controversy) notes.push(`${st.date} ⚠ 방송 논란`);
@@ -146,8 +164,9 @@ export async function autoAdvance(maxDays = 60, title = '자동 진행', { advis
     const sevs = seasonTick(st, rng);
     days++;
     if (sevs.length) { autosave(); await handleSeasonEvents(sevs); if (sevs.some(e => e.type !== 'seasonEnd')) return; stopReason = '시즌 종료'; break; }
-    if (r.patch) { notes.push(`${st.date} 📝 패치 ${r.patch}`); generateTopicPosts(st, rng, 'patch'); }
-    if (r.review) { notes.push(`${st.date} ${r.review.type === 'callup' ? '🎉 1군 콜업!' : '⬇ 2군 이동'}`); stopReason = '로스터 변동'; break; }
+    if (r.patch) { notes.push(`${st.date} 📝 패치 ${r.patch}`); generateTopicPosts(st, rng, 'patch'); MGR.notePatch(st); }
+    if (MGR.checkIntl(st)) intlHit = true;
+    if (r.review) { review = r.review; if (r.review.type === 'callup') MGR.onCallup(st); notes.push(`${st.date} ${r.review.type === 'callup' ? '🎉 1군 콜업!' : '⬇ 2군 이동'}`); stopReason = '로스터 변동'; break; }
     if (!before.inj && st.user.injury) { stopReason = '부상'; break; }
     if (hooks.shouldStop(st)) { stopReason = '중요 일정'; break; }
     if (userMatchOn(st, st.date)) { stopReason = '경기일'; break; }
@@ -163,6 +182,11 @@ export async function autoAdvance(maxDays = 60, title = '자동 진행', { advis
       <div class="small muted" style="margin-top:8px">컨디션 ${Math.round(st.user.condition)} · 피로 ${Math.round(st.user.fatigue)} · 멘탈 ${Math.round(st.user.mental)}</div>`,
     buttons: [{ label: '확인', primary: true }],
   });
+  if (review && review.type === 'callup') await flow.bigEvent('callup');
+  if (review && review.type === 'demote') await flow.bigEvent('demote');
+  if (stopReason === '부상') await flow.bigEvent('injury');
+  if (intlHit) await flow.bigEvent('intl');
+  await flow.checkTransferEvent();
 }
 
 // ---------------- 사용자 팀 경기 ----------------
@@ -171,6 +195,16 @@ export async function playUserMatch(match, done) {
   const u = st.players[st.user.pid];
   const comp = st.season.comps[match.compId];
   st.user.condition = computeCondition(st);
+  const trophies0 = st.user.trophies.length;
+  const reaction = async (played, penta = false) => {
+    const L = st.user.matchLog, n = Math.min(L.length, match.games.length);
+    const mine = played ? L.slice(0, n).filter(g => g.date === st.date) : [];
+    const rating = mine.length ? mine.reduce((s, g) => s + g.rating, 0) / mine.length : null;
+    const ref = u.squad === 'academy' ? u.teamId + ':A' : u.teamId;
+    const win = match.winner === ref;
+    await flow.matchAfter({ played, win, rating, pog: mine.some(g => g.pog), penta });
+    if (st.user.trophies.length > trophies0) { MGR.onTrophy(st); await flow.bigEvent('champion'); }
+  };
   let plays = true;
   {
     const dec = decideStarter(st, rng);
@@ -201,21 +235,24 @@ export async function playUserMatch(match, done) {
       buttons: [{ label: '확인', primary: true }],
     });
     await hooks.afterSeries(st, rng, match, { played: false });
+    await reaction(false);
     return done();
   }
   const s = s0;
   const ut = s.teams.findIndex(t => t.players.some(p => p && p.id === u.id));
   const scenes = [];
+  let penta = false;
   playSeries({
     series: s, userTeamIdx: ut, userPid: u.id, meta: st.meta, rng,
     getUserState: () => ({ condition: st.user.condition, mental: st.user.mental, fatigue: st.user.fatigue }),
-    onGameEnd: result => { st.user.fatigue = Math.min(100, st.user.fatigue + CONFIG.daily.fatigue.match / s.bo); if (result.sceneLog) scenes.push(...result.sceneLog); },
+    onGameEnd: result => { st.user.fatigue = Math.min(100, st.user.fatigue + CONFIG.daily.fatigue.match / s.bo); if (result.sceneLog) scenes.push(...result.sceneLog); if (result.penta) penta = true; },
     onSeriesEnd: async ser => {
       recordSeries(st, rng, match, ser);
       st.user.lineupOverride = null;
       go('hub');
       await modal({ title: `${comp.short} 시리즈 종료`, body: seriesResultHTML(st, match, ut), buttons: [{ label: '확인', primary: true }] });
       await hooks.afterSeries(st, rng, match, { played: true, series: ser, userTeamIdx: ut, scenes });
+      await reaction(true, penta);
       done();
     },
   });

@@ -121,18 +121,19 @@ export function negotiate(state, rng, offerId, level) {
   if (!o || o.status !== 'open') return null;
   const N = CONFIG.salary.negotiate[level];
   const ev = userEval(state);
-  const p = clamp(N.accept + (ev - 70) * 0.01 - o.rounds * 0.12 + (o.own ? 0.08 : 0), 0.05, 0.95);
+  const mt = state.user.manager, bonus = mt && mt.trust >= CONFIG.manager.tier.negotiate ? CONFIG.manager.negotiateBonus : 0;   // 매니저 신뢰 70+: 한서아의 협상 지원
+  const p = clamp(N.accept + (ev - 70) * 0.01 - o.rounds * 0.12 + (o.own ? 0.08 : 0) + bonus, 0.05, 0.95);
   o.rounds++;
   if (rng.chance(p)) {
     o.salary = Math.round(o.salary * (1 + N.raise) / 1e6) * 1e6;
     if (level !== 'small' && rng.chance(0.3)) o.starter = o.squad === 'main' ? true : o.starter;
-    return { ok: true, offer: o, p };
+    return { ok: true, offer: o, p, bonus };
   }
   if (rng.chance(CONFIG.salary.withdrawOnReject * (level === 'big' ? 1.5 : level === 'mid' ? 1 : 0.5))) {
     o.status = 'withdrawn';
-    return { ok: false, withdrawn: true, offer: o, p };
+    return { ok: false, withdrawn: true, offer: o, p, bonus };
   }
-  return { ok: false, offer: o, p };
+  return { ok: false, offer: o, p, bonus };
 }
 
 export function requestTransfer(state, rng) {

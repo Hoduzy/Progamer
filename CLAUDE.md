@@ -28,6 +28,11 @@
   욕은 플레이·경기력·판단·운영에 대한 것만. 혐오(성별·지역·장애·국적), 가족 욕, 성적인 내용, 살해·자해 협박은 넣지 않는다 (`data/community/words.js`의 BANNED).
   실존 선수(로스터)는 변수(`{다른선수}` `{라이벌}` `{상대선수}` `{슈퍼스타}`)로만 등장하고 템플릿 원문에 실명을 쓰지 않는다. 센 욕(ㅅㅂ 등) 문장·`curse` 댓글에는 실존 선수를 넣지 않는다.
 
+- **매니저 한서아(`js/engine/manager.js`, `js/ui/manager-overlay.js`, `manager-flow.js`, `data/dialogue/*.json`, `data/tutorial.js`, `data/characters/manager.js`, `CONFIG.manager`)를 고치면** `node tools/validate-manager.mjs`로 위반 0건을 확인한 뒤 커밋한다.
+  대사는 상황마다 5개 이상, 표정 키는 `neutral happy surprised worried annoyed proud`, 실존 선수 이름·연애 표현 금지. 튜토리얼 대상 선택자는 화면 코드에 실제로 있는 요소여야 한다 (검사가 확인).
+  연출·튜토리얼 화면을 고치면 3해상도(1180×820, 폰 세로 390×664, 폰 가로 760×340)에서 `docs/MANAGER.md`의 검증 절차(구멍 정합·가림·클릭 차단)를 다시 돌린다.
+  매니저 이미지(`assets/characters/manager/`)가 없으면 코드로 그린 도트 그림을 쓰므로, 이미지를 넣거나 바꾸면 `node tools/build-pages.mjs`로 목록을 갱신한다.
+
 ## 배포 (GitHub Pages)
 
 - `main`에 push하면 `.github/workflows/pages.yml`이 배포한다. 주소: https://hoduzy.github.io/Progamer/
@@ -42,6 +47,7 @@
 - `node tools/sim-choices.mjs [반복]` — 선택 장면 확률·우월 선택지 검사
 - `node tools/sim-career.mjs [시드 수] [--mult N]` — 일상 활동 비교(예전 하루 3칸 vs 하루 1개): 능력치 성장·피로 누적·수입 ±10%. `CONFIG.daily`를 고치면 돌린다
 - `node tools/validate-community.mjs [설정 수] [--show N]` — 커뮤니티 템플릿·중복·금지 표현 검사
+- `node tools/validate-manager.mjs` — 매니저 대사(상황별 5개 이상·표정·변수·금지 표현)·튜토리얼 단계·중복 방지 검사
 - `node tools/build-pages.mjs [--check]` — 배포 준비·경로 검사
 - `node tools/render-minimap.mjs [시드] [--out 폴더] [--tag 이름] [--trail 초] [--nav]` — 경기를 돌려 0~3분·8~12분·20~25분 미니맵을 `frames/`에 캡처하고 4×4 시트로 묶음 (이동이 자연스러운지 눈으로 확인)
 - `node tools/build-navgraph.mjs` — 미니맵 이미지(map11.png)에서 걸을 수 있는 격자·이동 그래프(`data/navgraph.js`) 생성

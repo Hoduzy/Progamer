@@ -1,4 +1,5 @@
 // 경기 화면: 미니맵 + 방송 HUD + 선택 장면 + 결과
+import { onScreen as onMgrScreen } from './manager-flow.js';
 import { CONFIG } from '../config.js';
 import { App, fit } from './app.js';
 import { createMatch, step, summary, goldDiff, teamGold, ultReady, flashReady, allPlayers } from '../engine/match.js';
@@ -342,6 +343,7 @@ function render(root, params) {
   function handleEvents(evs) {
     let best = null, bestPri = -1;
     for (const ev of evs) {
+      if (ev.type === 'multi' && ev.n >= 5 && ev.pid === params.userPid) ui.penta = true;
       if (ev.type === 'kill') feedKill(ev);
       if (['teamfight', 'skirmish', 'baron', 'dragon', 'elder', 'herald', 'grubs'].includes(ev.type) && ev.pos) fx(ev.pos[0], ev.pos[1], 'clash');
       const d = describe(g, ev);
@@ -457,9 +459,20 @@ function render(root, params) {
             </button>`).join('')}</div>
           <div class="scene-timer"><i id="stimer" style="width:100%"></i></div>
         </div></div>`;
-      const timerEl = $('stimer');
-      requestAnimationFrame(() => { timerEl.style.transition = `width ${S.timeLimitSec}s linear`; timerEl.style.width = '0%'; });
-      ui.sceneTimeout = setTimeout(() => choose(sc, sc.safest, true), S.timeLimitSec * 1000);
+      document.dispatchEvent(new Event('mgr:scene'));
+      // 선택 제한 시간. 튜토리얼(매니저 안내) 중에는 흐르지 않고, 끝나면 처음부터 다시 시작
+      const startTimer = () => {
+        const timerEl = $('stimer');
+        if (!timerEl || ui.mode !== 'scene') return;
+        clearTimeout(ui.sceneTimeout);
+        timerEl.style.transition = 'none'; timerEl.style.width = '100%'; void timerEl.offsetWidth;
+        timerEl.style.transition = `width ${S.timeLimitSec}s linear`; timerEl.style.width = '0%';
+        ui.sceneTimeout = setTimeout(() => choose(sc, sc.safest, true), S.timeLimitSec * 1000);
+      };
+      const held = () => !!window.__sceneHold;
+      requestAnimationFrame(() => { if (held()) { clearTimeout(ui.sceneTimeout); } else startTimer(); });
+      document.addEventListener('mgr:scene-done', function once() { document.removeEventListener('mgr:scene-done', once); if (ui.mode === 'scene') startTimer(); });
+      if (held()) { const t = $('stimer'); if (t) { t.style.transition = 'none'; t.style.width = '100%'; } }
       slot.querySelectorAll('.sopt').forEach(b => b.addEventListener('click', () => choose(sc, Number(b.dataset.opt), false)));
     }, CONFIG.ui.sceneShrinkMs);
   }
@@ -588,7 +601,7 @@ function render(root, params) {
       const u = App.state.user;
       u.recentSceneTitles = (u.recentSceneTitles || []).concat([g.sceneLog.filter(r => r.combo).map(r => r.title)]).slice(-CONFIG.match.validate.recentTitleGames);
     }
-    const result = { summary: sum, ratings, pog, sceneLog: g.sceneLog.slice(), userSide: g.userSide, userPid: up ? up.pid : null, winnerTeamId: T[sum.winner].id, blueTeamId: T[0].id, redTeamId: T[1].id };
+    const result = { summary: sum, ratings, pog, sceneLog: g.sceneLog.slice(), userSide: g.userSide, userPid: up ? up.pid : null, penta: !!ui.penta, winnerTeamId: T[sum.winner].id, blueTeamId: T[0].id, redTeamId: T[1].id };
     setTimeout(() => showResult(result), 1600);
   }
   function showResult(result) {
@@ -662,6 +675,7 @@ function render(root, params) {
   updateAll();
   caption(lineFor('gameStart', {}));
   schedule();
+  onMgrScreen('match');
   return () => { ui.destroyed = true; cancelAnimationFrame(anim.raf); clearTimeout(ui.timer); clearTimeout(ui.sceneTimeout); clearTimeout(ui.contTimer); };
 }
 

@@ -1,0 +1,45 @@
+{
+ "_설명": "대사 파일: 변수 {nick} {team} {opp} {streak} {fatigue} {days} {patch} {rating} {champ} {pos} / 표정 neutral happy surprised worried annoyed proud / 선택지 kind: follow sincere brush neutral / effects: mental trust(감독 신뢰) fatigue condition · 신뢰도 30 이상: 다음 상대 분석 메모. {oppChamps}=상대 주력 챔피언, {oppWeak}=상대 약한 포지션.",
+ "memo": [
+  {
+   "lines": [
+    {
+     "f": "neutral",
+     "t": "{opp}전 분석 메모예요. 주력 챔피언은 {oppChamps} 쪽, 약한 포지션은 {oppWeak} 쪽이에요."
+    }
+   ]
+  },
+  {
+   "lines": [
+    {
+     "f": "neutral",
+     "t": "{opp}전 정보예요. 자주 쓰는 챔피언은 {oppChamps} 쪽이고, {oppWeak} 라인이 상대적으로 약하니 거기를 노려 봐요."
+    }
+   ]
+  },
+  {
+   "lines": [
+    {
+     "f": "happy",
+     "t": "메모 가져왔어요! {opp}전 주력 챔피언은 {oppChamps} 쪽, 약점은 {oppWeak} 쪽이에요."
+    }
+   ]
+  },
+  {
+   "lines": [
+    {
+     "f": "neutral",
+     "t": "{opp}전 정보예요. {oppChamps} 쪽을 조심하고, {oppWeak} 쪽에서 이득을 봐 봐요."
+    }
+   ]
+  },
+  {
+   "lines": [
+    {
+     "f": "proud",
+     "t": "밤새 정리한 {opp}전 자료예요. 주력 챔피언 {oppChamps} 쪽, 약점은 {oppWeak} 쪽. 참고만 해요!"
+    }
+   ]
+  }
+ ]
+}

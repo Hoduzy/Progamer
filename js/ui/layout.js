@@ -29,7 +29,7 @@ export function shell(root, active, contentHTML, opts = {}) {
       <div class="nav-foot">시드 ${esc(String(st.seed))}<br>패치 ${esc(st.meta.version)}</div>
     </nav>
     <div class="main">
-      <div class="topbar">
+      <div class="topbar" data-tut="me">
         ${playerPhoto(true, u.nick, team ? team.color : '#555', 38)}
         <div class="col" style="gap:0"><b style="font-size:16px">${esc(u.nick)}</b><span class="tiny dim">${team ? esc(team.name) + (u.squad === 'academy' ? ' 2군' : ' 1군') : 'FA'}</span></div>
         ${team ? teamLogo(team, 32) : ''}

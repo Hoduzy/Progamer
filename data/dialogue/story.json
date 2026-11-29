@@ -1,0 +1,152 @@
+{
+ "_설명": "대사 파일: 변수 {nick} {team} {opp} {streak} {fatigue} {days} {patch} {rating} {champ} {pos} / 표정 neutral happy surprised worried annoyed proud / 선택지 kind: follow sincere brush neutral / effects: mental trust(감독 신뢰) fatigue condition · 개인 이야기 3편(순서대로 열림). 신뢰도 90 이상.",
+ "stories": [
+  {
+   "id": "story1",
+   "title": "한서아의 첫 마음",
+   "lines": [
+    {
+     "f": "neutral",
+     "t": "오늘은 제 얘기를 해 볼게요. 어릴 때부터 게임을 좋아했어요."
+    },
+    {
+     "f": "happy",
+     "t": "밤새 랭크 올리고 학교 가서 졸다가 혼나고… 그런 평범한 아이였죠."
+    },
+    {
+     "f": "neutral",
+     "t": "그러다 프로 경기를 처음 봤어요. 무대 위에서 환호받는 선수들을 보고 생각했어요."
+    },
+    {
+     "f": "proud",
+     "t": "“저 자리에 서고 싶다.” 그게 제 첫 마음이었어요."
+    }
+   ],
+   "choices": [
+    {
+     "label": "그래서 어떻게 됐어요?",
+     "kind": "sincere",
+     "effects": {
+      "mental": 2
+     },
+     "reply": [
+      {
+       "f": "neutral",
+       "t": "곧 이어서 얘기해 줄게요. 들어 줘서 고마워요."
+      }
+     ]
+    },
+    {
+     "label": "멋진 꿈이었네요",
+     "kind": "sincere",
+     "reply": [
+      {
+       "f": "happy",
+       "t": "그렇게 말해 주니 기분 좋네요."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "story2",
+   "title": "이루지 못한 꿈",
+   "lines": [
+    {
+     "f": "neutral",
+     "t": "프로를 꿈꾸고 열심히 연습했어요. 아마추어 대회에서 꽤 성적도 냈고요."
+    },
+    {
+     "f": "worried",
+     "t": "근데 손목을 다쳤어요. 너무 무리해서 연습한 탓이었죠. 의사 선생님이 더는 못 한다고 했어요."
+    },
+    {
+     "f": "neutral",
+     "t": "한동안은 게임 화면만 봐도 속상했어요. 하지만 선수를 돕는 일은 계속하고 싶었어요."
+    },
+    {
+     "f": "proud",
+     "t": "그래서 지금 이 일을 해요. 저 같은 후회를 {nick} 선수는 안 했으면 해서요."
+    }
+   ],
+   "choices": [
+    {
+     "label": "그래서 늘 쉬라고 하셨군요",
+     "kind": "sincere",
+     "effects": {
+      "mental": 3
+     },
+     "reply": [
+      {
+       "f": "happy",
+       "t": "들켰네요. 잔소리의 이유예요."
+      }
+     ]
+    },
+    {
+     "label": "힘든 시간이었겠어요",
+     "kind": "sincere",
+     "effects": {
+      "mental": 2
+     },
+     "reply": [
+      {
+       "f": "worried",
+       "t": "지금은 괜찮아요. 오히려 감사한 일이에요."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "story3",
+   "title": "선수 곁에서",
+   "lines": [
+    {
+     "f": "neutral",
+     "t": "매니저가 되고 처음 맡은 선수는 마지막 경기를 눈앞에서 보내야 했어요."
+    },
+    {
+     "f": "worried",
+     "t": "은퇴하던 날 이런 말을 들었어요. “누군가 곁에 있어 줘서 버틸 수 있었다”고요."
+    },
+    {
+     "f": "happy",
+     "t": "그때 알았어요. 무대에 서지 않아도 선수의 시간을 함께 사는 사람이 될 수 있다는 걸요."
+    },
+    {
+     "f": "proud",
+     "t": "{nick} 선수와 함께해서 행복해요. 앞으로도 곁에서 응원할게요, 끝까지."
+    }
+   ],
+   "choices": [
+    {
+     "label": "저도 고마워요, 한서아 매니저님",
+     "kind": "sincere",
+     "effects": {
+      "mental": 5
+     },
+     "reply": [
+      {
+       "f": "happy",
+       "t": "그 말만으로도 충분해요. 우리 같이 우승해요!"
+      }
+     ]
+    },
+    {
+     "label": "끝까지 함께해요",
+     "kind": "sincere",
+     "effects": {
+      "mental": 4
+     },
+     "reply": [
+      {
+       "f": "proud",
+       "t": "약속이에요."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

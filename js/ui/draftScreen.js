@@ -5,6 +5,7 @@ import { champIcon, teamLogo, splashStyle } from './assets.js';
 import { CHAMPIONS, CHAMP_IDS, TRAIT_KO } from '../../data/champions.js';
 import { TIER_LABEL } from '../engine/meta.js';
 import { POS, POS_KO, esc } from '../core/util.js';
+import { onScreen as onMgrScreen } from './manager-flow.js';
 
 export function register(reg) { reg('draft', { render }); }
 
@@ -182,5 +183,6 @@ function render(root, params) {
 
   refresh();
   next();
+  onMgrScreen('draft');
   return () => { ui.destroyed = true; clearTimeout(ui.timer); };
 }

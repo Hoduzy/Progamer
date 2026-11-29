@@ -6,6 +6,7 @@ import { generatePosts, interviewQuestion, applyInterview, seriesPostInfo, commu
 import { teamInfo } from '../engine/roster.js';
 import { champName } from '../../data/champions.js';
 import { teamLogo, champIcon } from './assets.js';
+import * as flow from './manager-flow.js';
 
 // 하루 행동 뒤 랜덤 이벤트 (선택지 모달)
 export async function afterActivities(state, rng, opts) {
@@ -23,6 +24,7 @@ export async function afterActivities(state, rng, opts) {
     body: `<div style="font-size:16px">${esc(res.text)}</div>${res.lines.length ? `<div class="small gold" style="margin-top:8px">${res.lines.map(esc).join(' · ')}</div>` : ''}`,
     buttons: [{ label: '확인', primary: true }],
   });
+  if (ev.id === 'controversy') await flow.bigEvent('controversy');
   return [`📢 ${ev.title}: ${res.text}`];
 }
 
@@ -36,6 +38,7 @@ async function showPendingAwards(state) {
     const list = us.pendingAwards.slice();
     us.pendingAwards = [];
     await modal({ title: '🏅 수상!', body: `<div style="font-size:20px;line-height:1.8;text-align:center">${list.map(n => `<div class="gold bold">${esc(n)}</div>`).join('')}</div><div class="small muted" style="text-align:center;margin-top:8px">팬 +3,000 · 인기도 +4 · 감독 신뢰 +4</div>`, buttons: [{ label: '감사합니다!', primary: true }] });
+    await flow.bigEvent('award');
   }
   if (state.season.ceremony && !state.season.ceremonyShown) {
     state.season.ceremonyShown = true;

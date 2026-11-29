@@ -14,6 +14,9 @@ import { champIcon, teamLogo } from '../assets.js';
 import { champName, CHAMPIONS } from '../../../data/champions.js';
 import { todayAct, actLabel, runDay, autoAdvance } from '../dayFlow.js';
 import { recommendAll, applyPlan, undoPlan } from '../../routine-advisor.js';
+import * as MGR from '../../engine/manager.js';
+import { onScreen as onMgrScreen, openBriefing } from '../manager-flow.js';
+import { faceSrc } from '../manager-sprite.js';
 
 export function register(reg) { reg('hub', { render }); }
 
@@ -60,7 +63,7 @@ function render(root) {
       </div>
       ${st.user.injury ? `<div class="warn small" style="margin-top:8px">🚑 부상: ${esc(st.user.injury.type)} — ${st.user.injury.days}일 남음 (훈련 대신 휴식, 경기 결장)</div>` : ''}
     </div>
-    <div class="panel">
+    <div class="panel" data-tut="next">
       <h3>다음 경기</h3>
       ${next ? (() => {
         const a = teamInfo(st, next.teams[0]), b = teamInfo(st, next.teams[1]);
@@ -82,7 +85,7 @@ function render(root) {
       <div class="kv-row"><span>팀 케미 평균</span><b>${Math.round(avg(Object.values(st.user.chem)) || 0)}</b></div>
       <div class="kv-row"><span>솔로 랭크</span><b>${esc(soloRankLabel(st.user.soloRank))}</b></div>
     </div>
-    <div class="panel"><h3>주전 경쟁</h3>
+    <div class="panel" data-tut="rival"><h3>주전 경쟁</h3>
       ${rp ? `<table class="tbl"><tr><th></th><th>나</th><th>${esc(rp.nick)}</th></tr>
         <tr><td>스쿼드</td><td>${u.squad === 'main' ? '1군' : '2군'}</td><td>${team && team.squadOf[rivalId] === 'main' ? '1군' : '2군'}</td></tr>
         <tr><td>종합</td><td>${Math.round(up.ovr)}</td><td>${Math.round(rp.ovr)}</td></tr>
@@ -96,6 +99,7 @@ function render(root) {
     </div>
   </div>`;
   const c = shell(root, 'hub', html);
+  mountBell(root, st);
   c.querySelectorAll('[data-act]').forEach(el => el.addEventListener('click', () => chooseToday(el.dataset.act)));
   c.querySelector('#day').addEventListener('click', () => runDay());
   c.querySelectorAll('[data-nav2]').forEach(b => b.addEventListener('click', () => go(b.dataset.nav2)));
@@ -117,6 +121,21 @@ function render(root) {
       buttons: [{ label: '확인', primary: true }],
     });
   }
+}
+
+// 왼쪽 아래: 매니저 한서아의 새 메시지 아이콘 (아침 브리핑). 누르면 연출로 열린다
+function mountBell(root, st) {
+  const main = root.querySelector('.main');
+  if (!main) return;
+  const unread = MGR.briefingUnread(st), story = !!MGR.nextStory(st);
+  const b = document.createElement('button');
+  b.id = 'mgr-bell';
+  b.className = 'mgr-bell' + (unread || story ? '' : ' read');
+  b.title = '한서아 매니저';
+  b.innerHTML = `<img src="${faceSrc(unread || story ? 'happy' : 'neutral')}" alt="매니저"><span class="nb">${story && !unread ? '✨ 이야기' : unread ? '새 메시지' : '한서아'}</span>`;
+  b.addEventListener('click', () => openBriefing());
+  main.appendChild(b);
+  onMgrScreen('hub');
 }
 
 // 활동 카드: 예상 효과 (경험치·피로·멘탈, 연속 감소)

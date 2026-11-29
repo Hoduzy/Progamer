@@ -466,6 +466,27 @@ export const CONFIG = {
   },
   fans: { winBase: 400, ratingMult: 250, pogBonus: 1500, trophyBonus: 20000 },
 
+  // ---------------- 구단 매니저 한서아 (연출·신뢰도) ----------------
+  manager: {
+    // 매니저 신뢰도 0~100: 시작값, 올리는 행동마다 증감
+    trust: { start: 20, read: 1, advice: 2, ignore: -1, sincere: 2, careless: -1, win: 1, pog: 2, penta: 3, trophy: 4, callup: 2, story: 3 },
+    // 단계별 보상 (신뢰도 이상)
+    tier: { memo: 30, comfort: 50, negotiate: 70, story: 90 },
+    comfortMental: 4,          // 신뢰 50+: 패배 후 위로 대사가 회복시키는 멘탈
+    negotiateBonus: 0.12,      // 신뢰 70+: 연봉 협상 수락 확률 보너스
+    // 브리핑 상황 판정
+    tired: 70, lowMental: 40, lazyDays: 3, lazyFatigue: 35, streakWin: 3, streakLose: 2, lowRating: 5.5, patchDays: 3,
+    recentKeep: 3,             // 같은 상황에서 최근 몇 개 대사를 다시 안 뽑는지
+    storyGapDays: 14,          // 개인 이야기 사이 최소 간격
+    // 대사 속도(글자당 ms)와 자동 넘김
+    charMs: { slow: 70, normal: 38, fast: 18, instant: 0 },
+    auto: { base: 900, perChar: 50 },
+    // 연출 시간(ms)·치수
+    fx: { maskMs: 250, slideMs: 350, popMs: 200, faceMs: 150, moveMs: 400, orbitMs: 2000, pulseMs: 1500, bobMs: 3000, breathPx: 2, spotPad: 8, spotRadius: 12, mask: 0.6 },
+    // 매니저 크기(화면 높이 비율)·잘림·말풍선 여백
+    layout: { big: 0.55, small: 0.40, phone: 0.35, crop: 0.12, gap: 12, hit: 0.16, bubbleW: 460, bubbleWPhone: 0.94 },
+  },
+
   ui: {
     msPerGameMinute: 4000,     // 1배속: 게임 1분 = 4초
     images: { concurrency: 6, retryDelays: [1000, 3000, 8000] },   // 이미지 동시 요청 수, 실패 후 다시 시도 간격(ms)
