@@ -9,7 +9,7 @@
 - 선수가 이적·FA가 돼도 새 팀 매니저가 되지 않고 **"에이전트 겸 개인 매니저"**로 계속 따라온다.
   `engine/manager.js`의 `checkTransfer`가 팀이 바뀐 것을 감지해 처음 한 번 `event.transfer`(설정이 바뀌는 대사 5종), 이후 새 팀에 도착할 때마다 `event.newTeam`을 낸다. 호출 지점: FA 시작·FA 자동 마감·계약 수락·하루 끝·콜업 알림 뒤.
 - 이미지: `assets/characters/manager/manager_{neutral,happy,surprised,worried,annoyed,proud}.png`(512×512 투명 PNG), 기본 그림 `manager_base.png`.
-  `image-rendering: pixelated`로 확대한다. **저장소에는 이미지 파일이 없어서**, 파일이 없으면 `js/ui/manager-sprite.js`가 코드로 그린 대체 도트 그림(표정 6종)을 쓴다.
+  `image-rendering: pixelated`로 확대한다. 이미지는 `assets/characters/manager/`에 들어 있다. 파일이 없으면 `js/ui/manager-sprite.js`가 코드로 그린 대체 도트 그림(표정 6종)을 쓴다.
   PNG를 넣고 `node tools/build-pages.mjs`를 돌리면 자동으로 PNG로 바뀐다 (표정 파일만 없으면 `manager_base.png`, 그것도 없으면 대체 그림).
 
 ## 2. 연출 (`js/ui/manager-overlay.js`)
@@ -124,7 +124,7 @@ Playwright로 실제 게임을 돌려 단계마다 측정했다.
 
 ## 9. 알려진 한계
 
-- 매니저 이미지가 저장소에 없어서 지금은 대체 도트 그림으로 나온다 (PNG를 넣으면 자동 교체).
+- 이미지가 없을 때만 대체 도트 그림을 쓴다 (현재는 업로드한 PNG 7장 사용).
 - 튜토리얼의 "활동 카드 눌러 보기"는 하루가 지나가지 않게 눌림만 확인한다 (`intercept`).
 - 폰 가로처럼 화면이 낮고 강조 요소가 큰 단계는 매니저를 숨기고 말풍선만 강조 요소 옆·위·아래로 띄운다.
 - 밴픽 튜토리얼은 감독 추천·챔피언 선택 단계에서 내 차례가 올 때까지(최대 90초) 기다린다.

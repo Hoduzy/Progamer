@@ -3,9 +3,17 @@
 // 알림의 새로고침을 누르면 SKIP_WAITING → 새 버전으로 바뀐 뒤 페이지를 다시 불러온다.
 
 // BUILD:BEGIN (node tools/build-pages.mjs 가 채움)
-const VERSION = 'dc926a3edeee';
+const VERSION = '524d4f44bca0';
 const FILES = [
   "./",
+  "assets/characters/manager/manager_annoyed.png",
+  "assets/characters/manager/manager_base.png",
+  "assets/characters/manager/manager_happy.png",
+  "assets/characters/manager/manager_neutral.png",
+  "assets/characters/manager/manager_proud.png",
+  "assets/characters/manager/manager_sprites.zip",
+  "assets/characters/manager/manager_surprised.png",
+  "assets/characters/manager/manager_worried.png",
   "assets/teams/BFX.png",
   "assets/teams/BRO.png",
   "assets/teams/DK.png",
