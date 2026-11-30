@@ -14,7 +14,8 @@ import { KO_OF } from '../../data/rosters.js';
 const C = () => CONFIG.community;
 
 // ---------- 템플릿 정리 ----------
-const KIND_ALIAS = { other: 'otherTeam', big: 'bigMatch', stand: 'standings', meta: 'meta', rumor: 'rumor', intl: 'intl', q: 'question', any: 'any' };
+const KIND_ALIAS = { other: 'otherTeam', big: 'bigMatch', stand: 'standings', meta: 'meta', rumor: 'rumor', intl: 'intl', q: 'question', any: 'any', xfer: ['xferEval', 'xferChamp', 'xferFan', 'xferRoster'] };
+const XFER_KINDS = ['xferEval', 'xferChamp', 'xferFan', 'xferRoster'];
 // '@' 태그 없는 댓글이 달리는 글 종류 (경기·선수 이야기)
 export const ME_KINDS = ['review', 'myGood', 'myBad', 'anti', 'fan', 'compare', 'meme', 'story'];
 export const POST_KINDS = ['review', 'myGood', 'myBad', 'otherTeam', 'bigMatch', 'standings', 'meta', 'compare', 'rumor', 'intl', 'meme', 'question', 'anti', 'fan'];
@@ -27,7 +28,7 @@ function compile(src, cat, entry) {
   const need = [], not = [], kinds = [];
   let story = null;
   for (const t of tags) {
-    if (t.startsWith('@')) kinds.push(KIND_ALIAS[t.slice(1)] || t.slice(1));
+    if (t.startsWith('@')) kinds.push(...[].concat(KIND_ALIAS[t.slice(1)] || t.slice(1)));
     else if (t.startsWith('!')) not.push(t.slice(1));
     else if (t.startsWith('story:')) story = t.slice(6);
     else need.push(t);
@@ -380,6 +381,7 @@ const STANCE_W = {
   neg: { curse: 2, sarcasm: 1.5, rebut: 1, agree: 1.2, joke: 1, cheer: 0.8, info: 0.8, ask: 0.5, side: 0.4 },
   anti: { rebut: 1.4, shield: 1.4, agree: 1, curse: 1, sarcasm: 1, joke: 0.7 },
   fan: { cheer: 2, shield: 1, agree: 1, sarcasm: 0.8, rebut: 0.6, joke: 0.6 },
+  xfer: { agree: 2, rebut: 1.2, joke: 1.3, info: 1.2, ask: 0.8, side: 1, sarcasm: 0.7, cheer: 0.8 },
   topic: { agree: 1.5, rebut: 1.2, joke: 1, info: 1, ask: 0.8, side: 1, sarcasm: 0.8, curse: 0.6, cheer: 0.5 },
 };
 const NEAR = { agree: ['cheer', 'info'], rebut: ['sarcasm', 'info'], joke: ['sarcasm', 'agree'], info: ['agree', 'ask'], ask: ['info', 'agree'], side: ['cheer', 'agree'], sarcasm: ['joke', 'rebut'], cheer: ['agree', 'side'], curse: ['sarcasm', 'rebut'], anti: ['sarcasm', 'curse', 'rebut'], shield: ['cheer', 'rebut'], grudging: ['agree'] };
@@ -433,7 +435,8 @@ function makePost(state, rng, ctx, kind, story) {
   // 댓글
   const blockC = new Set(), blockR = new Set();
   const posMood = facts.has('win') || facts.has('good');
-  const W = story ? (story.kind === 'turnFan' || story.kind === 'turnNeutral' ? STANCE_W.fan : STANCE_W.anti)
+  const isXfer = XFER_KINDS.includes(kind);
+  const W = isXfer ? STANCE_W.xfer : story ? (story.kind === 'turnFan' || story.kind === 'turnNeutral' ? STANCE_W.fan : STANCE_W.anti)
     : kind === 'anti' ? STANCE_W.anti : kind === 'fan' ? STANCE_W.fan : ME_KINDS.includes(kind) ? (posMood ? STANCE_W.pos : STANCE_W.neg) : STANCE_W.topic;
   const nc = rng.int(C().commentsMin, C().commentsMax);
   const usedUsers = new Set(uid ? [uid] : []);
@@ -460,10 +463,12 @@ function makePost(state, rng, ctx, kind, story) {
       else if (myPost && beh === 'fan') stance = facts.has('bad') ? rng.pick(['shield', 'shield', 'cheer']) : rng.pick(['cheer', 'shield', 'agree']);
       else stance = rng.pick(def.stances);
     } else stance = wpick(rng, W);
+    // 이적 글은 실제 선수 이야기라 경기력·로스터 이야기까지만: 욕·안티·쉴드 성향 제외
+    if (isXfer && ['curse', 'anti', 'shield', 'grudging'].includes(stance)) stance = rng.pick(['agree', 'rebut', 'joke', 'info']);
     const order = [stance, ...(NEAR[stance] || [])];
     const groups = order.map(st => TPL.c.filter(t => t.cat === st && fitsKind(t, kind) && fits(t, facts, pv)));
     // 그 성향 댓글이 다 쿨타임이면 이 글에 어울리는 다른 성향 댓글로 (안티·인정은 제외)
-    groups.push(TPL.c.filter(t => t.cat !== 'grudging' && t.cat !== 'anti' && fitsKind(t, kind) && fits(t, facts, pv)));
+    groups.push(TPL.c.filter(t => t.cat !== 'grudging' && t.cat !== 'anti' && !(isXfer && (t.cat === 'curse' || t.cat === 'shield')) && fitsKind(t, kind) && fits(t, facts, pv)));
     const ct = pickTpl(state, rng, 'c', groups, blockC);
     if (!ct) continue;
     blockC.add(ct.id);
@@ -471,7 +476,7 @@ function makePost(state, rng, ctx, kind, story) {
     if (def) text = withTic(text, def, pv, rng, ct.cat);
     post.comments.push({ who: def ? def.nick : randomNick(rng), uid: def ? def.id : null, text, stance: ct.cat, tid: ct.id, up: rng.int(0, ct.cat === 'curse' || ct.cat === 'joke' ? 160 : 90), replies: [] });
   }
-  addThreads(state, rng, ctx, post, pv, blockR, kind);
+  if (!isXfer) addThreads(state, rng, ctx, post, pv, blockR, kind);
   const totalUp = post.comments.reduce((a, c) => a + c.up, 0);
   post.up = rng.int(3, 60) + Math.round(totalUp / 4) + (facts.has('great') ? rng.int(50, 300) : 0);
   return post;
@@ -629,4 +634,23 @@ export function applyInterview(state, rng, kind, info) {
   }
   communityReact(state, kind, info);
   return { answer, lines };
+}
+
+// 이적 소식 반응 글 (구현은 아래에서 채움)
+export function generateTransferPosts(state, rng, ev) {
+  commUsers(state);
+  const ctx = buildContext(state, rng, {});
+  const up = state.players[state.user.pid];
+  const to = ev.to && state.teams[ev.to] ? ev.to : null, from = ev.from && state.teams[ev.from] ? ev.from : null;
+  const nick = t => (t ? (D.TEAM_NICK[state.teams[t].code] || state.teams[t].name) : null);
+  const f = ctx.facts;
+  if (to) f.add('xin'); if (from && from !== to) f.add('xout');
+  if (ev.myTeam) f.add('xmine'); if (ev.big) f.add('xbig');
+  Object.assign(ctx.vars, { 이적선수: callName(ev.nick, rng), 이적팀: nick(to || from), 이전팀: from && from !== to ? nick(from) : null, 이적포지션: POS_KO[ev.pos] });
+  const kinds = ['xferEval'];
+  if (to && state.teams[to].region === 'LCK') kinds.push(rng.pick(['xferChamp', 'xferRoster']));
+  if (ev.myTeam || (to && state.teams[to].region === 'LCK')) kinds.push('xferFan');
+  const posts = kinds.slice(0, ev.big ? 3 : 2).map(k => hasFreshTitle(state, ctx, k) ? makePost(state, rng, ctx, k) : null).filter(Boolean);
+  storePosts(state, posts);
+  return posts;
 }

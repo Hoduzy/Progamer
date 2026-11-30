@@ -3,7 +3,7 @@
 // 알림의 새로고침을 누르면 SKIP_WAITING → 새 버전으로 바뀐 뒤 페이지를 다시 불러온다.
 
 // BUILD:BEGIN (node tools/build-pages.mjs 가 채움)
-const VERSION = 'b3f4994fbd06';
+const VERSION = '034ae3fcd487';
 const FILES = [
   "./",
   "assets/characters/manager/manager_annoyed.png",
@@ -79,6 +79,7 @@ const FILES = [
   "js/engine/manager-state.js",
   "js/engine/manager.js",
   "js/engine/mapgeo.js",
+  "js/engine/market.js",
   "js/engine/match.js",
   "js/engine/matchcore.js",
   "js/engine/meta.js",
@@ -118,6 +119,7 @@ const FILES = [
   "js/ui/screens/create.js",
   "js/ui/screens/hub.js",
   "js/ui/screens/intlStandings.js",
+  "js/ui/screens/market.js",
   "js/ui/screens/offers.js",
   "js/ui/screens/pages.js",
   "js/ui/screens/standings.js",

@@ -1,4 +1,6 @@
 // 하루 진행 / 경기일까지 자동 진행 / 사용자 경기 처리
+import { showCard } from './screens/market.js';
+import { eventLine } from '../engine/market.js';
 import { App, go, modal, toast } from './app.js';
 import { CONFIG } from '../config.js';
 import { esc, fmtDate, weekday, POS_KO, fmtTime } from '../core/util.js';
@@ -108,6 +110,11 @@ export async function handleSeasonEvents(evs) {
           await flow.checkTransferEvent();
         }
       }
+    } else if (e.type === 'marketEvents') {
+      // 내 이동·우리 팀 이동은 오피셜 카드로 (그 밖의 소식은 뉴스·이적시장 화면에서)
+      for (const ev of e.events.filter(x => (x.mine || x.myTeam) && x.type !== 'rumor')) await showCard(st, ev);
+    } else if (e.type === 'marketEnd') {
+      go('rosterSummary'); navigated = true;
     } else if (e.type === 'newSeasonReady') {
       newSeason(st, rng);
       autosave();
@@ -169,13 +176,18 @@ export async function autoAdvance(maxDays = 60, title = '자동 진행', { advis
     const evs = await hooks.afterActivities(st, rng, { manual: false });
     for (const e of evs) notes.push(`${st.date} ${e}`);
     const r = endDay(st, rng);
-    const sevs = seasonTick(st, rng);
+    const allSevs = seasonTick(st, rng);
+    const mk = allSevs.filter(e => e.type === 'marketEvents'), sevs = allSevs.filter(e => e.type !== 'marketEvents');
     days++;
+    let marketStop = false;
+    for (const ev of mk.flatMap(e => e.events)) if (ev.type !== 'rumor' && (ev.mine || ev.myTeam || ev.big)) notes.push(`${st.date} ${ev.big ? '[속보]' : '[이적]'} ${eventLine(st, ev)}${ev.rival ? ' ⚠ 내 포지션 경쟁자' : ''}`);
+    if (mk.some(e => e.events.some(ev => (ev.mine || ev.myTeam) && ev.type !== 'rumor'))) { autosave(); await handleSeasonEvents(mk); marketStop = true; }
     if (sevs.length) { autosave(); await handleSeasonEvents(sevs); if (sevs.some(e => e.type !== 'seasonEnd')) return; stopReason = '시즌 종료'; break; }
     if (r.patch) { notes.push(`${st.date} 📝 패치 ${r.patch}`); generateTopicPosts(st, rng, 'patch'); MGR.notePatch(st); }
     if (MGR.checkIntl(st)) intlHit = true;
     if (r.review) { review = r.review; if (r.review.type === 'callup') MGR.onCallup(st); notes.push(`${st.date} ${r.review.type === 'callup' ? '🎉 1군 콜업!' : '⬇ 2군 이동'}`); stopReason = '로스터 변동'; break; }
     if (!before.inj && st.user.injury) { stopReason = '부상'; break; }
+    if (marketStop) { stopReason = '우리 팀 이적 소식'; break; }
     if (hooks.shouldStop(st)) { stopReason = '중요 일정'; break; }
     if (userMatchOn(st, st.date)) { stopReason = '경기일'; break; }
   }

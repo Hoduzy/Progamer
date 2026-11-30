@@ -8,6 +8,7 @@ import { lineup, teamInfo, teamIdOf } from './roster.js';
 import { topChamps } from './players.js';
 import { ovr } from '../stats.js';
 import { champName } from '../../data/champions.js';
+import { eventById, TYPE_KO } from './market.js';
 
 const M = () => CONFIG.manager;
 
@@ -116,6 +117,8 @@ export function briefingSituation(state) {
   const m = mgr(state), sk = streaks(state), opp = nextOpponent(state);
   if (us.injury) return 'injured';
   if (userMatchOn(state, state.date)) return 'matchToday';
+  const tev = transferEvent(state);
+  if (tev) return tev.rival ? 'rivalSigned' : tev.to === state.players[us.pid].teamId ? 'teamTransferIn' : 'teamTransferOut';
   if (us.fatigue >= c.tired) return 'tired';
   if (sk.lose >= c.streakLose) return 'loseStreak';
   if (us.mental < c.lowMental) return 'lowMental';
@@ -127,9 +130,18 @@ export function briefingSituation(state) {
   return 'normal';
 }
 export const briefingUnread = state => mgr(state).briefingDate !== state.date;
+// 우리 팀 이적 소식 중 브리핑으로 알릴 것 (경쟁자 영입이 우선)
+export function transferEvent(state) {
+  const ids = state.user.mgrTransfers || [];
+  const evs = ids.map(id => eventById(state, id)).filter(Boolean);
+  return evs.find(e => e.rival) || evs[evs.length - 1] || null;
+}
 export function makeBriefing(state, rng) {
   const key = briefingSituation(state);
-  const d = makeDialogue(state, rng, 'briefing', key);
+  const tev = ['rivalSigned', 'teamTransferIn', 'teamTransferOut'].includes(key) ? transferEvent(state) : null;
+  const other = tev ? (tev.to && tev.to !== state.players[state.user.pid].teamId ? tev.to : tev.from) : null;
+  const extra = tev ? { mover: tev.nick, movePos: POS_KO[tev.pos], moveOvr: tev.ovr, moveTeam: other && state.teams[other] ? state.teams[other].name : 'FA', moveType: TYPE_KO[tev.type] || '이동' } : {};
+  const d = makeDialogue(state, rng, 'briefing', key, extra);
   if (!d) return null;
   d.key = key;
   // 신뢰도 30+: 다음 상대 분석 메모를 이어서 알려 준다 (경기 하루 전·당일)
@@ -145,6 +157,7 @@ export function makeBriefing(state, rng) {
 }
 export function markBriefingRead(state, key) {
   const m = mgr(state);
+  if (['rivalSigned', 'teamTransferIn', 'teamTransferOut'].includes(key)) state.user.mgrTransfers = [];
   if (m.briefingDate !== state.date) { m.briefingDate = state.date; trustAdd(state, M().trust.read, '브리핑'); }
   if (key === 'patch') m.patchSeen = m.patchDate;
 }

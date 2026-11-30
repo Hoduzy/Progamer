@@ -1,4 +1,5 @@
 // 계약·연봉·FA·이적·노화·은퇴·신인·다음 시즌
+import { startMarket, marketDay, userRumors, logUserMove } from './market.js';
 import { spawnMonsterRookies, promoteBest, addPositionOffers, convertPosition } from './veteran.js';
 import { hofScore } from './records.js';
 import * as AG from './aging.js';
@@ -39,10 +40,18 @@ export function seasonTick(state, rng) {
     S.phase = 'offseason';
     out.push({ type: 'seasonEnd' });
   }
+  // 이적시장: 월즈 종료 다음 날 시작 (FA 기간과 같은 날)
+  if (S.comps.worlds.done && !S.marketScheduled && S.phase !== 'fa' && S.phase !== 'faClosed') { S.marketScheduled = true; S.faStart = dateAdd(state.date, 1); }
   if ((S.phase === 'season' || S.phase === 'offseason') && state.date >= S.faStart && S.comps.worlds.done) {
     S.phase = 'fa';
     startFA(state, rng);
     out.push({ type: 'faStart' });
+  }
+  // 오늘의 이적 소식 (시장이 열린 동안 매일)
+  if (S.phase === 'fa' && state.market && state.market.year === state.year && !state.market.closed) {
+    const evs = marketDay(state, rng);
+    if (evs.length) out.push({ type: 'marketEvents', events: evs });
+    if (state.market.closed) out.push({ type: 'marketEnd' });
   }
   if (S.phase === 'fa' && state.date >= S.faEnd) {
     S.phase = 'faClosed';
@@ -69,11 +78,12 @@ export function userEval(state) {
 export function startFA(state, rng) {
   const u = state.players[state.user.pid];
   const fa = state.fa = { offers: [], requested: false, status: 'contract', log: [], signed: null, nextOfferId: 1 };
-  // AI 계약 만료 처리
-  aiContracts(state, rng);
+  // 이적시장 시작: AI 계약 만료·FA·이적을 시장 기간에 걸쳐 진행 (market.js)
+  startMarket(state, rng);
   if (!u.contract || u.contract.endSeason <= state.year) {
     fa.status = 'free';
     generateOffers(state, rng, { fromOwnTeam: true });
+    userRumors(state, rng, fa.offers);
     addMsg(state, '에이전트', 'FA 시장 개장', `계약이 끝났습니다. ${fa.offers.length}개 팀이 제안을 보냈어요. 연봉 협상도 가능하지만, 너무 세게 나가면 제안이 철회될 수 있습니다. FA 기간은 ${state.season.faEnd.slice(5).replace('-', '월 ')}일까지입니다.`);
   } else {
     addMsg(state, '에이전트', 'FA 기간', `계약이 ${u.contract.endSeason} 시즌까지 남아 있습니다. 다른 팀으로 가고 싶다면 구단에 이적을 요청할 수 있어요. 받아들여질지는 구단 결정입니다.`);
@@ -165,6 +175,7 @@ export function acceptOffer(state, rng, offerId) {
   const u = state.players[state.user.pid];
   const team = state.teams[o.teamId];
   const contract = { salary: o.salary, endSeason: state.year + o.years, buyout: o.buyout, starter: o.starter };
+  const fromTeamId = u.teamId, byTransfer = state.fa.status === 'transfer';
   if (o.teamId !== u.teamId) {
     moveUser(state, rng, o.teamId, o.squad, contract);
     addNews(state, `[오피셜] ${team.name}, ${u.nick} 영입 (${o.years}년)`, 'roster');
@@ -176,6 +187,7 @@ export function acceptOffer(state, rng, offerId) {
   state.user.salaryHistory.push({ year: state.year + 1, team: o.teamId, salary: o.salary });
   state.user.trust = o.starter ? 60 : 45;
   if (o.newPos) state.user.pendingConversion = convertPosition(state, rng, o.newPos);   // 포지션 전향
+  logUserMove(state, rng, o, fromTeamId, byTransfer);                                    // 내 이적 소식(정확한 금액)
   return true;
 }
 
@@ -202,14 +214,14 @@ function moveUser(state, rng, teamId, squad, contract) {
   state.user.benchStreak = 0;
 }
 
-function releasePlayer(state, team, pid) {
+export function releasePlayer(state, team, pid) {
   const p = state.players[pid];
   for (const pos of POS) team.depth[pos] = team.depth[pos].filter(id => id !== pid);
   delete team.squadOf[pid];
   if (p) { p.teamId = null; p.squad = 'fa'; p.contract = null; if (!state.faPool.includes(pid)) state.faPool.push(pid); }
 }
 
-function signPlayer(state, team, pid, squad, years, rng) {
+export function signPlayer(state, team, pid, squad, years, rng) {
   const p = state.players[pid];
   state.faPool = state.faPool.filter(x => x !== pid);
   p.teamId = team.id; p.squad = squad; p.region = team.region;
@@ -217,7 +229,7 @@ function signPlayer(state, team, pid, squad, years, rng) {
   team.depth[p.pos].push(pid); team.squadOf[pid] = squad;
 }
 
-function newRookie(state, rng, team, pos, squad) {
+export function newRookie(state, rng, team, pos, squad) {
   // 2군 신인 = 2군 분포(CONFIG.academy) 그대로, 1군 신인 = 팀 평균 - 2 (+ 유망주 등급 보정)
   const academy = squad === 'academy' && team.region === 'LCK';
   const target = academy ? academyTarget(rng, team.tier) : regionTarget(team.tier, team.region) + CONFIG.rookieMainOffset + rng.int(-3, 4);
@@ -299,8 +311,10 @@ function agePlayers(state, rng) {
   const retired = [];
   // 기존 세이브: 에이징 커브를 처음 적용하는 해는 하락 폭을 절반으로 (능력치가 한 번에 급락하지 않게)
   const half = state.user.agingHalf ? CONFIG.aging.legacyHalf : 1;
+  const marketRan = !!state.market && state.market.year === state.year;   // 이적시장에서 은퇴·영입을 이미 처리함
   for (const p of Object.values(state.players)) {
     if (p.squad === 'retired') continue;
+    if (p.fresh) { delete p.fresh; continue; }                              // 시장에서 들어온 신인은 아직 한 살 안 먹음
     p.age++;
     if (p.isUser) {
       // 사용자: 성장은 훈련·경기로, 하락만 여기서 (능력치마다 다른 에이징 커브)
@@ -311,6 +325,7 @@ function agePlayers(state, rng) {
     AG.agePlayerYear(p, rng, { half });
     // 은퇴
     const F = CONFIG.fa;
+    if (marketRan) continue;
     if (p.age >= F.retireAge[0]) {
       const pr = F.retireBase + (p.age - F.retireAge[0]) * F.retirePerYear + (ovr(p) < 66 ? 0.25 : 0) + (p.age >= F.retireAge[1] ? 0.5 : 0);
       if (rng.chance(pr)) retired.push(p.id);
@@ -343,7 +358,7 @@ function agePlayers(state, rng) {
 }
 
 // 은퇴하는 AI 선수의 통산 기록은 기록실 순위 비교용으로 남긴다 (선수 자체는 저장 공간 때문에 지움)
-function archiveRetired(state, p) {
+export function archiveRetired(state, p) {
   if (p.isUser || !p.career) return;
   const S = p.season || {}, c = p.career;
   const e = { nick: p.nick, pos: p.pos, age: p.age, year: state.year, g: c.g + (S.games || 0), k: c.k + (S.k || 0), a: c.a + (S.a || 0), pog: c.pog + (S.pogs || 0), titles: c.titles || 0 };

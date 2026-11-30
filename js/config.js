@@ -391,6 +391,30 @@ export const CONFIG = {
     sim: { teamTierByOvr: [[88, 'S'], [82, 'A'], [76, 'B'], [0, 'C']], tierBase: { S: 0.10, A: 0.058, B: 0.025, C: 0.009 }, yearSd: 0.95, comps: { lckCup: 1, lckpo: 1, fsGivenCup: 0.55, msiGivenQual: 0.30, worldsGivenQual: 0.30 }, qualMsi: 0.55, qualWorlds: 0.75, ovrSlope: 0.12 },
   },
 
+  // ---------------- 이적시장 (js/engine/market.js, docs/MARKET.md) ----------------
+  // 월즈 종료 다음 날부터 12월 말(fa.endDate)까지 날짜별로 진행. 대형 FA는 초반~중반, 남은 선수 정리는 마지막 주
+  market: {
+    bigOvr: 85,                                   // 대형 FA·속보 기준 OVR
+    // 연봉 등급: 그 시점 1군 연봉 분포의 백분위 (내 계약만 정확한 금액)
+    salaryGrades: [['일반 계약', 0], ['준수한 계약', 0.5], ['대형 계약', 0.8], ['역대급 계약', 0.95]],
+    feeGrades: [['이적료 발생', 0], ['대형 이적료', 82], ['역대급 이적료', 88]],
+    renew: { base: 0.62, perOvr: 0.012, oldAge: 29, oldPenalty: 0.12, min: 0.25, max: 0.95 },   // AI 재계약 확률
+    renewSpread: [1, 0.7],                         // 재계약 발표 날짜: 시장 시작~70% 지점까지 퍼뜨림
+    faEnterSpread: 0.3,                            // FA 선언은 시장 초반 30% 안에 퍼뜨림 (대형 FA는 첫 3일)
+    // 하루 FA 영입 확률: 대형 FA는 55% 지점까지 높고, 일반은 서서히 늘며 마지막 주에는 정리
+    hazard: { big: [0.22, 0.05], bigUntil: 0.55, normal: [0.12, 0.07], lastWeek: 0.35 },
+    maxSignPerDay: 4,
+    upgradeMargin: 1,                              // 주전보다 이만큼 높아야 영입(교체)
+    upgradesLck: 3,                                // LCK 팀이 한 시장에서 할 수 있는 주전 교체(업그레이드) 영입 수
+    trade: { perDay: 0.4, from: 0.1, to: 0.8, max: 10, margin: 2.5 },
+    release: { perDay: 0.03 },
+    rumor: { perDay: 0.25, minOvr: 72 },           // 가상 선수 이적설 (내 선수·가상 선수만)
+    langRegionBonus: { same: 30, other: 0 },       // 같은 리그 팀 선호 점수
+    news: { minOvr: 80 },                          // 뉴스로 내는 최소 OVR (LCK 관련·내 소식·대형은 항상)
+    tickerKeep: 2,                                 // 속보 띠 배너: 최근 며칠 안의 소식
+    eventsKeep: 400,                               // 시즌당 저장할 이적 소식 상한
+  },
+
   // ---------------- 일상 ----------------
   daily: {
     // 하루 1개 활동: 효과(성장·숙련도·피로·멘탈·케미·팬·수입) = 예전 한 칸 × 이 배율

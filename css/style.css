@@ -872,3 +872,51 @@ html.ph .cmp-tbl { font-size: 12px; }
 .ach .pbar { height: 4px; border-radius: 2px; background: #0a0f22; margin-top: 6px; overflow: hidden; } .ach .pbar i { display: block; height: 100%; background: var(--gold); }
 .board tr.me td { background: rgba(255,225,77,.12); font-weight: 800; color: var(--me); }
 .board td.rk { width: 30px; color: var(--txt3); }
+
+/* =========================================================
+   이적시장: 오피셜 카드 · 현황판 · 속보 띠 배너 · 내 소식 강조
+   ========================================================= */
+.mine-ev { border-left: 4px solid var(--me) !important; background: linear-gradient(90deg, rgba(255,225,77,.14), rgba(255,225,77,.04)) !important; }
+.mine-badge { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 9px; background: var(--me); color: #1b1600; font-size: 10px; font-weight: 900; letter-spacing: .5px; vertical-align: middle; }
+.news-item.mine-ev { padding-left: 8px; border-radius: 4px; }
+.ocard { --oc: #33487f; position: relative; overflow: hidden; border-radius: 16px; padding: 16px 20px 14px; color: #fff; min-height: 230px; display: flex; flex-direction: column; gap: 8px;
+  background: radial-gradient(520px 260px at 85% 20%, color-mix(in srgb, var(--oc) 85%, #fff 8%), transparent 70%), linear-gradient(135deg, color-mix(in srgb, var(--oc) 70%, #000 30%), #0a1128 92%); border: 1px solid color-mix(in srgb, var(--oc) 60%, #fff 25%); box-shadow: 0 14px 40px rgba(0,0,0,.5); }
+.ocard::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(115deg, rgba(255,255,255,.04) 0 2px, transparent 2px 14px); pointer-events: none; }
+.ocard.mine-ev { border-left-width: 6px !important; }
+.oc-top { display: flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: 2px; font-weight: 800; opacity: .9; }
+.oc-big { background: var(--red); border-radius: 4px; padding: 1px 7px; letter-spacing: 1px; }
+.oc-word { font-size: 40px; line-height: 1; font-weight: 900; letter-spacing: 3px; text-shadow: 0 3px 14px rgba(0,0,0,.5); }
+.ocard.long .oc-word { font-size: 25px; letter-spacing: 1.5px; }
+.oc-main { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: 1; }
+.oc-pos { font-size: 14px; font-weight: 800; opacity: .9; letter-spacing: 1px; }
+.oc-nick { font-size: 46px; font-weight: 900; line-height: 1.05; text-shadow: 0 4px 16px rgba(0,0,0,.55); word-break: break-all; }
+.oc-logo { filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); }
+.oc-move { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; flex-wrap: wrap; }
+.oc-foot { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; opacity: .85; border-top: 1px solid rgba(255,255,255,.2); padding-top: 6px; }
+.oc-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; margin-bottom: 12px; }
+.oc-strip .ocard { min-height: 190px; } .oc-strip .oc-nick { font-size: 34px; } .oc-strip .oc-word { font-size: 28px; }
+.modal .ocard { min-height: 260px; }
+.tl-row { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-bottom: 1px solid var(--line); cursor: pointer; font-size: 14px; border-radius: 4px; }
+.tl-row:hover { background: rgba(255,255,255,.04); }
+.tl-row.today { background: rgba(61,139,255,.07); } .tl-row.rumor { opacity: .6; font-style: italic; }
+.tl-d { width: 42px; flex: none; color: var(--txt3); font-size: 12px; }
+.tl-logos { display: flex; align-items: center; gap: 3px; flex: none; min-width: 60px; } .tl-logos b { color: var(--txt3); } .tl-fa { font-style: normal; font-size: 10px; font-weight: 900; background: #33487f; border-radius: 4px; padding: 2px 4px; }
+.tl-t { flex: 1; min-width: 0; }
+.team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; }
+.tm-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; } .tm-row { font-size: 12px; padding: 3px 4px; border-radius: 4px; cursor: pointer; margin-bottom: 2px; }
+.delta { font-size: 13px; font-weight: 900; color: var(--txt3); } .delta.up { color: var(--green); } .delta.down { color: var(--red); }
+.lineup { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; } .lu { background: rgba(255,255,255,.04); border-radius: 6px; padding: 4px 5px; text-align: center; font-size: 11px; display: flex; flex-direction: column; min-width: 0; } .lu b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lu.new { background: rgba(61,220,132,.16); outline: 1px solid rgba(61,220,132,.5); } .lu.sel { outline: 1px solid var(--gold); } .lu i, .newtag { font-style: normal; font-size: 9px; font-weight: 900; background: var(--green); color: #052; border-radius: 4px; padding: 0 3px; }
+.rs-wrap { overflow-x: auto; } .rs td.chg { background: rgba(61,220,132,.12); } .rs td, .rs th { white-space: nowrap; }
+/* 속보 띠 배너: 허브 상단으로 한 번 흘러감 */
+.ticker { display: flex; align-items: center; gap: 10px; height: 34px; margin-bottom: 10px; border: 1px solid var(--red); border-radius: 8px; background: linear-gradient(90deg, rgba(255,77,94,.25), rgba(16,26,58,.9)); overflow: hidden; animation: tkOut .5s 13.5s forwards; }
+.tk-tag { flex: none; background: var(--red); color: #fff; font-weight: 900; font-size: 12px; letter-spacing: 2px; padding: 0 12px; height: 100%; display: flex; align-items: center; }
+.tk-track { flex: 1; overflow: hidden; white-space: nowrap; } .tk-track span { display: inline-block; padding-left: 100%; font-size: 14px; font-weight: 700; animation: tkRun 13s linear forwards; }
+@keyframes tkRun { to { transform: translateX(-100%); } } @keyframes tkOut { to { height: 0; margin: 0; opacity: 0; border-width: 0; } }
+.ph .ocard { padding: 12px 14px; } .ph .oc-nick { font-size: 32px; } .ph .oc-word { font-size: 28px; } .ph .ocard.long .oc-word { font-size: 18px; } .ph .oc-logo svg, .ph .oc-logo img { width: 60px !important; height: 60px !important; }
+.ph .tl-row { flex-wrap: wrap; } .ph .tl-t { flex-basis: 100%; } .ph .lineup { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+/* 오피셜 카드: 폰 가로(낮은 화면)에서는 카드를 낮춰 확인 버튼이 잘리지 않게 */
+.pl .ocard { min-height: 0; padding: 10px 16px 8px; gap: 4px; }
+.pl .modal-body { padding: 8px 10px; }
+.pl .ocard .oc-word { font-size: 22px; }
+.pl .oc-nick { font-size: 26px; } .pl .oc-logo svg, .pl .oc-logo img { width: 48px !important; height: 48px !important; }

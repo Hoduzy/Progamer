@@ -345,7 +345,7 @@ export function deserialize(json) {
 
 export function addNews(state, text, kind = 'info', extra = {}) {
   state.news.unshift({ date: state.date, text, kind, ...extra });
-  if (state.news.length > 200) state.news.length = 200;
+  if (state.news.length > 320) state.news.length = 320;
 }
 export function addMsg(state, from, title, body, extra = {}) {
   state.inbox.unshift({ id: state.nextMsgId++, date: state.date, from, title, body, read: false, ...extra });

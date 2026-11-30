@@ -10,6 +10,8 @@ import { ovr } from '../../stats.js';
 import { champIcon, teamLogo } from '../assets.js';
 import { champName } from '../../../data/champions.js';
 import { leaderboard, BOARD_CATS, myRank, hofScore } from '../../engine/records.js';
+import { transfersOf, transferYears } from '../../engine/market.js';
+import { timelineHTML, filterEvents, bindEvRows } from './market.js';
 import { ACHIEVEMENTS, buildFacts } from '../../engine/achievements.js';
 import { CATEGORIES, TIER_KO } from '../../../data/achievements.js';
 
@@ -47,7 +49,7 @@ function render(root, params) {
         <div class="row" style="gap:6px">${bar(u.favor)}<b class="small">${Math.round(u.favor)}</b></div>
         <div class="small muted" style="margin-top:6px;line-height:1.45">${esc(u.desc)}</div></div>`).join('')}</div></div>`;
   } else {
-    body = `<div class="panel">${st.news.slice(0, 120).map(n => `<div class="news-item"><span class="nd">${n.date.slice(5).replace('-', '/')}</span><span>${esc(n.text)}</span></div>`).join('') || '<div class="muted">뉴스 없음</div>'}</div>`;
+    body = `<div class="panel">${st.news.slice(0, 160).map(n => `<div class="news-item ${n.mine ? 'mine-ev' : ''}"><span class="nd">${n.date.slice(5).replace('-', '/')}</span><span>${esc(n.text)}${n.mine ? ' <span class="mine-badge">내 소식</span>' : ''}</span></div>`).join('') || '<div class="muted">뉴스 없음</div>'}</div>`;
   }
   const html = `<div class="tabs"><button class="btn sm ${tab === 'board' ? 'active' : ''}" data-tab="board">💬 게시판</button><button class="btn sm ${tab === 'users' ? 'active' : ''}" data-tab="users">🧑‍🤝‍🧑 고닉</button><button class="btn sm ${tab === 'news' ? 'active' : ''}" data-tab="news">📰 뉴스 피드</button>
     <div class="grow"></div><span class="small muted" style="align-self:center">수위</span>${TONES.map(([k, l]) => `<button class="btn sm ${tone === k ? 'active' : ''}" data-tone="${k}">${l}</button>`).join('')}</div>${body}`;
@@ -83,6 +85,10 @@ function records(root, params) {
     body = years.map(y => `<div class="panel" style="margin-bottom:10px"><h3>${y} 시상</h3><div class="grid3">${st.awards.filter(a => a.year === y).map(a => `<div class="news-item ${a.pid === u.id ? 'gold' : ''}"><span class="grow"><b>${esc(a.name)}</b><br><span class="small">${esc(a.nick)} · ${esc(a.team ? (st.teams[a.team] ? st.teams[a.team].code : a.team) : '')} ${a.extra ? '· ' + esc(a.extra) : ''}</span></span></div>`).join('')}</div></div>`).join('') || '<div class="panel muted">아직 시상 기록이 없습니다.</div>';
   } else if (tab === 'events') {
     body = `<div class="panel"><h3>이벤트 기록</h3>${st.eventLog.map(e => `<div class="news-item"><span class="nd">${e.date.slice(5)}</span><span><b>${esc(e.title)}</b> — ${esc(e.choice)} → ${esc(e.result)}</span></div>`).join('') || '<div class="muted small">없음</div>'}</div>`;
+  } else if (tab === 'transfers') {
+    const years = transferYears(st), year = params.year && years.includes(params.year) ? params.year : years[0];
+    const list = year ? filterEvents(st, transfersOf(st, year), { pos: params.pos || 'ALL', league: params.league || 'all' }) : [];
+    body = `<div class="row wrap" style="gap:6px;margin-bottom:8px"><span class="small muted">시즌</span>${years.map(y => `<button class="btn sm ${y === year ? 'active' : ''}" data-ty="${y}">${y}</button>`).join('') || '<span class="muted small">기록 없음</span>'}<button class="btn sm" id="to-market" style="margin-left:auto">이적시장 현황판 →</button></div><div class="panel"><h3>${year || ''} 이적 기록 <span class="small muted">${list.length}건</span></h3>${timelineHTML(st, list, { year })}</div>`;
   } else if (tab === 'league') {
     const N = CONFIG.longterm.boardSize;
     body = `<div class="small muted" style="margin-bottom:8px">리그 선수들(현역 + 은퇴한 선수)의 통산 기록과 비교한 내 순위입니다. 순위가 오르면 뉴스와 매니저가 알려 줍니다.</div><div class="grid3" style="grid-template-columns:repeat(auto-fill,minmax(270px,1fr));align-items:start">${Object.keys(BOARD_CATS).map(cat => {
@@ -101,9 +107,12 @@ function records(root, params) {
     body = `<div class="panel"><h3>역대 우승</h3><table class="tbl"><tr><th>시즌</th><th>LCK컵</th><th>First Stand</th><th>MSI</th><th>LCK</th><th>Worlds</th></tr>
       ${st.records.seasons.map(s => `<tr><td>${s.year}</td>${['lckCup', 'fs', 'msi', 'lckpo', 'worlds'].map(k => `<td>${s.comps && s.comps[k] && s.comps[k].champion ? esc(teamInfo(st, s.comps[k].champion).code) : '-'}</td>`).join('')}</tr>`).join('') || '<tr><td colspan="6" class="muted">첫 시즌 진행 중</td></tr>'}</table></div>`;
   }
-  const tabs = [['career', '커리어'], ['league', '리그 통산'], ['ach', '업적'], ['champs', '챔피언'], ['log', '경기 기록'], ['awards', '시상'], ['events', '이벤트'], ['history', '역대 우승']];
+  const tabs = [['career', '커리어'], ['transfers', '이적 기록'], ['league', '리그 통산'], ['ach', '업적'], ['champs', '챔피언'], ['log', '경기 기록'], ['awards', '시상'], ['events', '이벤트'], ['history', '역대 우승']];
   const html = `<div class="tabs">${tabs.map(([k, l]) => `<button class="btn sm ${tab === k ? 'active' : ''}" data-tab="${k}">${l}</button>`).join('')}<div class="grow"></div><button class="btn sm" id="hof">명예의 전당</button></div>${body}`;
   const c = shell(root, 'records', html);
   c.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => go('records', { tab: b.dataset.tab })));
   c.querySelector('#hof').addEventListener('click', () => go('hof'));
+  c.querySelectorAll('[data-ty]').forEach(b => b.addEventListener('click', () => go('records', { tab: 'transfers', year: Number(b.dataset.ty) })));
+  const tm = c.querySelector('#to-market'); if (tm) tm.addEventListener('click', () => go('market'));
+  bindEvRows(c, st);
 }

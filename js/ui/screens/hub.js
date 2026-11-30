@@ -17,6 +17,8 @@ import { champName, CHAMPIONS } from '../../../data/champions.js';
 import { todayAct, actLabel, runDay, autoAdvance } from '../dayFlow.js';
 import { recommendAll, applyPlan, undoPlan } from '../../routine-advisor.js';
 import * as MGR from '../../engine/manager.js';
+import { tickerEvents, markTickerSeen, eventLine, eventById } from '../../engine/market.js';
+import { showCard } from './market.js';
 import { onScreen as onMgrScreen, openBriefing } from '../manager-flow.js';
 import { faceSrc } from '../manager-sprite.js';
 
@@ -41,11 +43,13 @@ function render(root) {
   const status = !team ? 'FA' : u.squad === 'academy' ? '2군 (LCK CL)' : (st.user.benchStreak > 0 ? '1군 (최근 벤치)' : '1군');
   const notes = [
     ...st.inbox.filter(m => !m.read).slice(0, 3).map(m => ({ d: m.date, t: `✉ ${m.from}: ${m.title}`, k: 'msg' })),
-    ...st.news.slice(0, 7).map(n => ({ d: n.date, t: n.text, k: n.kind })),
+    ...st.news.slice(0, 7).map(n => ({ d: n.date, t: n.text, k: n.kind, mine: n.mine, ev: n.ev })),
   ].slice(0, 8);
   const phase = st.season.phase;
-  const faBanner = phase !== 'season' ? `<div class="panel row" style="margin-bottom:12px;border-color:var(--gold-dim)"><b class="gold">📄 ${phase === 'offseason' ? '시즌 종료 — FA 기간을 기다리는 중' : phase === 'fa' ? 'FA 기간 진행 중' : 'FA 마감 — 새 시즌 준비'}</b><span class="small muted">${st.fa && st.fa.status === 'free' ? '계약이 만료됐습니다. 제안을 확인하세요.' : st.fa && st.fa.status === 'signed' ? '계약 완료. 새 시즌을 기다립니다.' : ''}</span><div class="grow"></div><button class="btn sm primary" data-nav2="contract">계약·FA 화면</button></div>` : '';
-  const html = `${faBanner}
+  const tk = tickerEvents(st);
+  const ticker = tk.length ? `<div class="ticker"><span class="tk-tag">속보</span><div class="tk-track"><span>${tk.map(e => esc(eventLine(st, e))).join('  ·  ')}</span></div></div>` : '';
+  const faBanner = phase !== 'season' ? `<div class="panel row" style="margin-bottom:12px;border-color:var(--gold-dim)"><b class="gold">📄 ${phase === 'offseason' ? '시즌 종료 — FA 기간을 기다리는 중' : phase === 'fa' ? 'FA 기간 진행 중' : 'FA 마감 — 새 시즌 준비'}</b><span class="small muted">${st.fa && st.fa.status === 'free' ? '계약이 만료됐습니다. 제안을 확인하세요.' : st.fa && st.fa.status === 'signed' ? '계약 완료. 새 시즌을 기다립니다.' : ''}</span><div class="grow"></div><button class="btn sm" data-nav2="market">🔁 이적시장</button><button class="btn sm primary" data-nav2="contract">계약·FA 화면</button></div>` : '';
+  const html = `${ticker}${faBanner}
   <div class="grid2" style="grid-template-columns:1.6fr 1fr;align-items:start">
     <div class="panel">
       <h3>오늘 할 일 <span class="small muted" style="font-weight:400">${fmtDate(st.date)} · ${WEEKDAY_KO[weekday(st.date)]}요일</span></h3>
@@ -99,10 +103,12 @@ function render(root) {
         <div class="tiny muted" style="margin-top:6px">${u.squad === 'academy' ? '2군에서 꾸준히 좋은 평점을 내면 주간 평가에서 1군으로 콜업됩니다.' : '경기 전 감독이 신뢰도·평점·컨디션·스크림·능력치로 주전을 정합니다.'}</div>` : '<div class="muted small">경쟁자 없음</div>'}
     </div>
     <div class="panel"><h3>알림</h3>
-      ${notes.map(n => `<div class="news-item"><span class="nd">${n.d.slice(5).replace('-', '/')}</span><span>${esc(n.t)}</span></div>`).join('') || '<div class="muted small">알림 없음</div>'}
+      ${notes.map(n => `<div class="news-item ${n.mine ? 'mine-ev' : ''}" ${n.ev ? `data-ev="${n.ev}" style="cursor:pointer"` : ''}><span class="nd">${n.d.slice(5).replace('-', '/')}</span><span>${esc(n.t)}${n.mine ? ' <span class="mine-badge">내 소식</span>' : ''}</span></div>`).join('') || '<div class="muted small">알림 없음</div>'}
     </div>
   </div>`;
   const c = shell(root, 'hub', html);
+  markTickerSeen(st, tk);
+  c.querySelectorAll('[data-ev]').forEach(r => r.addEventListener('click', () => { const ev = eventById(st, Number(r.dataset.ev)); if (ev) showCard(st, ev); }));
   mountBell(root, st);
   c.querySelectorAll('[data-act]').forEach(el => el.addEventListener('click', () => chooseToday(el.dataset.act)));
   c.querySelector('#day').addEventListener('click', () => runDay());
