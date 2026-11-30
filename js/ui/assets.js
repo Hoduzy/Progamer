@@ -5,6 +5,7 @@ import { ITEMS, applyOnlineItemNames, applyOnlineSpellNames } from '../../data/i
 import { esc } from '../core/util.js';
 import { ASSET_FILES } from '../assetList.js';
 import { setResolver, BLANK_SRC, loadedUrl, isPlain } from './imgLoader.js';
+import { skillImg, loadSkills, skillName as _skillName } from './skills.js';
 
 const CDN = 'https://ddragon.leagueoflegends.com';
 const KEY = CONFIG.storagePrefix + '.ddragon';
@@ -40,6 +41,7 @@ function resolveImage(kind, id) {
   }
   if (kind === 'item') { const u = itemIconUrl(id); return u ? { urls: [u] } : null; }
   if (kind === 'spell') { const u = spellIconUrl(id); return u ? { urls: [u] } : null; }
+  if (kind === 'skill') { const [c, sl] = String(id).split(':'); const u = skillIconUrl(c, sl); return u ? { urls: [u] } : null; }
   return null;
 }
 
@@ -83,6 +85,10 @@ export const champIconUrl = id => (DD.online && DD.version && (!DD.validChamps |
 export const splashUrl = id => (DD.online && (!DD.validChamps || !DD.validChamps.size || DD.validChamps.has(id)) ? `${CDN}/cdn/img/champion/splash/${id}_0.jpg` : null);
 export const itemIconUrl = id => (DD.online && DD.version && (!DD.validItems || !DD.validItems.size || DD.validItems.has(String(id))) ? `${CDN}/cdn/${DD.version}/img/item/${id}.png` : null);
 export const spellIconUrl = id => (DD.online && DD.version ? `${CDN}/cdn/${DD.version}/img/spell/${id}.png` : null);
+export const skillIconUrl = (champ, slot) => { const r = skillImg(champ, slot); return r && DD.online && DD.version ? `${CDN}/cdn/${DD.version}/img/${r.kind}/${r.file}` : null; };
+export const skillName = _skillName;
+// 경기 시작 때 두 팀 챔피언의 스킬 정보를 미리 받는다
+export function prefetchSkills(champIds) { if (!DD.online || !DD.version) return Promise.resolve(); return loadSkills(CDN, DD.version, [...new Set(champIds)]); }
 export const mapUrl = () => (DD.online && DD.version ? `${CDN}/cdn/${DD.version}/img/map/map11.png` : null);
 
 // ---------- 대체 그래픽 ----------
@@ -128,6 +134,10 @@ export function itemIcon(id, size = 20) {
 }
 export function spellIcon(id, size = 18, cls = '') {
   return imgOr('spell', id, !!spellIconUrl(id), size, id.replace('Summoner', '').slice(0, 1), '#334', 'sq ' + cls);
+}
+// 스킬 아이콘 (slot: P Q W E R). 이미지를 못 받으면 키 글자
+export function skillIcon(champ, slot, size = 22, cls = '') {
+  return imgOr('skill', `${champ}:${slot}`, !!skillIconUrl(champ, slot), size, slot, '#2a3a6a', 'sq ' + cls, `title="${esc(_skillName(champ, slot) || slot)}"`);
 }
 export function teamLogo(team, size = 36) {
   if (!team) return fbHTML('?', '#333', size);

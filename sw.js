@@ -3,7 +3,7 @@
 // 알림의 새로고침을 누르면 SKIP_WAITING → 새 버전으로 바뀐 뒤 페이지를 다시 불러온다.
 
 // BUILD:BEGIN (node tools/build-pages.mjs 가 채움)
-const VERSION = '2001086161f0';
+const VERSION = 'e056a0cb86aa';
 const FILES = [
   "./",
   "assets/characters/manager/jacket/BFX/manager_annoyed.webp",
@@ -247,6 +247,7 @@ const FILES = [
   "js/stats.js",
   "js/ui/app.js",
   "js/ui/assets.js",
+  "js/ui/broadcast.js",
   "js/ui/dayFlow.js",
   "js/ui/draftScreen.js",
   "js/ui/hooks.js",
@@ -277,6 +278,7 @@ const FILES = [
   "js/ui/screens/testMatch.js",
   "js/ui/screens/title.js",
   "js/ui/seriesFlow.js",
+  "js/ui/skills.js",
   "js/ui/wardrobe.js",
   "manifest.json",
 ];

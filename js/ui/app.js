@@ -16,7 +16,7 @@ export const App = {
 };
 
 function loadSettings() {
-  const def = { showBigEvents: true, defaultSpeed: 1, autoSkipBigEvents: false, debugMatch: false, moveTrails: false, autoRoutine: false, communityTone: 'spicy', dialogSpeed: 'normal', mgrMatchTalk: true, mgrFreq: 'normal', fxLevel: 'full' };
+  const def = { showBigEvents: true, defaultSpeed: 1, autoSkipBigEvents: false, debugMatch: false, moveTrails: false, autoRoutine: false, communityTone: 'spicy', dialogSpeed: 'normal', mgrMatchTalk: true, mgrFreq: 'normal', fxLevel: 'full', matchView: 'minimap', minigame: 'manual', sfx: true };
   try { return { ...def, ...JSON.parse(localStorage.getItem('lckc.settings') || '{}') }; } catch { return def; }
 }
 export function saveSettings() { try { localStorage.setItem('lckc.settings', JSON.stringify(App.settings)); } catch { } }

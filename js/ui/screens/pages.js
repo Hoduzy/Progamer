@@ -283,6 +283,7 @@ function settingsPage(root) {
       <div class="row wrap" style="min-height:44px">커뮤니티 수위 ${[['mild', '순한맛'], ['normal', '보통'], ['spicy', '매운맛']].map(([k, l]) => `<button class="btn sm ${(App.settings.communityTone || 'spicy') === k ? 'active' : ''}" data-tone="${k}">${l}</button>`).join('')}</div>
       <div class="small muted">순한맛: 욕을 ㅇㅇ 처리하거나 빼고 순하게 · 보통: 센 욕만 가림 · 매운맛: 실제 커뮤니티처럼</div>
       <div class="row wrap" style="min-height:44px">매니저 대사 속도 ${[['slow', '느리게'], ['normal', '보통'], ['fast', '빠르게'], ['instant', '바로']].map(([k, l]) => `<button class="btn sm ${(App.settings.dialogSpeed || 'normal') === k ? 'active' : ''}" data-dspd="${k}">${l}</button>`).join('')}</div>
+      <div class="row wrap" style="min-height:44px">경기 표시 방식 ${[['minimap', '🗺 미니맵 모드'], ['broadcast', '📺 중계 모드']].map(([k, l]) => `<button class="btn sm ${(App.settings.matchView || 'minimap') === k ? 'active' : ''}" data-mview="${k}">${l}</button>`).join('')}<span class="small muted">같은 경기를 보여 주는 방식만 다릅니다 (경기 화면에서도 바꿀 수 있어요)</span></div>
       <div class="row wrap" style="min-height:44px">결과 재생 연출 강도 ${[['full', '전체'], ['short', '간단'], ['off', '끄기']].map(([k, l]) => `<button class="btn sm ${(App.settings.fxLevel || 'full') === k ? 'active' : ''}" data-fx="${k}">${l}</button>`).join('')}<span class="small muted">선택 결과를 확대 장면으로 보여 줍니다 (간단 = 1.5초)</span></div>
       <div class="row wrap" style="min-height:44px">매니저 말 빈도 ${[['many', '많이'], ['normal', '보통'], ['few', '적게']].map(([k, l]) => `<button class="btn sm ${(App.settings.mgrFreq || 'normal') === k ? 'active' : ''}" data-mfreq="${k}">${l}</button>`).join('')}<span class="small muted">튜토리얼·큰 이벤트(콜업·계약·FA 제안·국제대회·우승·MVP급 수상·부상·보상 해금·개인 스토리)는 화면을 막고, 나머지는 구석 토스트(하루 2번까지)와 매니저 탭 메시지함으로 갑니다. 적게 = 토스트 없이 메시지함에만</span></div>
       <label class="row" style="min-height:44px"><input type="checkbox" id="mgrTalk" ${App.settings.mgrMatchTalk !== false ? 'checked' : ''} style="width:24px;height:24px"> 경기 전후 매니저 한마디 (응원·승리·위로)</label>
@@ -305,6 +306,7 @@ function settingsPage(root) {
   c.querySelector('#debugMatch').addEventListener('change', e => { App.settings.debugMatch = e.target.checked; saveSettings(); setImgDebug(e.target.checked); });
   c.querySelector('#autoRoutine').addEventListener('change', e => { App.settings.autoRoutine = e.target.checked; saveSettings(); });
   c.querySelectorAll('[data-dspd]').forEach(b => b.addEventListener('click', () => { App.settings.dialogSpeed = b.dataset.dspd; saveSettings(); go('settings'); }));
+  c.querySelectorAll('[data-mview]').forEach(b => b.addEventListener('click', () => { App.settings.matchView = b.dataset.mview; saveSettings(); go('settings'); }));
   c.querySelectorAll('[data-fx]').forEach(b => b.addEventListener('click', () => { App.settings.fxLevel = b.dataset.fx; saveSettings(); go('settings'); }));
   c.querySelectorAll('[data-mfreq]').forEach(b => b.addEventListener('click', () => { App.settings.mgrFreq = b.dataset.mfreq; saveSettings(); go('settings'); }));
   c.querySelector('#mgrTalk').addEventListener('change', e => { App.settings.mgrMatchTalk = e.target.checked; saveSettings(); });

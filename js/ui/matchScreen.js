@@ -1,7 +1,7 @@
 // 경기 화면: 미니맵 + 방송 HUD + 선택 장면 + 결과
 import { onScreen as onMgrScreen } from './manager-flow.js';
 import { CONFIG } from '../config.js';
-import { App, fit } from './app.js';
+import { App, fit, saveSettings } from './app.js';
 import { createMatch, step, summary, goldDiff, teamGold, ultReady, flashReady, allPlayers } from '../engine/match.js';
 import { buildScene, resolveScene } from '../engine/choices.js';
 import { snapshotScene, completeSnapshot, buildPlayback, abridge } from '../fx/playback.js';
@@ -12,7 +12,8 @@ import { computeRatings, pickPOG } from '../engine/rating.js';
 import * as geo from '../engine/mapgeo.js';
 import { NODES as NAV_NODES, EDGES as NAV_EDGES } from '../../data/navgraph.js';
 const geoRegion = r => geo.regionKo(r);
-import { champIcon, itemIcon, spellIcon, teamLogo, splashStyle, mapUrl, fallbackMapSVG } from './assets.js';
+import { champIcon, itemIcon, spellIcon, teamLogo, splashStyle, mapUrl, fallbackMapSVG, prefetchSkills } from './assets.js';
+import { createBroadcast, playResultCut } from './broadcast.js';
 import { champName } from '../../data/champions.js';
 import { fmtTime, fmtGold, esc, fill, POS, POS_KO, clamp } from '../core/util.js';
 
@@ -53,7 +54,7 @@ function render(root, params) {
   const sideColor = [useTeam ? T[0].color : '#3d8bff', useTeam ? T[1].color : '#ff4d5e'];
 
   root.innerHTML = `
-  <div class="match" id="match">
+  <div class="match ${App.settings.matchView === 'broadcast' ? 'bcmode' : ''}" id="match">
     <div class="sb">
       <div class="sb-side blue">${teamLogo(T[0], 38)}<div class="sb-code" style="color:${T[0].color}">${esc(T[0].code)}</div>
         <div class="sb-stats"><span>골드 <b id="sb-g0">2.5K</b></span><span>포탑 <b id="sb-t0">0</b></span></div>
@@ -70,6 +71,7 @@ function render(root, params) {
       <button class="btn sm wide" data-act="skip" data-short="⏭ 다음" title="다음 주요 장면까지">⏭ 다음 장면</button>
     </div>
     <div class="mc-right">
+      <button class="btn sm wide" data-act="view" id="btn-view" data-short="🗺/📺" title="경기 표시 방식 전환 (미니맵 ↔ 중계)"></button>
       <button class="btn sm wide" data-act="big" id="btn-big">큰 장면 연출 ${App.settings.showBigEvents ? 'ON' : 'OFF'}</button>
       <button class="btn sm wide" data-act="auto" data-short="⏩ 자동" title="남은 경기를 자동으로 진행">⏩ 끝까지 자동</button>
       <button class="btn sm wide" data-act="bug" data-short="🐞" title="시드·최근 30초 상태·이벤트 로그를 JSON으로 저장">🐞 버그 신고</button>
@@ -88,7 +90,9 @@ function render(root, params) {
       <div class="mm-layer" id="mm-scene"></div>
       <div class="mm-layer" id="mm-champs"></div>
       <div class="mm-dbg-plans hidden" id="mm-plans"></div>
-    </div></div>
+    </div>
+    <div class="bc" id="bc"><div class="bc-board" id="bc-board"></div><div class="bc-feed" id="bc-feed"></div>
+      <div class="bc-bottom"><div class="bc-timers" id="bc-timers"></div><div class="bc-gg" id="bc-gg"></div></div><div class="bc-cut" id="bc-cut"></div></div></div>
     <div class="killfeed" id="kf"></div>
     <div id="banner-slot"></div>
     <div class="caption" id="cap"><span class="spk">캐스터</span><span class="ln">경기 시작을 기다리고 있습니다.</span></div>
@@ -133,6 +137,15 @@ function render(root, params) {
   }
   buildPlayerCards();
   buildStructures();
+  const bc = createBroadcast({ g, root, pById, T, goldGraphSVG, isUserEv: ev => !!(ev.parts && ev.parts.some(pid => pById[pid] && pById[pid].isUser)) });
+  prefetchSkills(allPlayers(g).map(p => p.champ));
+  const viewMode = () => (App.settings.matchView === 'broadcast' ? 'broadcast' : 'minimap');
+  function setView(v) {
+    App.settings.matchView = v; saveSettings();
+    $('match').classList.toggle('bcmode', v === 'broadcast');
+    const b = $('btn-view'); if (b) b.textContent = v === 'broadcast' ? '📺 중계 모드' : '🗺 미니맵 모드';
+    if (v === 'broadcast') { bc.restore(); bc.update(); } else updateMinimap();
+  }
 
   // ---------- 갱신 ----------
   function updateScoreboard() {
@@ -315,7 +328,7 @@ function render(root, params) {
     });
     $('bp').innerHTML = rows.join('');
   }
-  function updateAll() { updateScoreboard(); updateCards(); updateMinimap(); updateBottom(); }
+  function updateAll() { updateScoreboard(); updateCards(); if (viewMode() === 'broadcast') bc.update(); else updateMinimap(); updateBottom(); }
 
   // ---------- 이벤트 처리 ----------
   // 문장은 엔진(commentary.js)이 이벤트 데이터로 고른다. 화면은 위치를 따로 만들지 않는다.
@@ -351,6 +364,7 @@ function render(root, params) {
       if (ev.type === 'kill') feedKill(ev);
       if (['teamfight', 'skirmish', 'baron', 'dragon', 'elder', 'herald', 'grubs'].includes(ev.type) && ev.pos) fx(ev.pos[0], ev.pos[1], 'clash');
       const d = describe(g, ev);
+      bc.onEvent(ev, d, d ? renderLine(d) : '');
       if (!d) continue;
       const text = renderLine(d);
       if (d.pri > bestPri) { bestPri = d.pri; best = text; }
@@ -511,6 +525,14 @@ function render(root, params) {
       const pos = k >= 1 ? res.roll : clamp(res.roll + Math.sin(now / 55) * amp + Math.sin(now / 23) * amp * 0.3, 0, 100);
       needle.style.left = pos + '%';
       if (k < 1) requestAnimationFrame(anim);
+      else if (fxLevel !== 'off' && viewMode() === 'broadcast') {
+        ui.mode = 'playback';
+        const me = g.sides[g.userSide].players.find(p => p.isUser);
+        const myKill = res.kills.find(k => k.killer === me.pid), myDeath = res.kills.find(k => k.victim === me.pid);
+        const bn = myKill ? `<div class="killbanner">${champIcon(me.champ, 54)}<span class="sw">⚔</span>${champIcon(pById[myKill.victim].champ, 54)}<span class="kt">${res.kills.filter(k => k.killer === me.pid).length >= 2 ? '멀티 킬!' : '처치!'}</span></div>`
+          : myDeath ? `<div class="killbanner" style="border-color:#7a2b3a">${champIcon(me.champ, 54)}<span class="kt" style="color:#ff9aa5">처치당함</span></div>` : '';
+        playResultCut({ host: root, champ: myKill ? me.champ : myDeath && myDeath.killer ? pById[myDeath.killer].champ : me.champ, side: myKill || !myDeath ? g.userSide : 1 - g.userSide, title: TIER_KO[res.tier], text: res.text, banner: bn, tier: res.tier, ms: fxLevel === 'short' ? 1300 : 2200, onDone: () => { if (!ui.destroyed) showOutcome(sc, res); } });
+      }
       else if (script) { ui.mode = 'playback'; playResult({ host: root, snap, script, bgHTML: mapUrl() ? `<img src="${mapUrl()}" draggable="false">` : fallbackMapSVG(), icon: (c, sz) => champIcon(c, sz), onDone: () => { if (!ui.destroyed) showOutcome(sc, res); } }); }
       else showOutcome(sc, res);
     };
@@ -663,6 +685,7 @@ function render(root, params) {
     $('btn-pause').classList.toggle('active', ui.paused);
     if (!ui.paused) schedule();
   });
+  root.querySelector('[data-act=view]').addEventListener('click', () => setView(viewMode() === 'broadcast' ? 'minimap' : 'broadcast'));
   root.querySelector('[data-act=skip]').addEventListener('click', () => skipToScene(false));
   root.querySelector('[data-act=auto]').addEventListener('click', () => { if (ui.mode === 'play' && confirm('남은 경기를 자동으로 진행할까요? (선택 장면은 가장 안전한 선택지로 처리)')) skipToScene(true); });
   root.querySelector('[data-act=bug]').addEventListener('click', () => bugReport());
@@ -682,6 +705,7 @@ function render(root, params) {
     updateBottom();
   }));
 
+  setView(viewMode());
   updateAll();
   caption(lineFor('gameStart', {}));
   schedule();
