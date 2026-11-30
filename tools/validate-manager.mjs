@@ -7,7 +7,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CONFIG } from '../js/config.js';
-import { MANAGER } from '../data/characters/manager.js';
+import { MANAGER, managerImagePath } from '../data/characters/manager.js';
+import { LCK_TEAMS } from '../data/teams.js';
 import { TUTORIALS, TUTORIAL_ORDER } from '../data/tutorial.js';
 import { ROSTER_NICKS } from '../data/rosters.js';
 import { BANNED } from '../data/community/words.js';
@@ -82,7 +83,7 @@ for (const f of MG.DIALOGUE_FILES) {
 const REQUIRED = ['briefing.injured', 'briefing.tired', 'briefing.lazy', 'briefing.lowMental', 'briefing.loseStreak', 'briefing.winStreak', 'briefing.matchTomorrow', 'briefing.matchToday', 'briefing.patch', 'briefing.normal', 'briefing.rivalSigned', 'briefing.teamTransferIn', 'briefing.teamTransferOut',
   'match.pre', 'match.win', 'match.lose', 'match.pog', 'match.penta', 'match.badRating', 'match.comfort',
   'event.callup', 'event.contract', 'event.faOffer', 'event.intl', 'event.champion', 'event.award', 'event.injury', 'event.controversy', 'event.transfer', 'event.newTeam', 'memo.memo', 'story.stories',
-  'event.achievement', 'event.rank', 'event.rivalSurpass', 'event.menteeStar', 'event.menteeMega', 'event.skin', 'event.posChange', 'event.retireThought', 'event.epilogue_coach', 'event.epilogue_caster', 'event.epilogue_streamer', 'event.epilogue_none'];
+  'event.achievement', 'event.rank', 'event.rivalSurpass', 'event.menteeStar', 'event.menteeMega', 'event.skin', 'event.posChange', 'event.retireThought', 'event.epilogue_coach', 'event.epilogue_caster', 'event.epilogue_streamer', 'event.epilogue_none', 'event.jacket', 'wardrobe.office', 'wardrobe.office_glasses', 'wardrobe.jacket', 'wardrobe.jacket_glasses'];
 for (const r of REQUIRED) if (!(r in counts)) bad(r, '필수 상황이 없음');
 // 브리핑 조언 표시
 for (const k of ['tired', 'lazy']) (D.briefing[k] || []).forEach((v, i) => { if (!v.advice) bad(`briefing.${k}#${i + 1}`, 'advice 가 없음 (조언을 따르면 신뢰도가 오르려면 필요)'); });
@@ -149,13 +150,26 @@ for (const [key, n] of Object.entries(counts)) {
 const T = CONFIG.manager.tier;
 if (!(T.memo < T.comfort && T.comfort < T.negotiate && T.negotiate < T.story)) bad('config.manager.tier', '신뢰도 단계가 오름차순이 아님');
 if (CONFIG.manager.trust.start < 0 || CONFIG.manager.trust.start >= T.memo) bad('config.manager.trust.start', '시작 신뢰도는 첫 보상(30) 아래여야 함');
-const imgDir = path.join(ROOT, 'assets', MANAGER.imageDir);
-let imgNote;
-if (fs.existsSync(imgDir)) {
-  const have = fs.readdirSync(imgDir);
-  const miss = [...MANAGER.expressions.map(e => MANAGER.file(e)), MANAGER.baseFile].filter(f => !have.includes(f));
-  imgNote = miss.length ? `이미지 ${have.length}개 (없는 파일: ${miss.join(', ')} → 대체 그림 사용)` : `이미지 ${have.length}개 모두 있음`;
-} else imgNote = '이미지 폴더 없음 → 코드로 그린 대체 도트 그림 사용';
+// 옷장 이미지: 의상 2종 × 안경 2종 × (팀 11) × 표정 6. 없는 파일은 알림만 (office/manager_neutral.webp 로 대체됨)
+const LK = CONFIG.manager.look;
+for (const e of MANAGER.expressions) {
+  const p = LK.patch[e];
+  if (p === null) continue;       // 팔이 패치를 가려 로고 없음
+  if (!p || !(p.x > 0 && p.x < 1 && p.y > 0 && p.y < 1 && p.w > 0 && p.w < 0.2)) bad(`config.manager.look.patch.${e}`, '패치 위치·크기(x,y 0~1, w 0~0.2)가 올바르지 않음');
+}
+const TEAM_CODES = new Set(LCK_TEAMS.map(t => t.code));
+for (const c of LK.jacketTeams) if (!TEAM_CODES.has(c)) bad('config.manager.look.jacketTeams', `LCK 팀이 아닌 코드 ${c}`);
+if (LK.jacketTeams.length !== 10) bad('config.manager.look.jacketTeams', 'LCK 10개 팀이어야 함');
+const imgRoot = path.join(ROOT, 'assets', MANAGER.imageDir);
+const want = [];
+for (const g of [false, true]) {
+  for (const e of MANAGER.expressions) want.push(managerImagePath({ outfit: 'office', glasses: g }, e));
+  for (const t of [...LK.jacketTeams, MANAGER.noTeam]) for (const e of MANAGER.expressions) want.push(managerImagePath({ outfit: 'jacket', glasses: g, team: t }, e));
+}
+const missing = want.filter(f => !fs.existsSync(path.join(imgRoot, f)));
+const imgNote = missing.length ? `옷장 이미지 ${want.length - missing.length}/${want.length}개 있음 (없는 ${missing.length}개는 office/manager_neutral.webp → 없으면 대체 그림)` : `옷장 이미지 ${want.length}개 모두 있음`;
+// 경로 함수: 파일이 없으면 기본 이미지
+if (managerImagePath({ outfit: 'jacket', glasses: true, team: 'ZZZ' }, 'happy', () => false) !== MANAGER.defaultImage) bad('managerImagePath', '파일이 없을 때 기본 이미지로 대체하지 않음');
 
 // ---------- 결과 ----------
 const total = Object.values(counts).reduce((a, b) => a + b, 0);

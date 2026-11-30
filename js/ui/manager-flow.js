@@ -63,6 +63,11 @@ export async function bigEvent(key, extra = {}) {
   await MG.loadDialogues();
   return playKey('event', key, extra);
 }
+// 1군 콜업: 콜업 대사 뒤, 처음이면 구단 재킷이 나왔다는 대사와 함께 새 재킷을 입고 나온다
+export async function callupEvent() {
+  await bigEvent('callup');
+  if (MG.unlockJacket(App.state)) { save(); await bigEvent('jacket'); save(); }
+}
 // 이적·FA로 팀이 바뀌었는지 확인하고 설정이 바뀌는 대사를 보여 준다
 export async function checkTransferEvent() {
   const k = MG.checkTransfer(App.state);

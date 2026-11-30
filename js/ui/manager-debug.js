@@ -6,7 +6,8 @@ import { TUTORIALS, TUTORIAL_ORDER } from '../../data/tutorial.js';
 import * as MG from '../engine/manager.js';
 import { say } from './manager-overlay.js';
 import { startTutorial } from './manager-flow.js';
-import { spriteSrc, usesPlaceholder } from './manager-sprite.js';
+import { spriteSrc, usesPlaceholder, setDebugLook, getDebugLook, preloadLook } from './manager-sprite.js';
+import { CONFIG } from '../config.js';
 import { RNG } from '../core/rng.js';
 import { newMeta } from '../engine/meta.js';
 import { createDraft, autoDraft, draftToMatchInput } from '../engine/draft.js';
@@ -20,13 +21,25 @@ export async function openDialogueTest() {
   const stories = ((MG.DIALOGUE.story || {}).stories || []);
   const faces = MANAGER.expressions.map(e => `<button class="dt-face" data-face="${e}"><img src="${spriteSrc(e)}" alt="${e}" style="width:64px;height:64px;image-rendering:pixelated"><div class="tiny">${e}</div></button>`).join('');
   const body = `<div class="small muted" style="margin-bottom:8px">변형 번호를 누르면 그 대사가 연출로 재생됩니다. 선택지 결과는 게임 수치에 반영하지 않습니다. ${usesPlaceholder() ? '<b class="gold">(이미지 파일이 없어 대체 도트 그림을 쓰는 중)</b>' : ''}</div>
-    <div class="row wrap" style="gap:6px;margin-bottom:10px">${faces}</div>
+    <div class="row wrap dt-look" style="gap:8px;margin-bottom:8px">👗 의상 <select id="dt-outfit"><option value="">현재</option><option value="office">오피스룩</option><option value="jacket">팀 재킷</option></select>
+      안경 <select id="dt-glasses"><option value="">현재</option><option value="1">쓰기</option><option value="0">벗기</option></select>
+      팀 <select id="dt-team"><option value="">현재 소속</option>${[...CONFIG.manager.look.jacketTeams, MANAGER.noTeam].map(c => `<option>${c}</option>`).join('')}</select>
+      <span class="tiny dim">(바꾼 뒤 아래 표정·대사를 재생하면 그 모습으로 나옵니다. 닫으면 원래대로)</span></div>
+    <div class="row wrap" id="dt-faces" style="gap:6px;margin-bottom:10px">${faces}</div>
     <div class="dt-list">${sits.map(s => `<div class="dt-row"><b>${s.file}.${s.key}</b> <span class="tiny dim">${s.variants.length}개</span> ${s.variants.map((v, i) => `<button class="btn sm" data-f="${s.file}" data-k="${s.key}" data-i="${i}">${i + 1}${v.choices ? '?' : ''}</button>`).join('')}</div>`).join('')}
       <div class="dt-row"><b>story</b> ${stories.map((s, i) => `<button class="btn sm" data-story="${i}">${i + 1}편</button>`).join('')}</div></div>
     <div class="small muted" style="margin-top:8px">매니저 신뢰도: <b>${MG.trustOf(st)}</b> <button class="btn sm" data-trust="10">+10</button> <button class="btn sm" data-trust="-10">-10</button> · 호칭: ${esc(MG.personaOf(st) === 'agent' ? MANAGER.roleAgent : MANAGER.roleClub)}</div>`;
+  setDebugLook(null);
   await modal({
     title: '🛠 매니저 대사 테스트', body, wide: true, buttons: [{ label: '닫기', primary: true }],
     onOpen: bg => {
+      const upd = async () => {
+        const d = {}; const o = bg.querySelector('#dt-outfit').value, g = bg.querySelector('#dt-glasses').value, t = bg.querySelector('#dt-team').value;
+        if (o) d.outfit = o; if (g !== '') d.glasses = g === '1'; if (t) { d.team = t; if (!o) d.outfit = 'jacket'; }
+        setDebugLook(d); await preloadLook();
+        bg.querySelectorAll('[data-face] img').forEach(im => { im.src = spriteSrc(im.parentElement.dataset.face); });
+      };
+      ['#dt-outfit', '#dt-glasses', '#dt-team'].forEach(q => bg.querySelector(q).addEventListener('change', upd));
       const play = async d => { if (d) await say(d, { onChoice: idx => ({ reply: d.choices[idx].reply, changes: ['(테스트: 반영 안 함)'] }) }); };
       bg.querySelectorAll('[data-face]').forEach(b => b.addEventListener('click', () => play({ lines: [{ f: b.dataset.face, t: `표정 확인: ${b.dataset.face}` }] })));
       bg.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => {
@@ -37,6 +50,7 @@ export async function openDialogueTest() {
       bg.querySelectorAll('[data-trust]').forEach(b => b.addEventListener('click', () => { MG.trustAdd(st, Number(b.dataset.trust), '디버그'); closeModal(); openDialogueTest(); }));
     },
   });
+  if (!document.querySelector('#modal-root .modal-bg')) setDebugLook(null);
 }
 
 // ---------- 튜토리얼 미리보기 ----------

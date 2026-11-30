@@ -14,8 +14,11 @@ export function newManagerState({ legacy = false, teamId = null } = {}) {
     storySeen: [], storyDate: null,
     tutorial: { done: [], finished: {}, skipped: false, legacy },
     log: [],
+    wardrobe: newWardrobe(),
   };
 }
+// 옷장: 의상(office/jacket)·안경·팀 재킷 해금 (처음 1군 콜업 때 해금)
+export const newWardrobe = () => ({ outfit: 'office', glasses: false, jacketUnlocked: false, seenUnlock: false });
 export const needsManagerMigration = state => !!state && !!state.user && !state.user.manager;
 // 매니저가 없던 세이브: 튜토리얼은 이미 본 것으로 둔다 (설정에서 다시 볼 수 있다)
 export function migrateManager(state) {
@@ -26,5 +29,14 @@ export function migrateManager(state) {
   m.tutorial.finished = { main: true, draft: true, match: true, matchScene: true };
   if (p && !p.teamId) m.persona = 'agent';
   u.manager = m;
+  return true;
+}
+// 옛 세이브(옷장 없음): 기본 오피스룩. 이미 1군인 선수는 재킷을 열어 둔다 (필드만 더하는 변환이라 원본을 바꾸지 않는다)
+export function migrateWardrobe(state) {
+  const m = state && state.user && state.user.manager;
+  if (!m || m.wardrobe) return false;
+  m.wardrobe = newWardrobe();
+  const p = state.players && state.players[state.user.pid];
+  if (p && p.squad === 'main') { m.wardrobe.jacketUnlocked = true; m.wardrobe.seenUnlock = true; }
   return true;
 }

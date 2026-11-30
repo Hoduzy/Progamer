@@ -143,7 +143,13 @@ function mountBell(root, st) {
   b.className = 'mgr-bell' + (unread || story ? '' : ' read');
   b.title = '한서아 매니저';
   b.innerHTML = `<img src="${faceSrc(unread || story ? 'happy' : 'neutral')}" alt="매니저"><span class="nb">${story && !unread ? '✨ 이야기' : unread ? '새 메시지' : '한서아'}</span>`;
-  b.addEventListener('click', () => openBriefing());
+  // 짧게 누르면 브리핑, 길게 누르면 옷장
+  let pressT = null, longDone = false;
+  const clear = () => { clearTimeout(pressT); pressT = null; };
+  b.addEventListener('pointerdown', () => { longDone = false; clear(); pressT = setTimeout(() => { longDone = true; pressT = null; import('../wardrobe.js').then(m => m.openWardrobe()); }, 550); });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, clear);
+  b.addEventListener('contextmenu', e => e.preventDefault());
+  b.addEventListener('click', () => { if (longDone) { longDone = false; return; } openBriefing(); });
   main.appendChild(b);
   onMgrScreen('hub');
 }

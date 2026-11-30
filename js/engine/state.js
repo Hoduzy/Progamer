@@ -10,7 +10,7 @@ import { academyTarget, aceTarget, userStartTarget, styleBonus, ovr, genStats, s
 import { STAT_KEYS } from '../core/util.js';
 import { CHAMPIONS } from '../../data/champions.js';
 import { rosterOf, LCK_ROSTERS } from '../../data/rosters.js';
-import { newManagerState, needsManagerMigration, migrateManager } from './manager-state.js';
+import { newManagerState, needsManagerMigration, migrateManager, migrateWardrobe } from './manager-state.js';
 import { newLongtermUser, needsLongtermMigration, migrateLongterm, seedCareer } from './longterm-state.js';
 
 
@@ -337,6 +337,7 @@ export function deserialize(json) {
   migrateDaily(state);
   migrateStats(state);
   migrateManager(state);
+  migrateWardrobe(state);
   migrateLongterm(state, ovr);
   setNextPlayerId(state.nextPlayerId || 10000);
   const rng = RNG.from(state.rng);

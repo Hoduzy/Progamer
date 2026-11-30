@@ -140,7 +140,7 @@ export async function finishDay(extraLines = []) {
   if (r.review && r.review.type === 'demote') lines.push('⬇ 2군으로 내려갔습니다.');
   go('hub');
   if (lines.length) await modal({ title: '알림', body: lines.map(esc).join('<br>'), buttons: [{ label: '확인', primary: true }] });
-  if (r.review && r.review.type === 'callup') await flow.bigEvent('callup');
+  if (r.review && r.review.type === 'callup') await flow.callupEvent();
   if (r.review && r.review.type === 'demote') await flow.bigEvent('demote');
   const intl = MGR.checkIntl(st);
   if (intl) await flow.bigEvent('intl');
@@ -202,7 +202,7 @@ export async function autoAdvance(maxDays = 60, title = '자동 진행', { advis
       <div class="small muted" style="margin-top:8px">컨디션 ${Math.round(st.user.condition)} · 피로 ${Math.round(st.user.fatigue)} · 멘탈 ${Math.round(st.user.mental)}</div>`,
     buttons: [{ label: '확인', primary: true }],
   });
-  if (review && review.type === 'callup') await flow.bigEvent('callup');
+  if (review && review.type === 'callup') await flow.callupEvent();
   if (review && review.type === 'demote') await flow.bigEvent('demote');
   if (stopReason === '부상') await flow.bigEvent('injury');
   if (intlHit) await flow.bigEvent('intl');

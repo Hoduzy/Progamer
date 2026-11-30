@@ -2,7 +2,7 @@
 // 화면(연출)은 js/ui/manager-overlay.js 가 맡고, 여기는 상태와 규칙만 다룬다.
 import { CONFIG } from '../config.js';
 import { clamp, fill, dateDiff, POS_KO } from '../core/util.js';
-import { newManagerState } from './manager-state.js';
+import { newManagerState, newWardrobe } from './manager-state.js';
 import { userMatchOn, nextUserMatch, userRef } from './season.js';
 import { lineup, teamInfo, teamIdOf } from './roster.js';
 import { topChamps } from './players.js';
@@ -13,7 +13,7 @@ import { eventById, TYPE_KO } from './market.js';
 const M = () => CONFIG.manager;
 
 // ---------- 대사 데이터 (data/dialogue/*.json) ----------
-export const DIALOGUE_FILES = ['briefing', 'match', 'event', 'memo', 'story'];
+export const DIALOGUE_FILES = ['briefing', 'match', 'event', 'memo', 'story', 'wardrobe'];
 export const DIALOGUE = {};
 export function setDialogues(obj) { for (const k of DIALOGUE_FILES) if (obj[k]) DIALOGUE[k] = obj[k]; }
 export const dialogueReady = () => DIALOGUE_FILES.every(k => DIALOGUE[k]);
@@ -235,7 +235,12 @@ export function comfortReward(state, key) {
   return Math.round(us.mental - before);
 }
 export function onTrophy(state) { return trustAdd(state, M().trust.trophy, '우승'); }
-export function onCallup(state) { return trustAdd(state, M().trust.callup, '1군 콜업'); }
+export function onCallup(state) {
+  const m = mgr(state);
+  if (!m.wardrobe) m.wardrobe = newWardrobe();
+  if (!m.wardrobe.seenUnlock) m.wardrobe.callupPending = true;     // 처음 콜업: 재킷은 콜업 연출 뒤에 해금
+  return trustAdd(state, M().trust.callup, '1군 콜업');
+}
 
 // ---------- 국제대회 진출 감지 (오늘 뉴스에 우리 팀이 진출팀으로 나왔는지) ----------
 export function checkIntl(state) {
@@ -300,3 +305,39 @@ export function markTutorialFinished(state, name) { tutorialOf(state).finished[n
 export function skipTutorials(state) { tutorialOf(state).skipped = true; }
 // 설정 "튜토리얼 다시 보기": 처음부터
 export function resetTutorials(state) { const t = tutorialOf(state); t.done = []; t.finished = {}; t.skipped = false; t.legacy = false; t.replay = true; }
+
+// ---------- 옷장 ----------
+export function wardrobeOf(state) {
+  const m = mgr(state);
+  if (!m.wardrobe) m.wardrobe = newWardrobe();
+  const p = state.players[state.user.pid];
+  if (p && p.squad === 'main' && !m.wardrobe.jacketUnlocked && !m.wardrobe.callupPending) m.wardrobe.jacketUnlocked = true;   // 콜업 연출 중에는 연출이 해금한다
+  return m.wardrobe;
+}
+// 지금 소속에 맞는 재킷 색: 1군·2군 어느 쪽이든 LCK 팀이면 그 팀 코드, 소속이 없거나(FA) 해외 팀이면 GRAY
+export function jacketTeamOf(state) {
+  const p = state.players[state.user.pid];
+  const t = p && p.teamId ? state.teams[p.teamId] : null;
+  return t && t.region === 'LCK' && CONFIG.manager.look.jacketTeams.includes(t.code) ? t.code : 'GRAY';
+}
+// 화면에 쓸 모습: 재킷이 아직 잠겼으면 오피스룩으로 (override 로 디버그·미리보기)
+export function lookOf(state, override = null) {
+  const w = wardrobeOf(state);
+  const o = override || {};
+  const outfit = (o.outfit || w.outfit) === 'jacket' && (o.force || w.jacketUnlocked) ? 'jacket' : 'office';
+  return { outfit, glasses: o.glasses != null ? !!o.glasses : !!w.glasses, team: o.team || jacketTeamOf(state) };
+}
+export function setOutfit(state, outfit) { const w = wardrobeOf(state); if (outfit === 'jacket' && !w.jacketUnlocked) return false; w.outfit = outfit; return true; }
+export function setGlasses(state, on) { wardrobeOf(state).glasses = !!on; }
+// 처음 1군 콜업: 재킷 해금 + 바로 입고 나온다. 새로 해금했으면 true
+export function unlockJacket(state) {
+  const m = mgr(state);
+  if (!m.wardrobe) m.wardrobe = newWardrobe();
+  const w = m.wardrobe;
+  if (w.seenUnlock) return false;
+  const was = w.jacketUnlocked;
+  w.jacketUnlocked = true; w.seenUnlock = true; delete w.callupPending;
+  if (!was) w.outfit = 'jacket';
+  return !was;
+}
+export const wardrobeKey = look => (look.outfit === 'jacket' ? 'jacket' : 'office') + (look.glasses ? '_glasses' : '');

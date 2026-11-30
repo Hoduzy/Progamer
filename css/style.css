@@ -920,3 +920,34 @@ html.ph .cmp-tbl { font-size: 12px; }
 .pl .modal-body { padding: 8px 10px; }
 .pl .ocard .oc-word { font-size: 22px; }
 .pl .oc-nick { font-size: 26px; } .pl .oc-logo svg, .pl .oc-logo img { width: 48px !important; height: 48px !important; }
+
+/* ---- 매니저 옷장 ---- */
+.wd { display: flex; gap: 18px; align-items: flex-start; }
+.wd-pv { flex: 0 0 52%; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.wd-stage { position: relative; width: 100%; max-width: 420px; aspect-ratio: 1 / 1; border-radius: 14px; background: radial-gradient(circle at 50% 30%, #2b3f86, #121c44); border: 1px solid var(--line); overflow: hidden; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.wd-stage > img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.wd-cap { text-align: center; font-size: 14px; }
+.wd-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.wd-h { font-weight: 800; color: var(--gold2); margin-top: 4px; }
+.wd-cards { display: flex; gap: 10px; }
+.wd-card { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px; border-radius: 12px; border: 2px solid var(--line); background: #131d44; color: var(--text); cursor: pointer; min-width: 0; }
+.wd-card img { width: 100%; max-width: 110px; aspect-ratio: 1; object-fit: contain; border-radius: 8px; background: #0d1535; }
+.wd-card.on { border-color: var(--gold); background: #22306a; box-shadow: 0 0 0 2px rgba(255, 210, 90, .25); }
+.wd-card.locked { opacity: .6; }
+.wd-card.locked img { filter: grayscale(1) brightness(.7); }
+.wd-card.shake { animation: wdShake .4s; }
+@keyframes wdShake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.wd-toggle { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; }
+.wd-toggle input { width: 24px; height: 24px; }
+.wd-dbg { border-top: 1px dashed var(--line); padding-top: 6px; display: flex; flex-direction: column; gap: 6px; }
+.wd-patch { position: absolute; transform: translate(-50%, -50%); border: 1px dashed #ff4; box-sizing: border-box; background-size: contain; background-repeat: no-repeat; background-position: center; image-rendering: pixelated; cursor: move; touch-action: none; min-width: 6px; }
+.wd-patch[hidden] { display: none; }
+.dt-look select { background: #0d1535; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
+.ph.pt .wd { flex-direction: column; align-items: stretch; gap: 8px; }
+.ph.pt .wd-pv { flex: none; }
+.ph.pt .wd-stage { max-width: 240px; }
+.pl .wd { gap: 10px; }
+.pl .wd-pv { flex: 0 0 38%; }
+.pl .wd-card img { max-width: 56px; }
+.pl .wd-toggle { min-height: 34px; }
+.pl .wd-pv { flex: 0 0 190px; } .pl .wd-stage { max-width: 190px; } .pl .wd-cap { font-size: 12px; }

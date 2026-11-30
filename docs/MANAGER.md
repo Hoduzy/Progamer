@@ -142,3 +142,13 @@ Playwright로 실제 게임을 돌려 단계마다 측정했다.
 - 폰 가로(760×340)에서 큰 강조 요소(주전 경쟁 카드 등)는 말풍선만 요소 옆(`NL`/`NR`)으로 띄워 가림 0. 폰 세로의 경기 스코어보드는 요소 자체가 화면 폭을 넘어 구멍이 화면 안쪽 부분만 잘려 표시된다(기존 레이아웃).
 - 전체 흐름(새 게임 → 튜토리얼 → 하루 진행 → 경기 → 콜업)을 세 해상도에서 각각 오류 없이 통과 (콜업 때 한서아의 콜업 대사 확인).
 - 처음 구현에서 폰 가로의 "주전 경쟁"·"활동 카드" 단계와 밴픽 챔피언 목록·주요 장면 선택지 단계는 말풍선이 강조 요소를 가렸다 → 말풍선 전용 후보(`NT/NB/NL/NR`) 추가, 강조 대상을 목록 앞 4개·첫 선택지로 줄여 해결.
+
+## 옷장 (의상·안경·팀 재킷)
+
+- 이미지: `assets/characters/manager/` 아래 `office/`·`office_glasses/`·`jacket/<팀코드>/`·`jacket_glasses/<팀코드>/` (512×512 WebP, 표정 6개 `manager_<표정>.webp`). 팀 코드는 LCK 10팀 + `GRAY`(소속 없음·해외).
+- 경로는 `data/characters/manager.js`의 `managerImagePath(look, 표정)` 하나로 만든다. 파일이 없으면 `office/manager_neutral.webp`, 그것도 없으면 코드로 그린 도트.
+- 상태: `state.user.manager.wardrobe = { outfit, glasses, jacketUnlocked, seenUnlock }` (`manager-state.js newWardrobe`, 옛 세이브는 `migrateWardrobe`로 필드만 더함). 팀 재킷은 처음 1군 콜업 연출 뒤(`manager-flow.js callupEvent`, 대사 `event.jacket`) 해금되고 바로 입고 나온다.
+- 재킷 색: `engine/manager.js jacketTeamOf` — 지금 소속이 LCK 팀(1군·2군)이면 그 팀, FA·소속 없음·해외 팀이면 GRAY. 이적하면 자동으로 바뀐다.
+- 가슴 패치 로고: `ui/manager-sprite.js`가 캔버스로 합성(로고를 `CONFIG.manager.look.logoPx` 격자로 줄여 확대, 도트 느낌). 위치·크기는 표정마다 `CONFIG.manager.look.patch`. 디버그 모드의 옷장 → "패치 위치 맞추기"로 드래그해 맞추고 "값 복사"를 눌러 config에 붙여 넣는다.
+- 화면: 허브 매니저 아이콘 길게 누르기 또는 설정 → "👗 매니저 옷장"(`ui/wardrobe.js`). 디버그 모드의 "대사 테스트"에서 의상·안경·팀을 바꿔 가며 볼 수 있다. 반응 대사는 `data/dialogue/wardrobe.json`(office / office_glasses / jacket / jacket_glasses).
+- 검사: `node tools/validate-manager.mjs`가 패치 값·팀 목록·경로 함수·이미지 144개 존재 여부를 본다.

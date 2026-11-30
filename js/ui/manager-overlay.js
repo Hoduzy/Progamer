@@ -6,7 +6,7 @@ import { App } from './app.js';
 import { CONFIG } from '../config.js';
 import { MANAGER } from '../../data/characters/manager.js';
 import { TUTORIALS } from '../../data/tutorial.js';
-import { spriteSrc } from './manager-sprite.js';
+import { spriteSrc, preloadLook } from './manager-sprite.js';
 import { ctxOf } from '../engine/manager.js';
 import { fill, esc } from '../core/util.js';
 
@@ -463,6 +463,7 @@ function abortWaits() {
 // ======================================================================
 async function appear(mode) {
   mount();
+  try { await preloadLook(); } catch (e) { /* 이미지 없으면 대체 그림 */ }
   root.className = 'mo ' + (mode === 'dialog' ? 'dlg' : 'tut');
   S.root = root;
   $('.mo-mask').classList.remove('on');
@@ -699,6 +700,7 @@ async function runTutorialNow(name, opts) {
   const doneIds = new Set(opts.done || []);
   const steps = preview ? all : all.filter(s => !doneIds.has(s.id));
   if (!steps.length) return 'done';
+  try { await preloadLook(); } catch (e) { /* 이미지 없으면 대체 그림 */ }
   newSession(preview ? 'preview' : 'tutorial', { setName: name });
   mount();
   root.className = 'mo tut';
