@@ -283,12 +283,13 @@ function settingsPage(root) {
       <div class="row wrap" style="min-height:44px">커뮤니티 수위 ${[['mild', '순한맛'], ['normal', '보통'], ['spicy', '매운맛']].map(([k, l]) => `<button class="btn sm ${(App.settings.communityTone || 'spicy') === k ? 'active' : ''}" data-tone="${k}">${l}</button>`).join('')}</div>
       <div class="small muted">순한맛: 욕을 ㅇㅇ 처리하거나 빼고 순하게 · 보통: 센 욕만 가림 · 매운맛: 실제 커뮤니티처럼</div>
       <div class="row wrap" style="min-height:44px">매니저 대사 속도 ${[['slow', '느리게'], ['normal', '보통'], ['fast', '빠르게'], ['instant', '바로']].map(([k, l]) => `<button class="btn sm ${(App.settings.dialogSpeed || 'normal') === k ? 'active' : ''}" data-dspd="${k}">${l}</button>`).join('')}</div>
+      <div class="row wrap" style="min-height:44px">미니게임 ${[['manual', '🎮 직접 하기'], ['auto', '🤖 자동']].map(([k, l]) => `<button class="btn sm ${(App.settings.minigame || 'manual') === k ? 'active' : ''}" data-mg="${k}">${l}</button>`).join('')}<label style="margin-left:10px"><input type="checkbox" id="sfxOn" ${App.settings.sfx !== false ? 'checked' : ''}> 효과음</label><span class="small muted">주요 장면에서 선택하면 짧은 미니게임(최대 4초)이 나옵니다. 자동 = 능력치로 판정(점수는 기대값보다 10점 낮게)</span></div>
       <div class="row wrap" style="min-height:44px">경기 표시 방식 ${[['minimap', '🗺 미니맵 모드'], ['broadcast', '📺 중계 모드']].map(([k, l]) => `<button class="btn sm ${(App.settings.matchView || 'minimap') === k ? 'active' : ''}" data-mview="${k}">${l}</button>`).join('')}<span class="small muted">같은 경기를 보여 주는 방식만 다릅니다 (경기 화면에서도 바꿀 수 있어요)</span></div>
       <div class="row wrap" style="min-height:44px">결과 재생 연출 강도 ${[['full', '전체'], ['short', '간단'], ['off', '끄기']].map(([k, l]) => `<button class="btn sm ${(App.settings.fxLevel || 'full') === k ? 'active' : ''}" data-fx="${k}">${l}</button>`).join('')}<span class="small muted">선택 결과를 확대 장면으로 보여 줍니다 (간단 = 1.5초)</span></div>
       <div class="row wrap" style="min-height:44px">매니저 말 빈도 ${[['many', '많이'], ['normal', '보통'], ['few', '적게']].map(([k, l]) => `<button class="btn sm ${(App.settings.mgrFreq || 'normal') === k ? 'active' : ''}" data-mfreq="${k}">${l}</button>`).join('')}<span class="small muted">튜토리얼·큰 이벤트(콜업·계약·FA 제안·국제대회·우승·MVP급 수상·부상·보상 해금·개인 스토리)는 화면을 막고, 나머지는 구석 토스트(하루 2번까지)와 매니저 탭 메시지함으로 갑니다. 적게 = 토스트 없이 메시지함에만</span></div>
       <label class="row" style="min-height:44px"><input type="checkbox" id="mgrTalk" ${App.settings.mgrMatchTalk !== false ? 'checked' : ''} style="width:24px;height:24px"> 경기 전후 매니저 한마디 (응원·승리·위로)</label>
       <div class="row wrap" style="min-height:44px"><button class="btn sm primary" id="tut-replay">🎓 튜토리얼 다시 보기</button><button class="btn sm" id="wardrobe-open">👗 매니저 탭 열기</button><span class="small muted">한서아 매니저의 안내를 처음부터 다시 봅니다 · 매니저 신뢰도 <b>${MGR.trustOf(st)}</b>/100</span></div>
-      ${App.settings.debugMatch ? `<div class="row wrap" style="min-height:44px"><button class="btn sm" id="dbg-dlg">💬 대사 테스트</button><button class="btn sm" id="dbg-tut">🎓 튜토리얼 미리보기</button><button class="btn sm" id="dbg-pb">🎬 결과 재생 테스트</button><span class="small muted">디버그 모드 전용</span></div>` : ''}
+      ${App.settings.debugMatch ? `<div class="row wrap" style="min-height:44px"><button class="btn sm" id="dbg-dlg">💬 대사 테스트</button><button class="btn sm" id="dbg-tut">🎓 튜토리얼 미리보기</button><button class="btn sm" id="dbg-pb">🎬 결과 재생 테스트</button><button class="btn sm" id="dbg-mg">🎮 미니게임 테스트</button><span class="small muted">디버그 모드 전용</span></div>` : ''}
       <div class="row" style="min-height:44px">기본 경기 속도 ${CONFIG.ui.speeds.map(s => `<button class="btn sm ${App.settings.defaultSpeed === s ? 'active' : ''}" data-spd="${s}">${s}배</button>`).join('')}</div>
       <div class="row wrap" style="min-height:44px;margin-top:6px"><button class="btn sm" id="cache-reset">🧹 캐시 초기화</button><span class="small muted">이미지가 안 뜰 때: 앱 캐시·챔피언 데이터 캐시를 지우고 새로고침 (세이브는 그대로)</span></div>
       <div class="small muted">수치(확률·성장·연봉 등)는 js/config.js에서 조정합니다.</div>
@@ -306,6 +307,8 @@ function settingsPage(root) {
   c.querySelector('#debugMatch').addEventListener('change', e => { App.settings.debugMatch = e.target.checked; saveSettings(); setImgDebug(e.target.checked); });
   c.querySelector('#autoRoutine').addEventListener('change', e => { App.settings.autoRoutine = e.target.checked; saveSettings(); });
   c.querySelectorAll('[data-dspd]').forEach(b => b.addEventListener('click', () => { App.settings.dialogSpeed = b.dataset.dspd; saveSettings(); go('settings'); }));
+  c.querySelectorAll('[data-mg]').forEach(b => b.addEventListener('click', () => { App.settings.minigame = b.dataset.mg; saveSettings(); go('settings'); }));
+  c.querySelector('#sfxOn').addEventListener('change', e => { App.settings.sfx = e.target.checked; saveSettings(); });
   c.querySelectorAll('[data-mview]').forEach(b => b.addEventListener('click', () => { App.settings.matchView = b.dataset.mview; saveSettings(); go('settings'); }));
   c.querySelectorAll('[data-fx]').forEach(b => b.addEventListener('click', () => { App.settings.fxLevel = b.dataset.fx; saveSettings(); go('settings'); }));
   c.querySelectorAll('[data-mfreq]').forEach(b => b.addEventListener('click', () => { App.settings.mgrFreq = b.dataset.mfreq; saveSettings(); go('settings'); }));
@@ -313,6 +316,7 @@ function settingsPage(root) {
   c.querySelector('#tut-replay').addEventListener('click', () => replayTutorial());
   c.querySelector('#wardrobe-open').addEventListener('click', () => go('manager', { tab: 'wardrobe' }));
   const dd = c.querySelector('#dbg-dlg'); if (dd) dd.addEventListener('click', () => import('../manager-debug.js').then(m => m.openDialogueTest()));
+  const dmg = c.querySelector('#dbg-mg'); if (dmg) dmg.addEventListener('click', () => import('../minigame-debug.js').then(m => m.openMinigameTest()));
   const dpb = c.querySelector('#dbg-pb'); if (dpb) dpb.addEventListener('click', () => import('../playback-debug.js').then(m => m.openPlaybackTest()));
   const dt = c.querySelector('#dbg-tut'); if (dt) dt.addEventListener('click', () => import('../manager-debug.js').then(m => m.openTutorialPreview()));
   c.querySelector('#moveTrails').addEventListener('change', e => { App.settings.moveTrails = e.target.checked; saveSettings(); });

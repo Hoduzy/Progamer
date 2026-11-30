@@ -3,7 +3,7 @@
 // 알림의 새로고침을 누르면 SKIP_WAITING → 새 버전으로 바뀐 뒤 페이지를 다시 불러온다.
 
 // BUILD:BEGIN (node tools/build-pages.mjs 가 채움)
-const VERSION = 'e056a0cb86aa';
+const VERSION = 'a72c9dfe2927';
 const FILES = [
   "./",
   "assets/characters/manager/jacket/BFX/manager_annoyed.webp",
@@ -189,6 +189,7 @@ const FILES = [
   "data/events.js",
   "data/items.js",
   "data/map.js",
+  "data/minigame-map.js",
   "data/names.js",
   "data/navgraph.js",
   "data/objScenes.js",
@@ -242,7 +243,11 @@ const FILES = [
   "js/engine/veteran.js",
   "js/engine/world.js",
   "js/fx/playback.js",
+  "js/fx/sfx.js",
   "js/fx/stage.js",
+  "js/minigames/core.js",
+  "js/minigames/games.js",
+  "js/minigames/index.js",
   "js/routine-advisor.js",
   "js/stats.js",
   "js/ui/app.js",
@@ -260,6 +265,7 @@ const FILES = [
   "js/ui/manager-sprite.js",
   "js/ui/manager-toast.js",
   "js/ui/matchScreen.js",
+  "js/ui/minigame-debug.js",
   "js/ui/playback-debug.js",
   "js/ui/pwa.js",
   "js/ui/save.js",

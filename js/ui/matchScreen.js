@@ -14,6 +14,8 @@ import { NODES as NAV_NODES, EDGES as NAV_EDGES } from '../../data/navgraph.js';
 const geoRegion = r => geo.regionKo(r);
 import { champIcon, itemIcon, spellIcon, teamLogo, splashStyle, mapUrl, fallbackMapSVG, prefetchSkills } from './assets.js';
 import { createBroadcast, playResultCut } from './broadcast.js';
+import { pickMinigame, runMinigame, autoScore, pBonusOf, GAMES } from '../minigames/index.js';
+import { RNG } from '../core/rng.js';
 import { champName } from '../../data/champions.js';
 import { fmtTime, fmtGold, esc, fill, POS, POS_KO, clamp } from '../core/util.js';
 
@@ -38,7 +40,7 @@ function render(root, params) {
     // 최근 경기에서 나온 생성 장면 제목 (같은 제목이 반복되지 않게)
     recentSceneTitles: App.state && App.state.user && App.state.user.recentSceneTitles ? App.state.user.recentSceneTitles.flat() : [],
   });
-  const ui = { speed: App.settings.defaultSpeed || 1, paused: false, mode: 'play', timer: null, lastBigT: -999, captionSpk: 0, bigQueue: [], feedEls: [], destroyed: false, lastGoldLine: 0 };
+  const ui = { mgHist: [], mgRng: new RNG(((params.seed | 0) ^ 0x5bd1e995) >>> 0), speed: App.settings.defaultSpeed || 1, paused: false, mode: 'play', timer: null, lastBigT: -999, captionSpk: 0, bigQueue: [], feedEls: [], destroyed: false, lastGoldLine: 0 };
   // 우승 기념 스킨: 내 선수가 그 챔피언을 쓰면 금색 테두리
   const skinOn = p => !!(p.isUser && App.state && App.state.user && (App.state.user.skins || []).some(s => s.champ === p.champ));
   const T = [g.sides[0].team, g.sides[1].team];
@@ -72,6 +74,7 @@ function render(root, params) {
     </div>
     <div class="mc-right">
       <button class="btn sm wide" data-act="view" id="btn-view" data-short="🗺/📺" title="경기 표시 방식 전환 (미니맵 ↔ 중계)"></button>
+      <button class="btn sm wide" data-act="mgmode" id="btn-mg" data-short="🎮" title="미니게임: 직접 하기 / 자동"></button>
       <button class="btn sm wide" data-act="big" id="btn-big">큰 장면 연출 ${App.settings.showBigEvents ? 'ON' : 'OFF'}</button>
       <button class="btn sm wide" data-act="auto" data-short="⏩ 자동" title="남은 경기를 자동으로 진행">⏩ 끝까지 자동</button>
       <button class="btn sm wide" data-act="bug" data-short="🐞" title="시드·최근 30초 상태·이벤트 로그를 JSON으로 저장">🐞 버그 신고</button>
@@ -494,21 +497,40 @@ function render(root, params) {
       slot.querySelectorAll('.sopt').forEach(b => b.addEventListener('click', () => choose(sc, Number(b.dataset.opt), false)));
     }, CONFIG.ui.sceneShrinkMs);
   }
-  function choose(sc, idx, timeout) {
+  async function choose(sc, idx, timeout) {
     if (ui.mode !== 'scene') return;
-    ui.mode = 'judge';
     clearTimeout(ui.sceneTimeout);
+    // 선택지에 연결된 미니게임 (시간 초과로 자동 선택된 경우는 건너뜀). 점수가 성공 확률에 더해진다
+    let mg = null;
+    const meP = g.sides[g.userSide].players.find(p => p.isUser);
+    if (!timeout && meP) {
+      const id = pickMinigame(sc, idx, meP.pos, ui.mgHist);
+      if (id) {
+        ui.mode = 'minigame'; ui.mgHist.push(id);
+        if ((App.settings.minigame || 'manual') === 'auto') mg = { id, ...autoScore(id, meP, userState, ui.mgRng) };
+        else {
+          const seen = App.settings.mgSeen = App.settings.mgSeen || {}, first = !seen[id];
+          mg = { id, ...(await runMinigame({ host: root, id, me: meP, champ: meP.champ, userState, rng: ui.mgRng, first })) };
+          if (first) { seen[id] = 1; saveSettings(); }
+        }
+        if (ui.destroyed) return;
+      }
+    }
+    ui.mode = 'judge';
+    const bonus = mg ? pBonusOf(mg.score) : 0;
     const opt = sc.options[idx];
     let snap = null; try { snap = snapshotScene(g, sc); } catch (e) { console.error('[재생] 스냅샷', e); }
-    const res = resolveScene(g, sc, idx, userState);
+    const res = resolveScene(g, sc, idx, userState, bonus);
     let script = null;
     const fxLevel = App.settings.fxLevel || 'full';
-    if (snap && fxLevel !== 'off') { try { completeSnapshot(g, snap, res); script = buildPlayback(snap, res); if (fxLevel === 'short') script = abridge(script); } catch (e) { console.error('[재생] 대본', e); } }
+    const quick = !!(mg && !mg.auto);        // 직접 한 미니게임: 한 장면이 6초를 넘지 않게 뒤 연출을 줄인다
+    if (snap && fxLevel !== 'off') { try { completeSnapshot(g, snap, res); script = buildPlayback(snap, res); if (fxLevel === 'short') script = abridge(script); else if (quick) script = abridge(script, 600); } catch (e) { console.error('[재생] 대본', e); } }
     const optsEl = $('sopts');
     const cs = S.critShare[opt.risk], fs = S.fumbleShare[opt.risk];
-    const p = opt.p;
+    const p = res.p;
+    const mgLine = mg ? `<div class="tiny" style="margin-top:4px">${esc(GAMES[mg.id].name)} <b class="${mg.grade === 'MISS' ? 'neg' : 'gold'}">${mg.grade}</b> ${mg.score}점${mg.auto ? ' (자동)' : ''} → 성공 확률 ${bonus >= 0 ? '+' : ''}${bonus}%p (기본 ${res.pBase}%)</div>` : '';
     optsEl.outerHTML = `<div class="judge" id="judge">
-      <div class="row between"><b>${timeout ? '⏱ 시간 초과 — ' : ''}${esc(opt.label)}</b><span class="gold bold">성공 확률 ${p}%</span></div>
+      <div class="row between"><b>${timeout ? '⏱ 시간 초과 — ' : ''}${esc(opt.label)}</b><span class="gold bold">성공 확률 ${p}%</span></div>${mgLine}
       <div class="jbar" style="margin-top:8px">
         <div class="zs" style="width:${p}%"></div><div class="zc" style="width:${p * cs}%"></div><div class="zf" style="width:${(100 - p) * fs}%"></div>
         <div class="lbls"><span>대성공</span><span>성공 | 실패</span><span>대실패</span></div>
@@ -517,7 +539,7 @@ function render(root, params) {
       <div id="jout"></div></div>`;
     const tm = root.querySelector('.scene-timer'); if (tm) tm.remove();
     const needle = $('needle');
-    const t0 = performance.now(), dur = 1500;
+    const t0 = performance.now(), dur = quick ? 300 : 1500;
     const anim = now => {
       if (ui.destroyed) return;
       const k = Math.min(1, (now - t0) / dur);
@@ -531,9 +553,9 @@ function render(root, params) {
         const myKill = res.kills.find(k => k.killer === me.pid), myDeath = res.kills.find(k => k.victim === me.pid);
         const bn = myKill ? `<div class="killbanner">${champIcon(me.champ, 54)}<span class="sw">⚔</span>${champIcon(pById[myKill.victim].champ, 54)}<span class="kt">${res.kills.filter(k => k.killer === me.pid).length >= 2 ? '멀티 킬!' : '처치!'}</span></div>`
           : myDeath ? `<div class="killbanner" style="border-color:#7a2b3a">${champIcon(me.champ, 54)}<span class="kt" style="color:#ff9aa5">처치당함</span></div>` : '';
-        playResultCut({ host: root, champ: myKill ? me.champ : myDeath && myDeath.killer ? pById[myDeath.killer].champ : me.champ, side: myKill || !myDeath ? g.userSide : 1 - g.userSide, title: TIER_KO[res.tier], text: res.text, banner: bn, tier: res.tier, ms: fxLevel === 'short' ? 1300 : 2200, onDone: () => { if (!ui.destroyed) showOutcome(sc, res); } });
+        playResultCut({ host: root, champ: myKill ? me.champ : myDeath && myDeath.killer ? pById[myDeath.killer].champ : me.champ, side: myKill || !myDeath ? g.userSide : 1 - g.userSide, title: TIER_KO[res.tier], text: res.text, banner: bn, tier: res.tier, ms: fxLevel === 'short' ? 1300 : quick ? 800 : 2200, onDone: () => { if (!ui.destroyed) showOutcome(sc, res); } });
       }
-      else if (script) { ui.mode = 'playback'; playResult({ host: root, snap, script, bgHTML: mapUrl() ? `<img src="${mapUrl()}" draggable="false">` : fallbackMapSVG(), icon: (c, sz) => champIcon(c, sz), onDone: () => { if (!ui.destroyed) showOutcome(sc, res); } }); }
+      else if (script) { ui.mode = 'playback'; playResult({ host: root, snap, script, bgHTML: mapUrl() ? `<img src="${mapUrl()}" draggable="false">` : fallbackMapSVG(), icon: (c, sz) => champIcon(c, sz), quick, onDone: () => { if (!ui.destroyed) showOutcome(sc, res); } }); }
       else showOutcome(sc, res);
     };
     requestAnimationFrame(anim);
@@ -603,7 +625,7 @@ function render(root, params) {
       kind: 'lckc-bug-report', version: 1, createdAt: new Date().toISOString(), note,
       seed: g.seed, gameT: g.t, gameTime: fmtTime(g.t),
       input: g.input,                                           // createMatch 입력 그대로 (재현용)
-      choices: g.sceneLog.map(x => ({ t: x.t, id: x.id, opt: x.opt })), // 내 선택 기록 (재현용)
+      choices: g.sceneLog.map(x => ({ t: x.t, id: x.id, opt: x.opt, bonus: x.pBonus || 0 })), // 내 선택 기록 (재현용)
       recent: g.history,                                        // 최근 30초 선수 상태
       events: g.feed.filter(e => e.t >= g.t - 30),               // 최근 30초 이벤트
       plans: g.sides.map(s => ({ plan: s.plan, label: s.planLabel })),
@@ -685,6 +707,9 @@ function render(root, params) {
     $('btn-pause').classList.toggle('active', ui.paused);
     if (!ui.paused) schedule();
   });
+  const mgLabel = () => { $('btn-mg').textContent = (App.settings.minigame || 'manual') === 'auto' ? '🤖 미니게임 자동' : '🎮 미니게임 직접'; };
+  mgLabel();
+  root.querySelector('[data-act=mgmode]').addEventListener('click', () => { App.settings.minigame = (App.settings.minigame || 'manual') === 'auto' ? 'manual' : 'auto'; saveSettings(); mgLabel(); });
   root.querySelector('[data-act=view]').addEventListener('click', () => setView(viewMode() === 'broadcast' ? 'minimap' : 'broadcast'));
   root.querySelector('[data-act=skip]').addEventListener('click', () => skipToScene(false));
   root.querySelector('[data-act=auto]').addEventListener('click', () => { if (ui.mode === 'play' && confirm('남은 경기를 자동으로 진행할까요? (선택 장면은 가장 안전한 선택지로 처리)')) skipToScene(true); });

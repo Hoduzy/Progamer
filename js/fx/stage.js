@@ -3,10 +3,12 @@
 //   playResult({ host, snap, script, bgHTML, icon, onDone }) → { skip() }
 import { SIDE_COLOR } from './playback.js';
 
-const ZOOM = 3, ZIN = 500, ZOUT = 420, GROW = 380;
+const ZOOM = 3;
+const TIMES = { full: { ZIN: 500, ZOUT: 420, GROW: 380 }, quick: { ZIN: 200, ZOUT: 180, GROW: 100 } };
 const pc = v => (v * 100).toFixed(2) + '%';
 
-export function playResult({ host, snap, script, bgHTML, icon, onDone }) {
+export function playResult({ host, snap, script, bgHTML, icon, onDone, quick = false }) {
+  const { ZIN, ZOUT, GROW } = quick ? TIMES.quick : TIMES.full;
   const A = snap.actors, loc = snap.loc;
   const root = document.createElement('div');
   root.className = 'pb';

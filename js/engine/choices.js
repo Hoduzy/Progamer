@@ -263,12 +263,14 @@ function woundAfter(g, scene, eff, tier) {
   return out;
 }
 
-export function resolveScene(g, scene, optIdx, userState) {
-  if (scene.gen) return resolveGen(g, scene, optIdx);
+// pBonus: 미니게임 점수로 더해지는 성공 확률 보정(%p). 0이면 예전과 똑같다
+export function resolveScene(g, scene, optIdx, userState, pBonus = 0) {
+  if (scene.gen) return resolveGen(g, scene, optIdx, pBonus);
   const sc = SCENARIOS.find(s => s.id === scene.id);
   const op = sc.opts[optIdx];
   const opt = scene.options[optIdx];
-  const { tier, roll } = rollOutcome(g.rng, opt.p, op.risk);
+  const pUse = clamp(Math.round(opt.p + pBonus), CONFIG.scene.clampMin, CONFIG.scene.clampMax);
+  const { tier, roll } = rollOutcome(g.rng, pUse, op.risk);
   const eff = op.eff[tier] || {};
   const ctx = buildContext(g);
   const before = g.feed.length;
@@ -280,14 +282,15 @@ export function resolveScene(g, scene, optIdx, userState) {
   const text = fill(op.text[tier], scene.vars);
   const newEvents = g.feed.slice(before);
   const kills = newEvents.filter(e => e.type === 'kill');
-  const rec = { id: scene.id, t: g.t, opt: optIdx, tier, p: opt.p, roll, risk: op.risk, delta, text, label: opt.label, title: scene.title };
+  const rec = { id: scene.id, t: g.t, opt: optIdx, tier, p: pUse, pBonus, roll, risk: op.risk, delta, text, label: opt.label, title: scene.title };
   g.sceneLog.push(rec);
-  return { ...rec, kills, events: newEvents, eff, wounds, win: g.over && g.winner === g.userSide };
+  return { ...rec, pBase: opt.p, pBonus, kills, events: newEvents, eff, wounds, win: g.over && g.winner === g.userSide };
 }
 // 생성 장면 판정: 효과는 그 자리 실제 선수에게만, 결과 문장은 실제로 일어난 일로
-function resolveGen(g, scene, optIdx) {
+function resolveGen(g, scene, optIdx, pBonus = 0) {
   const opt = scene.options[optIdx];
-  const { tier, roll } = rollOutcome(g.rng, opt.p, opt.risk);
+  const pUse = clamp(Math.round(opt.p + pBonus), CONFIG.scene.clampMin, CONFIG.scene.clampMax);
+  const { tier, roll } = rollOutcome(g.rng, pUse, opt.risk);
   const eff = genEffect(scene, optIdx, tier);
   const ctx = buildContext(g);
   const before = g.feed.length;
@@ -299,9 +302,9 @@ function resolveGen(g, scene, optIdx) {
   const newEvents = g.feed.slice(before);
   const text = genText(g, scene, optIdx, tier, newEvents, eff, g.rng);
   const kills = newEvents.filter(e => e.type === 'kill');
-  const rec = { id: scene.id, t: g.t, opt: optIdx, tier, p: opt.p, roll, risk: opt.risk, delta, text, label: opt.label, title: scene.title, combo: scene.combo };
+  const rec = { id: scene.id, t: g.t, opt: optIdx, tier, p: pUse, pBonus, roll, risk: opt.risk, delta, text, label: opt.label, title: scene.title, combo: scene.combo };
   g.sceneLog.push(rec);
-  return { ...rec, kills, events: newEvents, eff, wounds, optId: scene.gen.opts[optIdx].id, win: g.over && g.winner === g.userSide };
+  return { ...rec, pBase: opt.p, pBonus, kills, events: newEvents, eff, wounds, optId: scene.gen.opts[optIdx].id, win: g.over && g.winner === g.userSide };
 }
 
 // 아군 마무리: 근처 아군 중 포지션 킬 성향으로 (서포터가 킬을 다 가져가지 않도록)
