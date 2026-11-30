@@ -32,6 +32,7 @@
 - **매니저 한서아(`js/engine/manager.js`, `js/ui/manager-overlay.js`, `manager-flow.js`, `data/dialogue/*.json`, `data/tutorial.js`, `data/characters/manager.js`, `CONFIG.manager`)를 고치면** `node tools/validate-manager.mjs`로 위반 0건을 확인한 뒤 커밋한다.
   대사는 상황마다 5개 이상, 표정 키는 `neutral happy surprised worried annoyed proud`, 실존 선수 이름·연애 표현 금지. 튜토리얼 대상 선택자는 화면 코드에 실제로 있는 요소여야 한다 (검사가 확인).
   연출·튜토리얼 화면을 고치면 3해상도(1180×820, 폰 세로 390×664, 폰 가로 760×340)에서 `docs/MANAGER.md`의 검증 절차(구멍 정합·가림·클릭 차단)를 다시 돌린다.
+  매니저 대사는 화면을 막는 연출(튜토리얼·큰 이벤트)과 토스트·메시지함으로 나뉜다. 새 대사를 부를 때 `flow.announce`/`bigEvent`를 쓰고 `BLOCKING`에 없는 키는 토스트가 된다. 대사·튜토리얼 단계는 3줄 이하. 규칙은 `docs/MANAGER.md`.
   매니저 이미지(`assets/characters/manager/`)가 없으면 코드로 그린 도트 그림을 쓰므로, 이미지를 넣거나 바꾸면 `node tools/build-pages.mjs`로 목록을 갱신한다.
 
 - **성장 공식·에이징·업적·통산 기록·베테랑 콘텐츠(`js/engine/aging.js`, `veteran.js`, `records.js`, `achievements.js`, `afterCareer.js`, `longterm-state.js`, `data/achievements.js`, `CONFIG.aging`/`form`/`leadership`/`longterm`, `players.js growStat`)를 고치면** `node tools/validate-longterm.mjs`로 위반 0건을 확인하고, `node tools/sim-career.mjs --curve 200`으로 나이별 OVR 곡선(정점 22~25세, 28세부터 하락, 32~34세 은퇴 고민)과 그랜드슬램 달성률(5~15%)이 목표 안인지 본 뒤 커밋한다. 성장 감소·하락 수치는 `CONFIG.aging`에만 둔다. 설계·결과는 `docs/LONGTERM.md`.

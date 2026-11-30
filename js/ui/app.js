@@ -16,7 +16,7 @@ export const App = {
 };
 
 function loadSettings() {
-  const def = { showBigEvents: true, defaultSpeed: 1, autoSkipBigEvents: false, debugMatch: false, moveTrails: false, autoRoutine: false, communityTone: 'spicy', dialogSpeed: 'normal', mgrMatchTalk: true };
+  const def = { showBigEvents: true, defaultSpeed: 1, autoSkipBigEvents: false, debugMatch: false, moveTrails: false, autoRoutine: false, communityTone: 'spicy', dialogSpeed: 'normal', mgrMatchTalk: true, mgrFreq: 'normal', fxLevel: 'full' };
   try { return { ...def, ...JSON.parse(localStorage.getItem('lckc.settings') || '{}') }; } catch { return def; }
 }
 export function saveSettings() { try { localStorage.setItem('lckc.settings', JSON.stringify(App.settings)); } catch { } }
@@ -135,6 +135,7 @@ async function boot() {
     import('./screens/contract.js'),
     import('./screens/market.js'),
     import('./screens/shop.js'),
+    import('./screens/manager.js'),
   ]);
   for (const m of mods) if (m.register) m.register(registerScreen);
   initImageLoader();

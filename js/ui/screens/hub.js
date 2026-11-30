@@ -19,8 +19,7 @@ import { recommendAll, applyPlan, undoPlan } from '../../routine-advisor.js';
 import * as MGR from '../../engine/manager.js';
 import { tickerEvents, markTickerSeen, eventLine, eventById } from '../../engine/market.js';
 import { showCard } from './market.js';
-import { onScreen as onMgrScreen, openBriefing } from '../manager-flow.js';
-import { faceSrc } from '../manager-sprite.js';
+import { onScreen as onMgrScreen } from '../manager-flow.js';
 import * as SHOP from '../../engine/shop.js';
 
 export function register(reg) { reg('hub', { render }); }
@@ -114,7 +113,7 @@ function render(root) {
   markTickerSeen(st, tk);
   const hs = c.querySelector('#hub-shop'); if (hs) hs.addEventListener('click', () => go('shop'));
   c.querySelectorAll('[data-ev]').forEach(r => r.addEventListener('click', () => { const ev = eventById(st, Number(r.dataset.ev)); if (ev) showCard(st, ev); }));
-  mountBell(root, st);
+  enterHub();
   c.querySelectorAll('[data-act]').forEach(el => el.addEventListener('click', () => chooseToday(el.dataset.act)));
   c.querySelector('#day').addEventListener('click', () => runDay());
   c.querySelectorAll('[data-nav2]').forEach(b => b.addEventListener('click', () => go(b.dataset.nav2)));
@@ -138,26 +137,8 @@ function render(root) {
   }
 }
 
-// 왼쪽 아래: 매니저 한서아의 새 메시지 아이콘 (아침 브리핑). 누르면 연출로 열린다
-function mountBell(root, st) {
-  const main = root.querySelector('.main');
-  if (!main) return;
-  const unread = MGR.briefingUnread(st), story = !!MGR.nextStory(st);
-  const b = document.createElement('button');
-  b.id = 'mgr-bell';
-  b.className = 'mgr-bell' + (unread || story ? '' : ' read');
-  b.title = '한서아 매니저';
-  b.innerHTML = `<img src="${faceSrc(unread || story ? 'happy' : 'neutral')}" alt="매니저"><span class="nb">${story && !unread ? '✨ 이야기' : unread ? '새 메시지' : '한서아'}</span>`;
-  // 짧게 누르면 브리핑, 길게 누르면 옷장
-  let pressT = null, longDone = false;
-  const clear = () => { clearTimeout(pressT); pressT = null; };
-  b.addEventListener('pointerdown', () => { longDone = false; clear(); pressT = setTimeout(() => { longDone = true; pressT = null; import('../wardrobe.js').then(m => m.openWardrobe()); }, 550); });
-  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, clear);
-  b.addEventListener('contextmenu', e => e.preventDefault());
-  b.addEventListener('click', () => { if (longDone) { longDone = false; return; } openBriefing(); });
-  main.appendChild(b);
-  onMgrScreen('hub');
-}
+// (허브 왼쪽 아래 매니저 아이콘은 없앴다 — 매니저 관련 기능은 옆 메뉴 "매니저" 탭으로 모았다)
+function enterHub() { onMgrScreen('hub'); }
 
 // 활동 카드: 예상 효과 (경험치·피로·멘탈, 연속 감소)
 function previewText(st, act) {

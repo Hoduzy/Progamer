@@ -22,31 +22,31 @@ export const TUTORIALS = {
   // ---------- 새 게임 처음 허브 ----------
   main: [
     { id: 'intro', screen: 'hub', target: null, until: 'tap', hint: 'auto', lines: [
-      L('happy', '처음 뵙겠습니다! 저는 {team}에서 선수들을 관리하는 매니저, 한서아예요.'),
-      L('neutral', '앞으로 일정이랑 컨디션, 계약까지 곁에서 도와 드릴게요. 먼저 화면부터 같이 둘러볼까요?'),
+      L('happy', '처음 뵙겠습니다! {team} 매니저 한서아예요.'),
+      L('neutral', '일정, 컨디션, 계약까지 곁에서 도울게요. 화면부터 둘러볼까요?'),
     ] },
     { id: 'me', screen: 'hub', target: '[data-tut=me]', until: 'tap', hint: 'auto', lines: [
       L('happy', '이 위쪽 줄이 {nick} 선수의 정보 카드예요. 소속 팀, 날짜, 자금과 팬 수가 한눈에 보여요.'),
     ] },
     { id: 'callup', screen: 'hub', target: '[data-tut=rival]', until: 'tap', hint: 'auto', lines: [
-      L('neutral', '여기는 주전 경쟁 카드예요. 나와 경쟁자의 종합 능력치, 평점, 감독 신뢰를 비교해요.'),
-      L('proud', '2군이라면 이 격차를 줄이는 게 콜업 게이지를 채우는 길이에요. 1군에서는 주전을 지키는 싸움이고요.'),
+      L('neutral', '주전 경쟁 카드예요. 경쟁자와 능력치·평점·감독 신뢰를 비교해요.'),
+      L('proud', '2군은 이 격차를 줄이면 콜업, 1군은 주전을 지키는 싸움이에요.'),
     ] },
     { id: 'acts', screen: 'hub', target: '.day-acts', until: 'click', intercept: true, optional: true, hint: 'auto', lines: [
-      L('happy', '하루에는 활동을 하나 할 수 있어요. 스크림, 훈련, 솔로랭크, 휴식… 카드마다 예상 효과가 적혀 있죠.'),
-      L('neutral', '아무 카드나 하나 눌러 보세요. 지금은 연습이라 하루가 지나가진 않아요.'),
+      L('happy', '하루에 활동을 하나 할 수 있어요. 카드마다 예상 효과가 적혀 있죠.'),
+      L('neutral', '하나 눌러 보세요. 지금은 연습이라 하루가 지나가진 않아요.'),
     ] },
     { id: 'routineBtn', screen: 'hub', target: '#editRoutine', until: 'click', hint: 'auto', lines: [
-      L('happy', '방금은 눌러 보기만 한 거예요! 진짜로 누르면 그 활동으로 하루가 지나가요.'),
-      L('neutral', '요일마다 할 활동은 미리 정해 둘 수도 있어요. "주간 루틴 편집"을 눌러 보세요.'),
+      L('happy', '방금은 눌러 보기만 한 거예요! 진짜로 누르면 하루가 지나가요.'),
+      L('neutral', '요일별 활동은 "주간 루틴 편집"에서 미리 정할 수 있어요.'),
     ] },
     { id: 'recBtn', screen: 'hub', target: '#rec-open', until: 'tap', modal: true, after: 'closeModal', hint: 'auto', lines: [
-      L('happy', '여기 "추천 루틴" 버튼이 있어요! 일정, 컨디션, 약점, 메타를 보고 균형형·성장 집중형·컨디션 관리형을 제안해 드려요.'),
-      L('neutral', '마음에 드는 걸 적용하고 하루씩 고쳐도 되고, 되돌리기도 돼요. 저는 처음엔 균형형을 추천해요.'),
+      L('happy', '"추천 루틴"이 있어요! 일정·컨디션·약점을 보고 세 가지 루틴을 제안해요.'),
+      L('neutral', '적용하고 하루씩 고쳐도, 되돌려도 돼요. 처음엔 균형형을 추천해요.'),
     ] },
     { id: 'next', screen: 'hub', target: '[data-tut=next]', until: 'tap', hint: 'auto', lines: [
-      L('neutral', '다음 경기 카드예요. 상대 팀, 날짜, 대회와 내 위치가 나와요.'),
-      L('worried', '경기 전날은 피로를 꼭 풀어 줘요. 컨디션이 평점에 바로 영향을 주거든요.'),
+      L('neutral', '다음 경기 카드예요. 상대·날짜·대회가 나와요.'),
+      L('worried', '경기 전날은 피로를 꼭 풀어요. 컨디션이 평점에 바로 영향을 줘요.'),
     ] },
     { id: 'calendar', screen: 'hub', target: '[data-nav=calendar]', until: 'screen:calendar', hint: 'auto', lines: [
       L('happy', '앞으로의 일정은 캘린더에서 볼 수 있어요. 눌러 보세요!'),
@@ -65,9 +65,9 @@ export const TUTORIALS = {
     { id: 'replay', screen: 'settings', target: '#tut-replay', until: 'tap', hint: 'auto', lines: [
       L('happy', '여기 "튜토리얼 다시 보기"가 있어요. 잊어버리면 언제든 처음부터 다시 설명해 드릴게요.'),
     ] },
-    { id: 'bell', screen: 'hub', before: 'go:hub', target: '#mgr-bell', until: 'tap', hint: 'auto', lines: [
-      L('happy', '홈 왼쪽 아래에서 제 얼굴이 통통 튀면 새 메시지가 있다는 뜻이에요. 눌러서 아침 브리핑을 들어 주세요.'),
-      L('proud', '자, 안내는 여기까지! 이제 시즌을 시작해 봐요. 응원할게요, {nick} 선수!'),
+    { id: 'managerTab', screen: 'hub', before: 'go:hub', target: '[data-nav=manager]', until: 'tap', hint: 'auto', lines: [
+      L('happy', '옆 메뉴 "매니저"에 제 메시지와 옷장이 있어요. 새 메시지는 숫자로 알려요.'),
+      L('proud', '안내는 여기까지! 시즌을 시작해 봐요, {nick} 선수!'),
     ] },
   ],
 

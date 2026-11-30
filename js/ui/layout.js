@@ -2,12 +2,15 @@
 import { App, go } from './app.js';
 import { teamLogo, playerPhoto } from './assets.js';
 import { fmtDate, fmtWon, esc } from '../core/util.js';
+import { faceSrc } from './manager-sprite.js';
+import { unreadCount } from '../engine/manager.js';
 
 export const NAV = [
   ['hub', '🏠', '홈'],
   ['calendar', '📅', '캘린더'],
   ['team', '👥', '팀'],
   ['me', '⭐', '내 선수'],
+  ['manager', '', '매니저'],
   ['contract', '📄', '계약·FA'],
   ['shop', '🛒', '상점'],
   ['market', '🔁', '이적시장'],
@@ -24,10 +27,11 @@ export function shell(root, active, contentHTML, opts = {}) {
   const u = st.players[st.user.pid];
   const team = u.teamId ? st.teams[u.teamId] : null;
   const unread = st.inbox.filter(m => !m.read).length;
+  const mgrUnread = st.user && st.user.manager ? unreadCount(st) : 0;
   root.innerHTML = `<div class="shell">
     <nav class="nav">
       <div class="nav-brand"><div class="b1">PRO CAREER</div><div class="b2">LCK 커리어</div></div>
-      ${NAV.filter(n => !(opts.hide || []).includes(n[0])).map(([id, ic, label]) => `<button class="nav-item ${active === id ? 'active' : ''}" data-nav="${id}"><span class="ni">${ic}</span>${label}${id === 'inbox' && unread ? `<span class="badge">${unread}</span>` : ''}</button>`).join('')}
+      ${NAV.filter(n => !(opts.hide || []).includes(n[0])).map(([id, ic, label]) => `<button class="nav-item ${active === id ? 'active' : ''}" data-nav="${id}"><span class="ni">${id === 'manager' ? `<img class="ni-face" src="${faceSrc('neutral')}" alt="">` : ic}</span>${label}${id === 'inbox' && unread ? `<span class="badge">${unread}</span>` : ''}${id === 'manager' && mgrUnread ? `<span class="badge">${mgrUnread}</span>` : ''}</button>`).join('')}
       <div class="nav-foot">시드 ${esc(String(st.seed))}<br>패치 ${esc(st.meta.version)}</div>
     </nav>
     <div class="main">

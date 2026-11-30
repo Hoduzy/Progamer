@@ -15,6 +15,7 @@ export function newManagerState({ legacy = false, teamId = null } = {}) {
     tutorial: { done: [], finished: {}, skipped: false, legacy },
     log: [],
     wardrobe: newWardrobe(),
+    ...newInbox(),
   };
 }
 // 옷장: 의상(office/jacket)·안경·팀 재킷 해금 (처음 1군 콜업 때 해금)
@@ -38,5 +39,17 @@ export function migrateWardrobe(state) {
   m.wardrobe = newWardrobe();
   const p = state.players && state.players[state.user.pid];
   if (p && p.squad === 'main') { m.wardrobe.jacketUnlocked = true; m.wardrobe.seenUnlock = true; }
+  return true;
+}
+
+// 메시지함·토스트·잡담 기록 (매니저 탭). 옛 세이브는 필드만 더한다
+export const newInbox = () => ({ msgs: [], msgSeq: 0, toastDay: { date: null, n: 0 }, chatDay: { date: null, n: 0 }, tierSeen: 0, briefMadeDate: null });
+export function migrateInbox(state) {
+  const m = state && state.user && state.user.manager;
+  if (!m || m.msgs) return false;
+  Object.assign(m, newInbox());
+  // 이미 쌓인 신뢰도 단계는 해금 연출을 다시 하지 않는다
+  const T = CONFIG.manager.tier, t = m.trust;
+  m.tierSeen = t >= T.story ? 4 : t >= T.negotiate ? 3 : t >= T.comfort ? 2 : t >= T.memo ? 1 : 0;
   return true;
 }

@@ -1,10 +1,10 @@
 // 매니저 옷장: 의상(오피스룩/팀 재킷)·안경 선택, 큰 미리보기(표정 탭), 디버그 패치 위치 도구
-import { App, modal } from './app.js';
+import { App, go } from './app.js';
 import { esc } from '../core/util.js';
 import { CONFIG } from '../config.js';
 import { MANAGER } from '../../data/characters/manager.js';
 import * as MG from '../engine/manager.js';
-import { playKey } from './manager-flow.js';
+import { announce } from './manager-flow.js';
 import { saveTo } from './save.js';
 import { currentLook, spriteRaw, spriteSrcAsync, preloadLook, clearComposed, setDebugLook, getDebugLook, usesPlaceholder } from './manager-sprite.js';
 
@@ -12,9 +12,12 @@ const save = () => { try { saveTo('auto', App.state, App.rng); } catch (e) { con
 const FACE_KO = { neutral: '기본', happy: '웃음', surprised: '놀람', worried: '걱정', annoyed: '짜증', proud: '뿌듯' };
 const teamName = code => code === 'GRAY' ? '소속 없음·해외 (회색)' : ((App.state.teams && Object.values(App.state.teams).find(t => t.code === code)) || {}).name || code;
 
-export async function openWardrobe() {
+// 옷장은 매니저 탭 안에 들어 있다. 다른 곳에서 부르면 그 탭으로 보낸다
+export function openWardrobe() { go('manager', { tab: 'wardrobe' }); }
+export async function mountWardrobe(host) {
   if (!App.state || !App.state.user) return;
   await MG.loadDialogues();
+  setDebugLook(null);
   const st = App.state;
   let faceIdx = 0, editing = false, busy = false;
   const debug = !!App.settings.debugMatch;
@@ -71,15 +74,14 @@ export async function openWardrobe() {
     if (v) v.textContent = `x ${p.x.toFixed(3)} · y ${p.y.toFixed(3)} · w ${p.w.toFixed(3)}`;
   }
   async function rerender(bg) {
-    const mb = bg.querySelector('.modal-body');
     await preloadLook(lk());
-    mb.innerHTML = body();
+    bg.innerHTML = body();
     wire(bg);
     await paint(bg);
   }
   async function react(bg) {
     if (busy) return; busy = true;
-    try { await playKey('wardrobe', MG.wardrobeKey(lk())); } finally { busy = false; }
+    try { await announce('wardrobe', MG.wardrobeKey(lk()), {}, { kind: 'wardrobe', category: 'wardrobe' }); } finally { busy = false; }
   }
   function wire(bg) {
     bg.querySelector('#wd-stage').addEventListener('click', e => { if (editing && e.target.id === 'wd-patch') return; faceIdx = (faceIdx + 1) % MANAGER.expressions.length; paint(bg); });
@@ -123,16 +125,9 @@ export async function openWardrobe() {
     });
   }
   await preloadLook();
-  await modal({
-    title: '👗 매니저 옷장', body: body(), wide: true, buttons: [{ label: '닫기', primary: true }],
-    onOpen: async bg => {
-      bg.classList.add('wd-bg');
-      wire(bg);
-      await paint(bg);
-      if (usesPlaceholder()) bg.querySelector('.wd-cap').insertAdjacentHTML('beforeend', '<div class="tiny gold">(이미지 파일이 없어 대체 그림)</div>');
-    },
-  });
-  // 편집 중이던 디버그 강제 모습은 닫으면 풀고, 패치 값이 바뀌었으면 합성 그림을 다시 만든다
-  if (editing) { setDebugLook(null); }
-  clearComposed();
+  host.classList.add('wd-bg');
+  host.innerHTML = body();
+  wire(host);
+  await paint(host);
+  if (usesPlaceholder()) host.querySelector('.wd-cap').insertAdjacentHTML('beforeend', '<div class="tiny gold">(이미지 파일이 없어 대체 그림)</div>');
 }

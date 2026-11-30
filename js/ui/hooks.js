@@ -38,7 +38,7 @@ async function showPendingAwards(state) {
     const list = us.pendingAwards.slice();
     us.pendingAwards = [];
     await modal({ title: '🏅 수상!', body: `<div style="font-size:20px;line-height:1.8;text-align:center">${list.map(n => `<div class="gold bold">${esc(n)}</div>`).join('')}</div><div class="small muted" style="text-align:center;margin-top:8px">팬 +3,000 · 인기도 +4 · 감독 신뢰 +4</div>`, buttons: [{ label: '감사합니다!', primary: true }] });
-    await flow.bigEvent('award');
+    await flow.bigEvent('award', {}, { blocking: list.some(n => /MVP|신인왕|All-LCK 1/.test(n)) });
   }
   if (state.season.ceremony && !state.season.ceremonyShown) {
     state.season.ceremonyShown = true;

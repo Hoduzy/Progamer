@@ -71,8 +71,8 @@ for (const f of MG.DIALOGUE_FILES) {
     if (k === 'stories') { if (arr.length < 3) bad(`${f}.${k}`, '개인 이야기는 3편 이상'); }
     else if (arr.length < MIN_VARIANTS) bad(`${f}.${k}`, `변형이 ${arr.length}개 (최소 ${MIN_VARIANTS})`);
     arr.forEach((v, i) => {
-      if (k === 'stories') { if (!v.id || !v.title) bad(`${f}.${k}#${i + 1}`, 'id/title 없음'); checkVariant(`${f}.${k}#${i + 1}`, v, { maxLines: 6 }); }
-      else checkVariant(`${f}.${k}#${i + 1}`, v, { maxLines: f === 'match' ? 2 : 4 });
+      if (k === 'stories') { if (!v.id || !v.title) bad(`${f}.${k}#${i + 1}`, 'id/title 없음'); checkVariant(`${f}.${k}#${i + 1}`, v, { maxLines: 3 }); }
+      else checkVariant(`${f}.${k}#${i + 1}`, v, { maxLines: 3 });
     });
     // 같은 상황의 문장이 완전히 같으면 변형이 아님
     const texts = arr.map(v => (v.lines || []).map(l => l.t).join('|'));
@@ -83,7 +83,7 @@ for (const f of MG.DIALOGUE_FILES) {
 const REQUIRED = ['briefing.injured', 'briefing.tired', 'briefing.lazy', 'briefing.lowMental', 'briefing.loseStreak', 'briefing.winStreak', 'briefing.matchTomorrow', 'briefing.matchToday', 'briefing.patch', 'briefing.normal', 'briefing.rivalSigned', 'briefing.teamTransferIn', 'briefing.teamTransferOut', 'briefing.shopIntro', 'briefing.moneyShort',
   'match.pre', 'match.win', 'match.lose', 'match.pog', 'match.penta', 'match.badRating', 'match.comfort',
   'event.callup', 'event.contract', 'event.faOffer', 'event.intl', 'event.champion', 'event.award', 'event.injury', 'event.controversy', 'event.transfer', 'event.newTeam', 'memo.memo', 'story.stories',
-  'event.achievement', 'event.rank', 'event.rivalSurpass', 'event.menteeStar', 'event.menteeMega', 'event.skin', 'event.posChange', 'event.retireThought', 'event.epilogue_coach', 'event.epilogue_caster', 'event.epilogue_streamer', 'event.epilogue_none', 'event.jacket', 'wardrobe.office', 'wardrobe.office_glasses', 'wardrobe.jacket', 'wardrobe.jacket_glasses'];
+  'event.achievement', 'event.rank', 'event.rivalSurpass', 'event.menteeStar', 'event.menteeMega', 'event.skin', 'event.posChange', 'event.retireThought', 'event.epilogue_coach', 'event.epilogue_caster', 'event.epilogue_streamer', 'event.epilogue_none', 'event.jacket', 'event.tier30', 'event.tier50', 'event.tier70', 'event.tier90', 'event.chat', 'wardrobe.office', 'wardrobe.office_glasses', 'wardrobe.jacket', 'wardrobe.jacket_glasses'];
 for (const r of REQUIRED) if (!(r in counts)) bad(r, '필수 상황이 없음');
 // 브리핑 조언 표시
 for (const k of ['tired', 'lazy']) (D.briefing[k] || []).forEach((v, i) => { if (!v.advice) bad(`briefing.${k}#${i + 1}`, 'advice 가 없음 (조언을 따르면 신뢰도가 오르려면 필요)'); });
@@ -111,6 +111,7 @@ for (const name of TUTORIAL_ORDER) {
     if (String(s.until).startsWith('screen:') && !SCREENS.has(s.until.slice(7))) bad(w, `이동할 화면이 올바르지 않음: ${s.until}`);
     for (const a of [s.before, s.after]) if (a && !ACTIONS.has(a)) bad(w, `모르는 동작: ${a}`);
     if (!s.lines || !s.lines.length) bad(w, 'lines 가 비어 있음');
+    if (s.lines && s.lines.length > 3) bad(w, `튜토리얼 단계 대사가 ${s.lines.length}줄 (2~3줄로)`);
     (s.lines || []).forEach((l, i) => checkLine(`${w} 줄${i + 1}`, l));
     for (const sel of Array.isArray(s.target) ? s.target : s.target ? [s.target] : []) {
       if ((sel.match(/\[/g) || []).length !== (sel.match(/\]/g) || []).length || (sel.match(/\(/g) || []).length !== (sel.match(/\)/g) || []).length) bad(w, `선택자 괄호가 안 맞음: ${sel}`);

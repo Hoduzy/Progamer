@@ -2,7 +2,7 @@
 // 화면(연출)은 js/ui/manager-overlay.js 가 맡고, 여기는 상태와 규칙만 다룬다.
 import { CONFIG } from '../config.js';
 import { clamp, fill, dateDiff, POS_KO } from '../core/util.js';
-import { newManagerState, newWardrobe } from './manager-state.js';
+import { newManagerState, newWardrobe, newInbox } from './manager-state.js';
 import { userMatchOn, nextUserMatch, userRef } from './season.js';
 import { lineup, teamInfo, teamIdOf } from './roster.js';
 import { topChamps } from './players.js';
@@ -159,14 +159,21 @@ export function makeBriefing(state, rng) {
   if (d.advice) mgr(state).advice = { kind: d.advice, date: state.date, pending: true };
   return d;
 }
-export function markBriefingRead(state, key) {
+// 브리핑을 만들 때 처리할 것(이적 소식·패치·상점 안내를 "알렸다"고 표시). 신뢰도는 매니저 탭에서 읽을 때 오른다
+export function applyBriefingFlags(state, key) {
   const m = mgr(state);
   if (['rivalSigned', 'teamTransferIn', 'teamTransferOut'].includes(key)) state.user.mgrTransfers = [];
-  if (m.briefingDate !== state.date) { m.briefingDate = state.date; trustAdd(state, M().trust.read, '브리핑'); }
   if (key === 'patch') m.patchSeen = m.patchDate;
   if (key === 'shopIntro') SHOP.shopOf(state).introSeen = true;
   if (key === 'moneyShort') SHOP.shopOf(state).short = null;
 }
+// 그날 브리핑을 읽었을 때 신뢰도 +1 (하루 한 번)
+export function readBriefingTrust(state) {
+  const m = mgr(state);
+  if (m.briefingDate !== state.date) { m.briefingDate = state.date; trustAdd(state, M().trust.read, '브리핑'); return true; }
+  return false;
+}
+export function markBriefingRead(state, key) { applyBriefingFlags(state, key); readBriefingTrust(state); }
 export function opponentMemo(state) {
   const o = nextOpponent(state);
   if (!o) return null;
@@ -347,3 +354,81 @@ export function unlockJacket(state) {
   return !was;
 }
 export const wardrobeKey = look => (look.outfit === 'jacket' ? 'jacket' : 'office') + (look.glasses ? '_glasses' : '');
+
+// ======================================================================
+// 메시지함 · 토스트 · 신뢰도 보상 · 잡담 (매니저 탭)
+// ======================================================================
+const inbox = state => { const m = mgr(state); if (!m.msgs) Object.assign(m, newInbox()); return m; };
+// 메시지 한 줄 요약용: 대사 줄 최대 3개
+export function pushMsg(state, { kind, key = '', lines, title = '', storyId = null, choices = null, advice = null }) {
+  const m = inbox(state);
+  const msg = { id: ++m.msgSeq, date: state.date, kind, key, title, lines: lines.slice(0, 3).map(l => ({ f: l.f, t: l.t })), read: false, storyId, choices: choices && choices.length ? choices.map(c => ({ label: c.label, kind: c.kind, effects: c.effects, reply: c.reply })) : null, advice: advice || null, answered: null };
+  m.msgs.unshift(msg);
+  if (m.msgs.length > M().inboxKeep) m.msgs.length = M().inboxKeep;
+  return msg;
+}
+export const msgsOf = state => inbox(state).msgs;
+export const unreadCount = state => inbox(state).msgs.filter(x => !x.read).length;
+export function markMsgRead(state, id) { const x = inbox(state).msgs.find(y => y.id === id); if (x) x.read = true; return x; }
+export function markAllRead(state) { for (const x of inbox(state).msgs) x.read = true; }
+export const freqOf = settings => (settings && settings.mgrFreq) || M().freqDefault;
+// 토스트를 지금 띄워도 되는지(하루 상한). 되면 횟수를 올린다
+export function toastAllowed(state, freq) {
+  if (freq === 'few') return false;
+  const m = inbox(state);
+  if (m.toastDay.date !== state.date) m.toastDay = { date: state.date, n: 0 };
+  if (m.toastDay.n >= M().toast.perDay) return false;
+  m.toastDay.n++;
+  return true;
+}
+export const toastCountToday = state => (inbox(state).toastDay.date === state.date ? inbox(state).toastDay.n : 0);
+// 잡담 (하루 3번)
+export function chatLeft(state) { const m = inbox(state); return m.chatDay.date === state.date ? Math.max(0, M().chatPerDay - m.chatDay.n) : M().chatPerDay; }
+export function chatUse(state) {
+  const m = inbox(state);
+  if (m.chatDay.date !== state.date) m.chatDay = { date: state.date, n: 0 };
+  if (m.chatDay.n >= M().chatPerDay) return false;
+  m.chatDay.n++; return true;
+}
+// 신뢰도 단계 보상
+export const REWARDS = () => [
+  { tier: 1, need: M().tier.memo, name: '상대 분석 메모', desc: '경기 전 상대 팀 주력 챔피언·약점 포지션' },
+  { tier: 2, need: M().tier.comfort, name: '패배 위로', desc: '지거나 평점이 낮은 날 멘탈을 조금 회복' },
+  { tier: 3, need: M().tier.negotiate, name: '협상 지원', desc: `연봉 협상 수락 확률 +${Math.round(M().negotiateBonus * 100)}%p` },
+  { tier: 4, need: M().tier.story, name: '개인 스토리', desc: '매니저 한서아의 이야기 3편' },
+];
+export const tierReached = state => { const t = trustOf(state); return REWARDS().filter(r => t >= r.need).length; };
+// 새로 열린 보상 단계 (연출을 아직 안 한 것 중 가장 낮은 단계). 없으면 null
+export function pendingTier(state) {
+  const m = inbox(state), cur = tierReached(state);
+  return cur > (m.tierSeen || 0) ? (m.tierSeen || 0) + 1 : null;
+}
+export function markTierSeen(state, tier) { const m = inbox(state); m.tierSeen = Math.max(m.tierSeen || 0, tier); }
+export function nextReward(state) {
+  const t = trustOf(state), r = REWARDS().find(x => t < x.need);
+  return r ? { ...r, left: r.need - t } : null;
+}
+// 오늘의 추천 활동 한 줄 (브리핑 카드)
+export function adviceLine(state) {
+  const us = state.user, c = M();
+  if (us.injury) return `부상 회복이 먼저예요 (${us.injury.days}일 남음). 휴식·리플레이 분석을 추천해요.`;
+  const opp = nextOpponent(state);
+  if (us.fatigue >= c.tired) return '피로가 높아요. 오늘은 휴식을 추천해요.';
+  if (opp && opp.days <= 1) return '경기가 가까워요. 가볍게 컨디션을 관리해요.';
+  if (us.mental < c.lowMental) return '멘탈이 낮아요. 팀원과 시간이나 휴식이 좋아요.';
+  return us.fatigue < 30 ? '컨디션이 좋아요. 스크림이나 훈련을 추천해요.' : '무리하지 않는 선에서 훈련이나 리플레이 분석을 추천해요.';
+}
+export const rememberedStories = state => { const m = mgr(state); return (m.storySeen || []).map(id => ((DIALOGUE.story && DIALOGUE.story.stories) || []).find(v => v.id === id)).filter(Boolean); };
+
+// 메시지함의 선택지에 답하기: 결과 대사·변화 문구를 돌려준다 (한 번만)
+export function answerMsg(state, id, idx) {
+  const x = msgsOf(state).find(y => y.id === id);
+  if (!x || !x.choices || x.answered !== null) return null;
+  const dlg = { choices: x.choices, advice: x.advice };
+  const mm = mgr(state);
+  if (x.advice) mm.advice = { kind: x.advice, date: state.date, pending: true };
+  const r = applyChoice(state, dlg, idx);
+  x.answered = idx;
+  x.read = true;
+  return r;
+}

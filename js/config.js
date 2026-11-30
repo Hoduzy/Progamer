@@ -657,6 +657,11 @@ export const CONFIG = {
     negotiateBonus: 0.12,      // 신뢰 70+: 연봉 협상 수락 확률 보너스
     // 브리핑 상황 판정
     tired: 70, lowMental: 40, lazyDays: 3, lazyFatigue: 35, streakWin: 3, streakLose: 2, lowRating: 5.5, patchDays: 3,
+    // 대사 노출: 화면을 막는 연출은 튜토리얼과 큰 이벤트뿐. 나머지는 구석 토스트(3초) + 매니저 탭 메시지함
+    toast: { ms: 3000, perDay: 2 },          // 하루 토스트 상한 (넘치는 건 메시지함에만)
+    chatPerDay: 3,                           // 매니저 탭 그림을 눌러 듣는 잡담 하루 횟수
+    inboxKeep: 200,                          // 메시지함에 남기는 개수
+    freqDefault: 'normal',                   // 매니저 말 빈도 many(경기 전 응원까지 토스트) / normal / few(큰 이벤트·튜토리얼만)
     recentKeep: 3,             // 같은 상황에서 최근 몇 개 대사를 다시 안 뽑는지
     storyGapDays: 14,          // 개인 이야기 사이 최소 간격
     // 대사 속도(글자당 ms)와 자동 넘김
