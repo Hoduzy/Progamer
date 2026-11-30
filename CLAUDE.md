@@ -42,6 +42,8 @@
 
 - **상점(`js/engine/shop.js`, `js/ui/screens/shop.js`, `CONFIG.shop`)·돈 흐름을 고치면** `node tools/sim-shop.mjs`로 위반 0건(신인은 숙소+일반 스태프, 주전은 표준 묶음, 슈퍼스타도 최고 묶음이 월 수입의 25% 이상)을 확인한다. 상점 효과(트레이너·상담사·분석가·영양사·주거)를 바꾸면 `daily.js`와 `routine-advisor.js`의 `P.fx`를 같이 고친다. 세이브 필드는 `migrateShop`. 설계: `docs/SHOP.md`.
 
+- **중계 모드·미니게임(`js/ui/broadcast.js`, `js/minigames/`, `data/minigame-map.js`, `js/fx/sfx.js`, `CONFIG.minigame`)을 고치면** 미니게임은 엔진을 건드리지 않고 `resolveScene`의 `pBonus`로 확률만 보정한다(엔진 RNG 사용 금지). 고친 뒤 `node tools/sim-minigame.mjs 300`(자동 모드 승률·평점 ±5% 이내)을 돌리고, 디버그 "미니게임 테스트"로 12종 시작→결과가 6초 이내인지, 폰 세로(390×664)·가로(760×340)에서 조작 줄이 겹치지 않는지 확인한다. 설계: `docs/MINIGAME.md`.
+
 ## 배포 (GitHub Pages)
 
 - `main`에 push하면 `.github/workflows/pages.yml`이 배포한다. 주소: https://hoduzy.github.io/Progamer/
@@ -61,6 +63,7 @@
 - `node tools/sim-shop.mjs` — 상점 가격 점검(연봉 구간별 감당 가능한 월 고정 지출·장비 풀세트 개월 수·자동 해지)
 - `node tools/validate-longterm.mjs` — 에이징 커브·상한 감소·폼·숙련도 하락·업적 60개 이상·통산 순위·명예의 전당·멘토링·라이벌·전향·옛 세이브 변환 검사
 - `node tools/sim-career.mjs --curve [횟수=200] [--legacy]` — 커리어 곡선: 나이별 평균 OVR·정점·은퇴 고민 나이·능력치별 곡선·업적 분포·그랜드슬램 달성률 (`--legacy`는 예전 성장 공식)
+- `node tools/sim-minigame.mjs [판 수=300]` — 미니게임 자동 모드 도입 전후 승률·평균 평점 비교(±5% 이내)
 - `node tools/build-pages.mjs [--check]` — 배포 준비·경로 검사
 - `node tools/render-minimap.mjs [시드] [--out 폴더] [--tag 이름] [--trail 초] [--nav]` — 경기를 돌려 0~3분·8~12분·20~25분 미니맵을 `frames/`에 캡처하고 4×4 시트로 묶음 (이동이 자연스러운지 눈으로 확인)
 - `node tools/build-navgraph.mjs` — 미니맵 이미지(map11.png)에서 걸을 수 있는 격자·이동 그래프(`data/navgraph.js`) 생성

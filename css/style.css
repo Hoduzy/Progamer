@@ -1178,3 +1178,9 @@ html.ph .cmp-tbl { font-size: 12px; }
 /* 거리 계산이 필요한 미니게임은 정사각형 판 위에서 (가로세로 비율이 달라도 판정이 같게) */
 .mg-arena, .mg-ss, .mg-route { inset: 0 auto 0 50%; aspect-ratio: 1; transform: translateX(-50%); position: absolute; height: 100%; }
 .mg-ss { background: radial-gradient(circle at 50% 30%, #1a2a5a, #0b1230); } 
+
+/* 폰 세로: 조작 줄에 표시 방식·미니게임 버튼이 늘어나 겹치지 않게 버튼을 좁힌다 */
+.pt .mc-left, .pt .mc-right { gap: 3px; }
+.pt .mc-left .btn, .pt .mc-right .btn { min-width: 30px; padding: 0 4px; font-size: 12px; }
+.pt .mc-left .btn.spd { min-width: 28px; }
+.pt [data-short]::before { font-size: 12px; }

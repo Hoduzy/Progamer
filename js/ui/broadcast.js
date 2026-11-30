@@ -127,9 +127,10 @@ export function createBroadcast({ g, root, pById, T, goldGraphSVG, isUserEv }) {
     const c = state.cutQ.shift();
     state.cutBusy = true;
     const slot = $('bc-cut');
+    if (!slot) { state.cutBusy = false; state.cutQ.length = 0; return; }      // 화면이 바뀐 뒤(경기 종료 등)에는 그리지 않는다
     const sp = splashStyle(c.champ);
     slot.innerHTML = `<div class="bc-cutcard ${c.big ? 'big' : ''} ${c.side === 0 ? 'blue' : c.side === 1 ? 'red' : ''}"><div class="bc-cutbg ${sp ? '' : 'fbbg'}" style="${sp}"></div><div class="bc-cuttx"><b>${esc(c.title)}</b><span>${esc(c.sub || '')}</span></div></div>`;
-    setTimeout(() => { slot.innerHTML = ''; state.cutBusy = false; runCut(); }, 800);
+    setTimeout(() => { if (slot.isConnected) slot.innerHTML = ''; state.cutBusy = false; runCut(); }, 800);
   }
   function cut(c) {
     if (!c || !c.champ) return;
