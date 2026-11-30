@@ -11,6 +11,7 @@
   ```
   를 돌려 **위반 0건과 "결과: 통과 ✓"(경기 시간·킬·한타 분포 목표 범위)** 를 확인한 뒤에만 커밋한다.
   위반이 있으면 엔진을 고치고 다시 돌린다. 검사 항목을 느슨하게 바꿔 통과시키지 않는다.
+- **결과 재생(`js/fx/playback.js`, `js/fx/stage.js`)**: 선택 결과 연출은 엔진 결과(`resolveScene`의 `kills`·`eff`·`wounds`)만으로 대본을 만든다. 재생에서 죽는 선수·나오는 선수·마지막 체력이 엔진과 다르면 안 된다 — `validate-match.mjs`가 매 장면마다 확인한다(재생 대본 검사). 장면 결과에 체력 손실을 더하면 `CONFIG.scene.wound`에만 두고 `res.wounds`로 내보낸다. 새 장면 유형·동작 조각을 추가하면 `demoCase`(디버그 "결과 재생 테스트")에도 넣는다. 설계: `docs/PLAYBACK.md`.
 - 이동은 4층이다: 팀 운영(`teamai.js` 계획·임무) → 포지션별 행동(`behavior.js` goalFor) → 길찾기(`nav.js` A*·곡선) → 조향(`behavior.js` steer, 1초 단위). 위치는 이 길로만 바뀐다. 귀환·순간이동·부활만 순간 이동(`moveLog`).
   벽은 `data/navgraph.js`의 MASK(미니맵 이미지에서 만든 걸을 수 있는 격자)다. 맵 이미지가 바뀌면 `node tools/build-navgraph.mjs`로 다시 만든다.
 - 엔진 구조는 **계획 → 이동 → 도착 → 판정** 순서다. 이벤트를 확률로 먼저 뽑고 위치를 나중에 맞추는 코드를 다시 넣지 않는다.

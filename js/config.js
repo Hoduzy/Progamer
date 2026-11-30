@@ -214,6 +214,8 @@ export const CONFIG = {
       visionOnlyChance: 0.25,  // '등장 전 시야 싸움'만 성립할 때 생성 장면을 쓸 확률
       sitWeight: { theyTake: 3, weTake: 3, pickedEnemy: 3, pickedAlly: 3, standoff: 2.5, lateDouble: 2.5, buffSiege: 2, spawnVision: 0.8, sideOut: 0.6 },
     },
+    // 교전 장면 뒤 실제로 깎이는 체력(비율). 결과 재생이 이 값을 그대로 보여 준다. floor 아래로는 내려가지 않는다
+    wound: { me: { crit: 0.08, succ: 0.18, fail: 0.28, fumble: 0.34 }, foe: { crit: 0.34, succ: 0.22, fail: 0.06, fumble: 0 }, floor: 0.1 },
     perGameMin: 5, perGameMax: 8,
     rivalExtra: 2,             // 괴물 신인 라이벌이 출전하는 경기는 장면이 이만큼 더 나온다
     firstAt: 150,              // 2:30 이후부터

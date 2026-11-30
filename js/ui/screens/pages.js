@@ -283,9 +283,10 @@ function settingsPage(root) {
       <div class="row wrap" style="min-height:44px">커뮤니티 수위 ${[['mild', '순한맛'], ['normal', '보통'], ['spicy', '매운맛']].map(([k, l]) => `<button class="btn sm ${(App.settings.communityTone || 'spicy') === k ? 'active' : ''}" data-tone="${k}">${l}</button>`).join('')}</div>
       <div class="small muted">순한맛: 욕을 ㅇㅇ 처리하거나 빼고 순하게 · 보통: 센 욕만 가림 · 매운맛: 실제 커뮤니티처럼</div>
       <div class="row wrap" style="min-height:44px">매니저 대사 속도 ${[['slow', '느리게'], ['normal', '보통'], ['fast', '빠르게'], ['instant', '바로']].map(([k, l]) => `<button class="btn sm ${(App.settings.dialogSpeed || 'normal') === k ? 'active' : ''}" data-dspd="${k}">${l}</button>`).join('')}</div>
+      <div class="row wrap" style="min-height:44px">결과 재생 연출 강도 ${[['full', '전체'], ['short', '간단'], ['off', '끄기']].map(([k, l]) => `<button class="btn sm ${(App.settings.fxLevel || 'full') === k ? 'active' : ''}" data-fx="${k}">${l}</button>`).join('')}<span class="small muted">선택 결과를 확대 장면으로 보여 줍니다 (간단 = 1.5초)</span></div>
       <label class="row" style="min-height:44px"><input type="checkbox" id="mgrTalk" ${App.settings.mgrMatchTalk !== false ? 'checked' : ''} style="width:24px;height:24px"> 경기 전후 매니저 한마디 (응원·승리·위로)</label>
       <div class="row wrap" style="min-height:44px"><button class="btn sm primary" id="tut-replay">🎓 튜토리얼 다시 보기</button><button class="btn sm" id="wardrobe-open">👗 매니저 옷장</button><span class="small muted">한서아 매니저의 안내를 처음부터 다시 봅니다 · 매니저 신뢰도 <b>${MGR.trustOf(st)}</b>/100</span></div>
-      ${App.settings.debugMatch ? `<div class="row wrap" style="min-height:44px"><button class="btn sm" id="dbg-dlg">💬 대사 테스트</button><button class="btn sm" id="dbg-tut">🎓 튜토리얼 미리보기</button><span class="small muted">디버그 모드 전용</span></div>` : ''}
+      ${App.settings.debugMatch ? `<div class="row wrap" style="min-height:44px"><button class="btn sm" id="dbg-dlg">💬 대사 테스트</button><button class="btn sm" id="dbg-tut">🎓 튜토리얼 미리보기</button><button class="btn sm" id="dbg-pb">🎬 결과 재생 테스트</button><span class="small muted">디버그 모드 전용</span></div>` : ''}
       <div class="row" style="min-height:44px">기본 경기 속도 ${CONFIG.ui.speeds.map(s => `<button class="btn sm ${App.settings.defaultSpeed === s ? 'active' : ''}" data-spd="${s}">${s}배</button>`).join('')}</div>
       <div class="row wrap" style="min-height:44px;margin-top:6px"><button class="btn sm" id="cache-reset">🧹 캐시 초기화</button><span class="small muted">이미지가 안 뜰 때: 앱 캐시·챔피언 데이터 캐시를 지우고 새로고침 (세이브는 그대로)</span></div>
       <div class="small muted">수치(확률·성장·연봉 등)는 js/config.js에서 조정합니다.</div>
@@ -303,10 +304,12 @@ function settingsPage(root) {
   c.querySelector('#debugMatch').addEventListener('change', e => { App.settings.debugMatch = e.target.checked; saveSettings(); setImgDebug(e.target.checked); });
   c.querySelector('#autoRoutine').addEventListener('change', e => { App.settings.autoRoutine = e.target.checked; saveSettings(); });
   c.querySelectorAll('[data-dspd]').forEach(b => b.addEventListener('click', () => { App.settings.dialogSpeed = b.dataset.dspd; saveSettings(); go('settings'); }));
+  c.querySelectorAll('[data-fx]').forEach(b => b.addEventListener('click', () => { App.settings.fxLevel = b.dataset.fx; saveSettings(); go('settings'); }));
   c.querySelector('#mgrTalk').addEventListener('change', e => { App.settings.mgrMatchTalk = e.target.checked; saveSettings(); });
   c.querySelector('#tut-replay').addEventListener('click', () => replayTutorial());
   c.querySelector('#wardrobe-open').addEventListener('click', () => import('../wardrobe.js').then(m => m.openWardrobe()));
   const dd = c.querySelector('#dbg-dlg'); if (dd) dd.addEventListener('click', () => import('../manager-debug.js').then(m => m.openDialogueTest()));
+  const dpb = c.querySelector('#dbg-pb'); if (dpb) dpb.addEventListener('click', () => import('../playback-debug.js').then(m => m.openPlaybackTest()));
   const dt = c.querySelector('#dbg-tut'); if (dt) dt.addEventListener('click', () => import('../manager-debug.js').then(m => m.openTutorialPreview()));
   c.querySelector('#moveTrails').addEventListener('change', e => { App.settings.moveTrails = e.target.checked; saveSettings(); });
   c.querySelector('#fastDraft').addEventListener('change', e => { App.settings.fastDraft = e.target.checked; saveSettings(); });

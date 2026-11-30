@@ -951,3 +951,59 @@ html.ph .cmp-tbl { font-size: 12px; }
 .pl .wd-card img { max-width: 56px; }
 .pl .wd-toggle { min-height: 34px; }
 .pl .wd-pv { flex: 0 0 190px; } .pl .wd-stage { max-width: 190px; } .pl .wd-cap { font-size: 12px; }
+
+/* ---- 결과 재생 (js/fx/stage.js) ---- */
+.pb { position: absolute; inset: 0; z-index: 60; cursor: pointer; animation: pbIn .2s; }
+@keyframes pbIn { from { opacity: 0; } }
+.pb.out .pb-dim { opacity: 0; transition: opacity .4s; }
+.pb-dim { position: absolute; inset: 0; background: rgba(2, 5, 14, .86); transition: opacity .3s; }
+.pb-view { --k: 0; position: absolute; inset: 0; margin: auto; height: min(92%, 96vw); aspect-ratio: 1;
+  overflow: hidden; border-radius: 14px; border: 2px solid var(--gold-dim); box-shadow: 0 0 60px rgba(0, 0, 0, .8), 0 0 0 9999px rgba(0, 0, 0, 0);
+  transform: translate(calc((1 - var(--k)) * -52%), calc((1 - var(--k)) * -34%)) scale(calc(.3 + .7 * var(--k))); background: #0a1330; }
+.pb-cam { position: absolute; inset: 0; transform-origin: 0 0; will-change: transform; }
+.pb-map { position: absolute; inset: 0; }
+.pb-map img, .pb-map svg { width: 100%; height: 100%; display: block; object-fit: fill; }
+.pb-view::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 90px 30px rgba(0, 0, 0, .55); }   /* 주변을 어둡게 */
+.pb-lines, .pb-ents, .pb-fx { position: absolute; inset: 0; pointer-events: none; }
+.pb-ent { position: absolute; width: 3.2%; aspect-ratio: 1; transform: translate(-50%, -50%); z-index: 3; }
+.pb-ent.me { width: 4.2%; z-index: 4; }
+.pb-ic { width: 100%; height: 100%; border-radius: 50%; border: 2px solid var(--tc); overflow: hidden; background: #0b1430; box-shadow: 0 0 6px rgba(0, 0, 0, .7); position: relative; }
+.pb-ent.me .pb-ic { border: 3px solid #ffd23c; box-shadow: 0 0 10px 2px rgba(255, 210, 60, .7); }
+.pb-ic .ic, .pb-ic img { width: 100% !important; height: 100% !important; border-radius: 50%; object-fit: cover; display: block; }
+.pb-hp { position: absolute; left: -10%; right: -10%; top: -22%; height: 14%; min-height: 3px; background: rgba(0, 0, 0, .75); border-radius: 3px; overflow: hidden; border: 1px solid rgba(0, 0, 0, .8); }
+.pb-hp i { display: block; height: 100%; background: linear-gradient(90deg, #4be07a, #2fbf5d); width: 100%; }
+.pb-ent.red .pb-hp i { background: linear-gradient(90deg, #ff8a95, #e04a5a); }
+.pb-hp.low i { background: linear-gradient(90deg, #ffd23c, #ff9a2a); }
+.pb-ent.flee { opacity: .85; }
+.pb-ent.dying .pb-ic { filter: grayscale(1) brightness(.7); animation: pbCrack .5s forwards; }
+.pb-ent.dying .pb-ic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 44%, rgba(255, 255, 255, .85) 46%, transparent 49%), linear-gradient(35deg, transparent 54%, rgba(255, 255, 255, .8) 56%, transparent 59%), linear-gradient(80deg, transparent 30%, rgba(255, 255, 255, .7) 32%, transparent 35%); }
+@keyframes pbCrack { 0% { transform: scale(1); } 40% { transform: scale(1.12) rotate(3deg); } 100% { transform: scale(1); } }
+.pb-ent.gone { transition: opacity .35s, transform .35s; opacity: 0; transform: translate(-50%, -30%) scale(.5) rotate(18deg); }
+.pb-p { position: absolute; transform: translate(-50%, -50%); pointer-events: none; }
+.pb-ghost { width: 3.2%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; border: 2px solid var(--tc); z-index: 2; }
+.pb-ghost .ic, .pb-ghost img { width: 100% !important; height: 100% !important; object-fit: cover; }
+.pb-spark { width: 7%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #fff, rgba(160, 210, 255, .8) 40%, transparent 70%); z-index: 5; }
+.pb-proj { width: 1.3%; aspect-ratio: 1; border-radius: 50%; background: var(--pc); box-shadow: 0 0 8px 3px var(--pc); z-index: 5; }
+.pb-aoe { border-radius: 50%; border: 3px solid var(--pc); background: radial-gradient(circle, color-mix(in srgb, var(--pc) 40%, transparent), transparent 70%); z-index: 2; aspect-ratio: 1; }
+.pb-hit { width: 4%; aspect-ratio: 1; z-index: 6; background: radial-gradient(circle, #fff 0 18%, #ffe27a 19% 38%, transparent 40%), conic-gradient(from 0deg, transparent 0 10%, #ffe27a 10% 14%, transparent 14% 35%, #fff 35% 39%, transparent 39% 60%, #ffe27a 60% 64%, transparent 64% 85%, #fff 85% 89%, transparent 89%); border-radius: 50%; }
+.pb-hit.big { width: 7%; }
+.pb-dmg { color: #ff6a76; font-weight: 900; font-size: 15px; text-shadow: 0 2px 3px #000, 0 0 6px #000; z-index: 7; white-space: nowrap; }
+.pb-dmg.ko { color: #fff; font-size: 22px; }
+.pb-bubble { background: #ffd23c; color: #1a1a1a; font-weight: 900; border-radius: 50%; width: 18px; height: 18px; display: grid; place-items: center; font-size: 14px; z-index: 7; }
+.pb-bubble.dim { background: #aab; }
+.pb-recall { width: 7%; aspect-ratio: 1; border-radius: 50%; z-index: 2; background: conic-gradient(#6fd0ff var(--g, 0%), rgba(111, 208, 255, .15) 0); animation: pbRecall var(--d, 1s) linear forwards; mask: radial-gradient(circle, transparent 52%, #000 54%); -webkit-mask: radial-gradient(circle, transparent 52%, #000 54%); }
+@property --g { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@keyframes pbRecall { to { --g: 100%; } }
+.pb-bolt { width: 4%; background: linear-gradient(180deg, transparent, var(--pc) 30%, #fff 80%); clip-path: polygon(40% 0, 70% 0, 55% 40%, 85% 40%, 30% 100%, 45% 55%, 15% 55%); z-index: 6; transform-origin: 50% 0; }
+.pb-bolt.miss { opacity: .7; }
+.pb-obj, .pb-tw { z-index: 1; text-align: center; color: #fff; font-weight: 900; font-size: 12px; text-shadow: 0 1px 3px #000; min-width: 56px; }
+.pb-obj b { display: block; background: rgba(120, 60, 200, .85); border: 2px solid #c8a0ff; border-radius: 8px; padding: 2px 6px; font-size: 11px; }
+.pb-tw b { display: block; color: var(--tc); font-size: 22px; }
+.pb-ohp { height: 7px; background: rgba(0, 0, 0, .7); border-radius: 4px; overflow: hidden; margin-top: 3px; border: 1px solid #000; }
+.pb-ohp i { display: block; height: 100%; background: linear-gradient(90deg, #ff9a2a, #ffd23c); }
+.pb-flash { position: absolute; inset: 0; opacity: 0; pointer-events: none; z-index: 9; }
+.pb-label { position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%) scale(.8); font-size: 28px; font-weight: 900; color: #fff; text-shadow: 0 3px 8px #000; opacity: 0; transition: .25s; z-index: 70; white-space: nowrap; }
+.pb-label.on { opacity: 1; transform: translateX(-50%) scale(1); }
+.pb-label.win { color: #ffd23c; } .pb-label.lose { color: #ff8a95; }
+.pb-skip { position: absolute; right: 18px; bottom: 14px; font-size: 12px; color: #9ab; z-index: 70; }
+.ph .pb-label { font-size: 20px; }

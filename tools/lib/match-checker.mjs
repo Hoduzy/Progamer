@@ -8,6 +8,7 @@ import { makePlayer } from '../../js/engine/players.js';
 import { createMatch, step, allPlayers, userPlayer, flashReady, ultReady } from '../../js/engine/match.js';
 import { newMeta } from '../../js/engine/meta.js';
 import { buildScene, resolveScene } from '../../js/engine/choices.js';
+import { snapshotScene, completeSnapshot, buildPlayback } from '../../js/fx/playback.js';
 import { checkEvent } from '../../js/engine/commentary.js';
 import * as geo from '../../js/engine/mapgeo.js';
 import * as nav from '../../js/engine/nav.js';
@@ -194,8 +195,10 @@ export function runChecked(g, seed, { chooseOpt = null, stopAt = Infinity, onTic
         checkScene(g, sc, seed);
         const pick = chooseOpt ? chooseOpt(g, sc) : g.rng.int(0, sc.options.length - 1);
         if (pick != null) {   // null: 신고 시점에 아직 고르지 않은 장면
+          const snap = snapshotScene(g, sc);
           const res = resolveScene(g, sc, pick, g.userState || { condition: 70, mental: 60, fatigue: 30 });
           for (const e of res.events) evs.push(e);
+          checkPlayback(g, sc, snap, res, seed);
         }
         for (const p of ps) cur[p.pid] = [p.x, p.y, p.alive];
       }
@@ -412,6 +415,29 @@ function checkStruct(g, e, seed, destroyed, inhibDown) {
   if (e.type === 'inhib') inhibDown[D].add(e.lane);
 }
 
+// 결과 재생 대본이 엔진 결과와 같은지: 죽는 선수·나오는 선수·마지막 체력·길이
+function checkPlayback(g, sc, snap, res, seed) {
+  const V = (m) => V_('9 주요 장면', seed, g.t, `결과 재생 ${sc.id}: ${m}`);
+  let script;
+  try { completeSnapshot(g, snap, res); script = buildPlayback(snap, res); } catch (e) { return V(`대본 생성 오류 ${e.message}`); }
+  stats.playback = stats.playback || { n: 0, kinds: {}, ms: 0 };
+  stats.playback.n++; stats.playback.kinds[script.kind] = (stats.playback.kinds[script.kind] || 0) + 1; stats.playback.ms += script.duration;
+  const dieIds = script.steps.filter(x => x.type === 'die').map(x => x.pid);
+  const want = res.kills.map(k => k.victim);
+  if (dieIds.length !== new Set(dieIds).size) V('같은 선수가 두 번 죽음');
+  if ([...dieIds].sort().join() !== [...want].sort().join()) V(`재생 사망자 [${dieIds}] ≠ 엔진 사망자 [${want}]`);
+  const real = new Set([...sc.involved, ...res.kills.flatMap(k => [k.victim, k.killer, ...(k.assisters || [])]).filter(Boolean)]);
+  for (const pid of script.participants) if (!real.has(pid)) V(`재생에 나오는 ${pid}는 실제 참여자가 아님`);
+  for (const st of script.steps) { if (st.pid && !script.actors[st.pid]) V(`단계 ${st.type}에 없는 선수 ${st.pid}`); if (st.target && !script.actors[st.target]) V(`단계 ${st.type}에 없는 대상 ${st.target}`); }
+  for (const pid of script.participants) {
+    const p = g.byId[pid]; if (!p) continue;
+    const exp = script.finalHp[pid], act = p.alive ? p.hp : 0;
+    if (Math.abs(exp - act) > 0.011) V(`${p.nick} 마지막 체력 ${exp.toFixed(2)} ≠ 엔진 ${act.toFixed(2)}`);
+  }
+  if (script.duration < 3000 || script.duration > 6000) V(`재생 길이 ${script.duration}ms (3~6초)`);
+  const outs = script.steps.filter(x => x.type === 'die' && x.killer && !script.actors[x.killer]);
+  if (outs.length) V('죽인 선수가 재생에 없음');
+}
 function checkScene(g, sc, seed) {
   const t = g.t;
   if (!sc.loc) { V_('9 주요 장면', seed, t, '장면 위치 없음'); return; }
@@ -516,6 +542,7 @@ const comboTop = Object.entries(stats.objCombos).sort((a, b) => b[1] - a[1]).sli
 const comboMax = comboTop.length ? comboTop[0][1] / Math.max(1, stats.objScenes) : 0;
 const comboOk = !opts.SCENES || (comboN >= V.objCombosMin && comboMax <= V.objComboMaxShare);
 if (opts.SCENES) {
+  if (stats.playback) console.log(`  결과 재생 대본 ${stats.playback.n}개 검사 (사망자·참여자·마지막 체력·길이 3~6초) · 유형 ${Object.entries(stats.playback.kinds).map(([k, n]) => `${k} ${n}`).join(' · ')} · 평균 ${(stats.playback.ms / stats.playback.n / 1000).toFixed(1)}초`);
   console.log(`  ${comboOk ? '✓' : '✗'} 바론·드래곤·장로 생성 장면 ${stats.objScenes}개 · 상황+장소+인원 조합 ${comboN}종 (하한 ${V.objCombosMin}) · 최다 조합 비율 ${(comboMax * 100).toFixed(1)}% (상한 ${V.objComboMaxShare * 100}%)`);
   for (const [k, n] of comboTop) console.log(`      ${k}  ${n}회 (${(n / Math.max(1, stats.objScenes) * 100).toFixed(1)}%)`);
 }

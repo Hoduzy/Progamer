@@ -4,6 +4,8 @@ import { CONFIG } from '../config.js';
 import { App, fit } from './app.js';
 import { createMatch, step, summary, goldDiff, teamGold, ultReady, flashReady, allPlayers } from '../engine/match.js';
 import { buildScene, resolveScene } from '../engine/choices.js';
+import { snapshotScene, completeSnapshot, buildPlayback, abridge } from '../fx/playback.js';
+import { playResult } from '../fx/stage.js';
 import { describe, render as renderLine } from '../engine/commentary.js';
 import { TASK_KO } from '../engine/teamai.js';
 import { computeRatings, pickPOG } from '../engine/rating.js';
@@ -483,7 +485,11 @@ function render(root, params) {
     ui.mode = 'judge';
     clearTimeout(ui.sceneTimeout);
     const opt = sc.options[idx];
+    let snap = null; try { snap = snapshotScene(g, sc); } catch (e) { console.error('[재생] 스냅샷', e); }
     const res = resolveScene(g, sc, idx, userState);
+    let script = null;
+    const fxLevel = App.settings.fxLevel || 'full';
+    if (snap && fxLevel !== 'off') { try { completeSnapshot(g, snap, res); script = buildPlayback(snap, res); if (fxLevel === 'short') script = abridge(script); } catch (e) { console.error('[재생] 대본', e); } }
     const optsEl = $('sopts');
     const cs = S.critShare[opt.risk], fs = S.fumbleShare[opt.risk];
     const p = opt.p;
@@ -504,7 +510,9 @@ function render(root, params) {
       const amp = (1 - k) * 45;
       const pos = k >= 1 ? res.roll : clamp(res.roll + Math.sin(now / 55) * amp + Math.sin(now / 23) * amp * 0.3, 0, 100);
       needle.style.left = pos + '%';
-      if (k < 1) requestAnimationFrame(anim); else showOutcome(sc, res);
+      if (k < 1) requestAnimationFrame(anim);
+      else if (script) { ui.mode = 'playback'; playResult({ host: root, snap, script, bgHTML: mapUrl() ? `<img src="${mapUrl()}" draggable="false">` : fallbackMapSVG(), icon: (c, sz) => champIcon(c, sz), onDone: () => { if (!ui.destroyed) showOutcome(sc, res); } }); }
+      else showOutcome(sc, res);
     };
     requestAnimationFrame(anim);
     updateAll();
