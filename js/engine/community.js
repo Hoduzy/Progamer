@@ -582,7 +582,9 @@ function hasFreshTitle(state, ctx, kind) {
 export function generateTopicPosts(state, rng, topic) {
   commUsers(state);
   const ctx = buildContext(state, rng, {});
-  const kinds = (topic === 'patch' ? (rng.chance(0.6) ? ['meta'] : []) : [rng.pick(['otherTeam', 'meme', 'question'])]).filter(k => hasFreshTitle(state, ctx, k));
+  // 'rival': 괴물 신인 라이벌과 맞대결한 뒤에는 비교 글이 여러 개 (CONFIG.longterm.rookies.rivalPostBoost)
+  const pick3 = () => [...new Set(Array.from({ length: CONFIG.longterm.rookies.rivalPostBoost }, () => rng.pick(['otherTeam', 'meme', 'question'])))];
+  const kinds = (topic === 'patch' ? (rng.chance(0.6) ? ['meta'] : []) : topic === 'rival' ? pick3() : [rng.pick(['otherTeam', 'meme', 'question'])]).filter(k => hasFreshTitle(state, ctx, k));
   const posts = kinds.map(k => makePost(state, rng, ctx, k)).filter(Boolean);
   storePosts(state, posts);
   return posts;

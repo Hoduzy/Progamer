@@ -27,7 +27,7 @@ for (const f of MG.DIALOGUE_FILES) {
 MG.setDialogues(D);
 
 const FACES = new Set(MANAGER.expressions);
-const VARS = new Set(['nick', 'team', 'opp', 'streak', 'fatigue', 'days', 'patch', 'rating', 'champ', 'pos', 'trust', 'oppChamps', 'oppWeak']);
+const VARS = new Set(['nick', 'team', 'opp', 'streak', 'fatigue', 'days', 'patch', 'rating', 'champ', 'pos', 'trust', 'oppChamps', 'oppWeak', 'achName', 'achCount', 'rankCat', 'rank', 'passed', 'mentee', 'menteeOvr', 'rival', 'fromPos', 'toPos', 'ovrBefore', 'ovrAfter', 'grade', 'titles', 'years']);
 const KINDS = new Set(['follow', 'sincere', 'brush', 'neutral']);
 const FX = new Set(['mental', 'trust', 'fatigue', 'condition']);
 const ROMANCE = ['사랑해', '연애', '애인', '남친', '여친', '키스', '데이트', '자기야', '오빠', '좋아한다', '설레', '고백', '스킨십'];
@@ -81,7 +81,8 @@ for (const f of MG.DIALOGUE_FILES) {
 // 필수 상황
 const REQUIRED = ['briefing.injured', 'briefing.tired', 'briefing.lazy', 'briefing.lowMental', 'briefing.loseStreak', 'briefing.winStreak', 'briefing.matchTomorrow', 'briefing.matchToday', 'briefing.patch', 'briefing.normal',
   'match.pre', 'match.win', 'match.lose', 'match.pog', 'match.penta', 'match.badRating', 'match.comfort',
-  'event.callup', 'event.contract', 'event.faOffer', 'event.intl', 'event.champion', 'event.award', 'event.injury', 'event.controversy', 'event.transfer', 'event.newTeam', 'memo.memo', 'story.stories'];
+  'event.callup', 'event.contract', 'event.faOffer', 'event.intl', 'event.champion', 'event.award', 'event.injury', 'event.controversy', 'event.transfer', 'event.newTeam', 'memo.memo', 'story.stories',
+  'event.achievement', 'event.rank', 'event.rivalSurpass', 'event.menteeStar', 'event.menteeMega', 'event.skin', 'event.posChange', 'event.retireThought', 'event.epilogue_coach', 'event.epilogue_caster', 'event.epilogue_streamer', 'event.epilogue_none'];
 for (const r of REQUIRED) if (!(r in counts)) bad(r, '필수 상황이 없음');
 // 브리핑 조언 표시
 for (const k of ['tired', 'lazy']) (D.briefing[k] || []).forEach((v, i) => { if (!v.advice) bad(`briefing.${k}#${i + 1}`, 'advice 가 없음 (조언을 따르면 신뢰도가 오르려면 필요)'); });

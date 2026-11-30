@@ -4,6 +4,7 @@ import { say, runTutorial } from './manager-overlay.js';
 import * as MG from '../engine/manager.js';
 import { saveTo } from './save.js';
 import { TUTORIALS } from '../../data/tutorial.js';
+import { POS_KO } from '../core/util.js';
 
 const save = () => { try { saveTo('auto', App.state, App.rng); } catch (e) { console.error(e); } };
 let running = false;
@@ -66,6 +67,8 @@ export async function bigEvent(key, extra = {}) {
 export async function checkTransferEvent() {
   const k = MG.checkTransfer(App.state);
   if (k) { await bigEvent(k); save(); }
+  const pc = App.state.user.pendingConversion;     // 포지션 전향 (FA 제안 수락)
+  if (pc) { App.state.user.pendingConversion = null; await bigEvent('posChange', { fromPos: POS_KO[pc.from], toPos: POS_KO[pc.to], ovrBefore: pc.before, ovrAfter: pc.after }); save(); }
   return k;
 }
 

@@ -33,6 +33,9 @@
   연출·튜토리얼 화면을 고치면 3해상도(1180×820, 폰 세로 390×664, 폰 가로 760×340)에서 `docs/MANAGER.md`의 검증 절차(구멍 정합·가림·클릭 차단)를 다시 돌린다.
   매니저 이미지(`assets/characters/manager/`)가 없으면 코드로 그린 도트 그림을 쓰므로, 이미지를 넣거나 바꾸면 `node tools/build-pages.mjs`로 목록을 갱신한다.
 
+- **성장 공식·에이징·업적·통산 기록·베테랑 콘텐츠(`js/engine/aging.js`, `veteran.js`, `records.js`, `achievements.js`, `afterCareer.js`, `longterm-state.js`, `data/achievements.js`, `CONFIG.aging`/`form`/`leadership`/`longterm`, `players.js growStat`)를 고치면** `node tools/validate-longterm.mjs`로 위반 0건을 확인하고, `node tools/sim-career.mjs --curve 200`으로 나이별 OVR 곡선(정점 22~25세, 28세부터 하락, 32~34세 은퇴 고민)과 그랜드슬램 달성률(5~15%)이 목표 안인지 본 뒤 커밋한다. 성장 감소·하락 수치는 `CONFIG.aging`에만 둔다. 설계·결과는 `docs/LONGTERM.md`.
+  세이브에 필드를 더하면 `longterm-state.js`의 `migrateLongterm`(또는 `manager-state.js`)에 변환을 넣고 `save.js MIGRATIONS`에 백업을 등록한다. 에이징 커브는 옛 세이브의 첫 시즌 하락 폭을 절반(`aging.legacyHalf`)으로 한다.
+
 ## 배포 (GitHub Pages)
 
 - `main`에 push하면 `.github/workflows/pages.yml`이 배포한다. 주소: https://hoduzy.github.io/Progamer/
@@ -48,6 +51,8 @@
 - `node tools/sim-career.mjs [시드 수] [--mult N]` — 일상 활동 비교(예전 하루 3칸 vs 하루 1개): 능력치 성장·피로 누적·수입 ±10%. `CONFIG.daily`를 고치면 돌린다
 - `node tools/validate-community.mjs [설정 수] [--show N]` — 커뮤니티 템플릿·중복·금지 표현 검사
 - `node tools/validate-manager.mjs` — 매니저 대사(상황별 5개 이상·표정·변수·금지 표현)·튜토리얼 단계·중복 방지 검사
+- `node tools/validate-longterm.mjs` — 에이징 커브·상한 감소·폼·숙련도 하락·업적 60개 이상·통산 순위·명예의 전당·멘토링·라이벌·전향·옛 세이브 변환 검사
+- `node tools/sim-career.mjs --curve [횟수=200] [--legacy]` — 커리어 곡선: 나이별 평균 OVR·정점·은퇴 고민 나이·능력치별 곡선·업적 분포·그랜드슬램 달성률 (`--legacy`는 예전 성장 공식)
 - `node tools/build-pages.mjs [--check]` — 배포 준비·경로 검사
 - `node tools/render-minimap.mjs [시드] [--out 폴더] [--tag 이름] [--trail 초] [--nav]` — 경기를 돌려 0~3분·8~12분·20~25분 미니맵을 `frames/`에 캡처하고 4×4 시트로 묶음 (이동이 자연스러운지 눈으로 확인)
 - `node tools/build-navgraph.mjs` — 미니맵 이미지(map11.png)에서 걸을 수 있는 격자·이동 그래프(`data/navgraph.js`) 생성

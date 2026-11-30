@@ -1,4 +1,7 @@
 // 계약·연봉·FA·이적·노화·은퇴·신인·다음 시즌
+import { spawnMonsterRookies, promoteBest, addPositionOffers, convertPosition } from './veteran.js';
+import { hofScore } from './records.js';
+import * as AG from './aging.js';
 import { CONFIG } from '../config.js';
 import { clamp, avg, POS, dateAdd, STAT_KEYS } from '../core/util.js';
 import { makePlayer, marketValue, emptySeason, potentialGrade, assignStarAliases } from './players.js';
@@ -112,6 +115,7 @@ export function generateOffers(state, rng, { fromOwnTeam = false, buyoutNeeded =
     const t = rng.pick(lck);
     fa.offers.push({ id: fa.nextOfferId++, teamId: t.id, salary: Math.max(CONFIG.salary.minAcademy, Math.round(base * 0.6 / 1e6) * 1e6), years: 1, squad: 'academy', starter: false, own: false, buyout: Math.round(base * 1.5 / 1e6) * 1e6, strength: Math.round(teamStrength(state, t.id)), status: 'open', rounds: 0 });
   }
+  addPositionOffers(state, rng, fa, fa.offers.filter(o => !o.newPos));   // 27세 이상: 다른 포지션 제안
   fa.offers.sort((a, b) => b.salary - a.salary);
 }
 
@@ -171,6 +175,7 @@ export function acceptOffer(state, rng, offerId) {
   }
   state.user.salaryHistory.push({ year: state.year + 1, team: o.teamId, salary: o.salary });
   state.user.trust = o.starter ? 60 : 45;
+  if (o.newPos) state.user.pendingConversion = convertPosition(state, rng, o.newPos);   // 포지션 전향
   return true;
 }
 
@@ -191,6 +196,7 @@ function moveUser(state, rng, teamId, squad, contract) {
   t.squadOf[u.id] = squad;
   if (contract.starter) state.user.lineupPriority = true;
   state.user.chem = {};
+  state.user.joinTier = t.tier;                       // 도전 업적(하위권 팀으로 우승)용
   state.user.competitorId = competitorOf(state);
   state.user.recentRatings = [];
   state.user.benchStreak = 0;
@@ -290,34 +296,19 @@ function aiContracts(state, rng) {
 
 // ---------------- 노화·성장·은퇴 (새 시즌 직전) ----------------
 function agePlayers(state, rng) {
-  const G = CONFIG.growth;
   const retired = [];
+  // 기존 세이브: 에이징 커브를 처음 적용하는 해는 하락 폭을 절반으로 (능력치가 한 번에 급락하지 않게)
+  const half = state.user.agingHalf ? CONFIG.aging.legacyHalf : 1;
   for (const p of Object.values(state.players)) {
     if (p.squad === 'retired') continue;
     p.age++;
     if (p.isUser) {
-      // 사용자: 노화 하락만 (성장은 훈련으로)
-      if (p.age >= G.declineStartAge) {
-        const d = G.declinePerYear[Math.min(G.declinePerYear.length - 1, p.age - G.declineStartAge)] || 4;
-        for (const k of ['mechanics', 'stamina', 'laning']) p.stats[k] = clamp(Math.round(p.stats[k] - d * rng.float(0.6, 1.3)), 30, 99);
-      }
+      // 사용자: 성장은 훈련·경기로, 하락만 여기서 (능력치마다 다른 에이징 커브)
+      const lost = AG.ageUserYear(state, p, rng, { half, newAge: p.age });
+      state.user.lastAging = { year: state.year, lost, half: half < 1 };
       continue;
     }
-    const af = G.ageFactor[p.age] ?? 0.1;
-    // 성장: 잠재력(최대 OVR)까지 남은 폭에 비례 — 높은 등급 유망주는 2~3년 안에 스타가 된다
-    const gap = p.hidden.potential - ovr(p);
-    let up = p.age < G.declineStartAge && gap > 0 ? Math.min(gap, gap * CONFIG.stars.growK * af * p.hidden.growth * rng.float(0.7, 1.3)) : 0;
-    // 정상급 근처에서는 성장이 느려진다 (90+ 슈퍼스타가 한꺼번에 늘지 않게)
-    if (up > 0 && ovr(p) >= CONFIG.stars.topFrom) up *= CONFIG.stars.topGrowth;
-    for (const k of STAT_KEYS) {
-      let v = p.stats[k] + up;
-      if (p.age >= G.declineStartAge) {
-        const d = G.declinePerYear[Math.min(G.declinePerYear.length - 1, p.age - G.declineStartAge)] || 4;
-        if (['mechanics', 'stamina', 'laning'].includes(k)) v -= d * rng.float(0.6, 1.3);
-        else if (k === 'decision') v += rng.float(0, 0.8);
-      }
-      p.stats[k] = clamp(Math.round(v), 30, 99);
-    }
+    AG.agePlayerYear(p, rng, { half });
     // 은퇴
     const F = CONFIG.fa;
     if (p.age >= F.retireAge[0]) {
@@ -325,8 +316,10 @@ function agePlayers(state, rng) {
       if (rng.chance(pr)) retired.push(p.id);
     } else if (!p.teamId && p.age >= 22 && rng.chance(0.3)) retired.push(p.id);
   }
+  state.user.agingHalf = false;
   for (const pid of retired) {
     const p = state.players[pid];
+    archiveRetired(state, p);
     if (p.teamId) {
       const t = state.teams[p.teamId];
       if (t.region === 'LCK' && ovr(p) >= 78) addNews(state, `${t.name}의 ${p.nick}(${p.age}세) 현역 은퇴 발표`, 'roster');
@@ -349,6 +342,18 @@ function agePlayers(state, rng) {
   }
 }
 
+// 은퇴하는 AI 선수의 통산 기록은 기록실 순위 비교용으로 남긴다 (선수 자체는 저장 공간 때문에 지움)
+function archiveRetired(state, p) {
+  if (p.isUser || !p.career) return;
+  const S = p.season || {}, c = p.career;
+  const e = { nick: p.nick, pos: p.pos, age: p.age, year: state.year, g: c.g + (S.games || 0), k: c.k + (S.k || 0), a: c.a + (S.a || 0), pog: c.pog + (S.pogs || 0), titles: c.titles || 0 };
+  if (e.g < 40) return;
+  const L = state.records.retired = state.records.retired || [];
+  L.push(e);
+  L.sort((x, y) => y.g - x.g);
+  if (L.length > CONFIG.longterm.retiredKeep) L.length = CONFIG.longterm.retiredKeep;
+}
+
 // ---------------- 새 시즌 ----------------
 export function newSeason(state, rng) {
   const year = state.year;
@@ -364,6 +369,9 @@ export function newSeason(state, rng) {
   // 노화·은퇴·신인
   agePlayers(state, rng);
   for (const t of Object.values(state.teams)) fillTeam(state, rng, t);
+  // 괴물 신인(잠재력 S급) 1~2명 등장, 2군에서 주전보다 강해진 선수는 승격
+  spawnMonsterRookies(state, rng);
+  promoteBest(state);
   // 새 슈퍼스타 별명 (LCK·해외 모두, 뉴스는 LCK·국제 무대 선수만)
   for (const p of assignStarAliases(state, rng)) {
     const t = state.teams[p.teamId];
@@ -380,6 +388,7 @@ export function newSeason(state, rng) {
   }
   // 선수 시즌 기록 리셋
   for (const p of Object.values(state.players)) {
+    if (p.season && p.career) { const S0 = p.season, c = p.career; c.g += S0.games || 0; c.k += S0.k || 0; c.a += S0.a || 0; c.pog += S0.pogs || 0; }   // 통산 기록 누적
     if (p.season && p.season.games) p.history = (p.history || []).concat([{ year, team: p.teamId, g: p.season.games, w: p.season.wins, r: +(p.season.ratingSum / p.season.games).toFixed(2), k: p.season.k, d: p.season.d, a: p.season.a }]).slice(-6);
     p.season = emptySeason();
     p.lastRatings = (p.lastRatings || []).slice(-3);
@@ -449,6 +458,9 @@ export function careerSummary(state) {
 }
 export function retireUser(state) {
   const sum = careerSummary(state);
+  const hof = hofScore(state, { peakOvr: sum.peakOvr, years: sum.years });
+  state.user.hofGrade = hof.grade; state.user.hofScore = hof.score;
+  sum.hof = hof;
   state.user.retired = true;
   const u = state.players[state.user.pid];
   u.squad = 'retired';

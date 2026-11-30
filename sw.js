@@ -3,7 +3,7 @@
 // 알림의 새로고침을 누르면 SKIP_WAITING → 새 버전으로 바뀐 뒤 페이지를 다시 불러온다.
 
 // BUILD:BEGIN (node tools/build-pages.mjs 가 채움)
-const VERSION = '524d4f44bca0';
+const VERSION = 'b3f4994fbd06';
 const FILES = [
   "./",
   "assets/characters/manager/manager_annoyed.png",
@@ -25,6 +25,7 @@ const FILES = [
   "assets/teams/NS.png",
   "assets/teams/T1.png",
   "css/style.css",
+  "data/achievements.js",
   "data/champions.js",
   "data/characters/manager.js",
   "data/commentary.js",
@@ -60,6 +61,9 @@ const FILES = [
   "js/config.js",
   "js/core/rng.js",
   "js/core/util.js",
+  "js/engine/achievements.js",
+  "js/engine/afterCareer.js",
+  "js/engine/aging.js",
   "js/engine/awards.js",
   "js/engine/behavior.js",
   "js/engine/career.js",
@@ -71,6 +75,7 @@ const FILES = [
   "js/engine/draft.js",
   "js/engine/events.js",
   "js/engine/international.js",
+  "js/engine/longterm-state.js",
   "js/engine/manager-state.js",
   "js/engine/manager.js",
   "js/engine/mapgeo.js",
@@ -81,12 +86,14 @@ const FILES = [
   "js/engine/objScenes.js",
   "js/engine/players.js",
   "js/engine/rating.js",
+  "js/engine/records.js",
   "js/engine/roster.js",
   "js/engine/season.js",
   "js/engine/series.js",
   "js/engine/state.js",
   "js/engine/teamai.js",
   "js/engine/tournament.js",
+  "js/engine/veteran.js",
   "js/engine/world.js",
   "js/routine-advisor.js",
   "js/stats.js",
@@ -97,6 +104,7 @@ const FILES = [
   "js/ui/hooks.js",
   "js/ui/imgLoader.js",
   "js/ui/layout.js",
+  "js/ui/longterm-flow.js",
   "js/ui/manager-debug.js",
   "js/ui/manager-flow.js",
   "js/ui/manager-overlay.js",

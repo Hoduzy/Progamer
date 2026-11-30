@@ -16,6 +16,9 @@ import { generateTopicPosts } from '../engine/community.js';
 import { autoApply } from '../routine-advisor.js';
 import * as MGR from '../engine/manager.js';
 import * as flow from './manager-flow.js';
+import { longtermChecks, offerSkin } from './longterm-flow.js';
+import { lineup } from '../engine/roster.js';
+import { rivalInMatch } from '../engine/veteran.js';
 
 // 오늘 활동: 직접 고른 것(dayAct) 또는 요일 루틴
 export function todayAct(state) {
@@ -31,6 +34,7 @@ export function actLabel(state, s) {
   if (s.a === 'train' && s.stat) extra = ` · ${STAT_KO[s.stat]}`;
   if ((s.a === 'practice' || s.a === 'solo') && s.champ) extra = ` · ${champName(s.champ)}`;
   if (s.a === 'bond' && s.mate && state.players[s.mate]) extra = ` · ${state.players[s.mate].nick}`;
+  if (s.a === 'mentor' && s.mentee && state.players[s.mentee]) extra = ` · ${state.players[s.mentee].nick}`;
   return `${a.icon} ${a.name}${extra}`;
 }
 
@@ -107,8 +111,11 @@ export async function handleSeasonEvents(evs) {
     } else if (e.type === 'newSeasonReady') {
       newSeason(st, rng);
       autosave();
+      { const me = st.players[st.user.pid]; if (me.age >= 32 && st.user.lastRetireThought !== st.year) { st.user.lastRetireThought = st.year; st.user.retireThoughtPending = true; } }
       go('hub'); navigated = true;
       await modal({ title: `${st.year} 시즌 개막`, body: `새 시즌이 시작됩니다! ${esc(st.players[st.user.pid].nick)} (${st.players[st.user.pid].age}세) · ${esc(st.teams[st.players[st.user.pid].teamId].name)} ${st.players[st.user.pid].squad === 'main' ? '1군' : '2군'}<br><span class="small muted">지난 시즌 기록은 기록실에서 볼 수 있습니다.</span>`, buttons: [{ label: '시작!', primary: true }] });
+      if (st.user.retireThoughtPending) { st.user.retireThoughtPending = false; await flow.bigEvent('retireThought'); }
+      await longtermChecks();
     }
   }
   return navigated;
@@ -130,6 +137,7 @@ export async function finishDay(extraLines = []) {
   if (r.review && r.review.type === 'demote') await flow.bigEvent('demote');
   const intl = MGR.checkIntl(st);
   if (intl) await flow.bigEvent('intl');
+  await longtermChecks();
   await flow.checkTransferEvent();
   await hooks.afterDayEnd(st, rng);
   if (sevs.length) await handleSeasonEvents(sevs);
@@ -186,6 +194,7 @@ export async function autoAdvance(maxDays = 60, title = '자동 진행', { advis
   if (review && review.type === 'demote') await flow.bigEvent('demote');
   if (stopReason === '부상') await flow.bigEvent('injury');
   if (intlHit) await flow.bigEvent('intl');
+  await longtermChecks();
   await flow.checkTransferEvent();
 }
 
@@ -203,7 +212,19 @@ export async function playUserMatch(match, done) {
     const ref = u.squad === 'academy' ? u.teamId + ':A' : u.teamId;
     const win = match.winner === ref;
     await flow.matchAfter({ played, win, rating, pog: mine.some(g => g.pog), penta });
-    if (st.user.trophies.length > trophies0) { MGR.onTrophy(st); await flow.bigEvent('champion'); }
+    if (st.user.trophies.length > trophies0) {
+      MGR.onTrophy(st); await flow.bigEvent('champion');
+      const tr = st.user.trophies[st.user.trophies.length - 1];
+      if (tr.comp === 'worlds' && tr.played) await offerSkin();   // 월즈 우승: 기념 스킨
+    }
+    if (penta) st.user.pentas = (st.user.pentas || 0) + 1;
+    const oppRef = match.teams.find(t => t !== ref);
+    if (oppRef && rivalInMatch(st, lineup(st, oppRef))) {
+      if (win) st.user.rivalWins = (st.user.rivalWins || 0) + 1;
+      generateTopicPosts(st, rng, 'rival');
+      toast(`💬 커뮤니티: 괴물 신인 ${esc(st.user.rivalRookie.nick)}와(과) 비교하는 글이 올라오고 있습니다`, 3500);
+    }
+    await longtermChecks();
   };
   let plays = true;
   {

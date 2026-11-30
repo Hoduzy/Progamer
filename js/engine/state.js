@@ -11,6 +11,7 @@ import { STAT_KEYS } from '../core/util.js';
 import { CHAMPIONS } from '../../data/champions.js';
 import { rosterOf, LCK_ROSTERS } from '../../data/rosters.js';
 import { newManagerState, needsManagerMigration, migrateManager } from './manager-state.js';
+import { newLongtermUser, needsLongtermMigration, migrateLongterm, seedCareer } from './longterm-state.js';
 
 
 const COACH_STYLES = ['공격형', '운영형', '데이터형', '베테랑형', '육성형'];
@@ -87,7 +88,7 @@ export function newWorld(seed) {
   const state = {
     version: CONFIG.saveVersion, seed, year, date: `${year}-01-02`, startDate: `${year}-01-02`,
     players: {}, teams: {}, namePool: names, coachPool: coachNames.slice(34),
-    meta: newMeta(rng, year), news: [], inbox: [], community: [], records: { seasons: [], hof: [] },
+    meta: newMeta(rng, year), news: [], inbox: [], community: [], records: { seasons: [], hof: [], retired: [] },
     awards: [], user: null, season: null, flags: {}, eventLog: [], nextMsgId: 1, nameVersion: NAME_VERSION, dayVersion: DAY_VERSION,
   };
   const takeName = () => state.namePool.length ? state.namePool.pop() : 'Rookie' + rng.int(100, 999);
@@ -152,6 +153,7 @@ export function newWorld(seed) {
     state.players[p.id] = p; state.faPool.push(p.id);
   }
   assignStarAliases(state, rng);
+  for (const p of Object.values(state.players)) p.career = seedCareer(p, ovr);   // 통산 기록 순위 비교용 대략의 커리어
   state.nextPlayerId = getNextPlayerId();
   state.rng = rng.toJSON();
   return { state, rng };
@@ -179,6 +181,7 @@ export function createUserPlayer(state, rng, { nick, pos, age, style, mains, dif
     salaryHistory: [], seasonStart: { fans: 500 }, flags: {},
     difficulty, startStats: { ...p.stats }, statsVersion: STATS_VERSION,
     manager: newManagerState(),
+    ...newLongtermUser(),
   };
   return p;
 }
@@ -325,8 +328,8 @@ export function migrateStats(state) {
   u.statsVersion = STATS_VERSION;
   return u.statFix;
 }
-export { needsManagerMigration };
-export const needsMigration = state => needsNameMigration(state) || needsDailyMigration(state) || needsStatsMigration(state) || needsManagerMigration(state);
+export { needsManagerMigration, needsLongtermMigration };
+export const needsMigration = state => needsNameMigration(state) || needsDailyMigration(state) || needsStatsMigration(state) || needsManagerMigration(state) || needsLongtermMigration(state);
 
 export function deserialize(json) {
   const state = typeof json === 'string' ? JSON.parse(json) : json;
@@ -334,6 +337,7 @@ export function deserialize(json) {
   migrateDaily(state);
   migrateStats(state);
   migrateManager(state);
+  migrateLongterm(state, ovr);
   setNextPlayerId(state.nextPlayerId || 10000);
   const rng = RNG.from(state.rng);
   return { state, rng };

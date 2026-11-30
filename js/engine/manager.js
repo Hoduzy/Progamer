@@ -78,6 +78,7 @@ export function ctxOf(state, extra = {}) {
     nick: u.nick, team: team ? team.name : '소속 팀', pos: POS_KO[u.pos], opp: opp ? opp.info.name : '상대 팀',
     streak: Math.max(streaks(state).win, streaks(state).lose), fatigue: Math.round(us.fatigue), days: us.injury ? us.injury.days : 0,
     patch: state.meta ? state.meta.version : '', rating: last != null ? last.toFixed(1) : '-', champ: topChamps(u, 1)[0] ? champName(topChamps(u, 1)[0]) : '', trust: trustOf(state),
+    grade: us.hofGrade || '', titles: (us.trophies || []).filter(t => t.played !== false).length, years: (state.records.seasons || []).length + 1,
     ...extra,
   };
 }

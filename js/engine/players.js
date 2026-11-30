@@ -1,4 +1,6 @@
 import { CONFIG } from '../config.js';
+import { emptyCareer } from './longterm-state.js';
+import { trainFactor, touchChamp } from './aging.js';
 import { clamp, POS, STAT_KEYS } from '../core/util.js';
 import { CHAMPIONS, champsForPos } from '../../data/champions.js';
 import { STAR_NICK } from '../../data/community/words.js';
@@ -60,7 +62,7 @@ export function makePlayer(rng, { nick, pos, age, target, teamId = null, squad =
   };
   const p = {
     id: 'p' + (nextId++), nick, pos, age, teamId, squad, region,
-    stats, hidden, form: 0,
+    stats, hidden, form: 0, career: emptyCareer(),
     champs: genChampPool(rng, pos, target),
     contract: null,
     season: emptySeason(),
@@ -100,9 +102,15 @@ export function potentialGrade(pot) {
 // 능력치 1개 성장 (훈련/경기 공용)
 export function growStat(p, key, base, fatigue = 0) {
   const G = CONFIG.growth;
-  const af = G.ageFactor[p.age] ?? (p.age < 17 ? 1.3 : 0.1);
   const cur = p.stats[key];
-  const room = cur >= p.hidden.potential ? -0.12 : Math.max(0, 1 - Math.pow(cur / p.hidden.potential, 2));
+  let af, room;
+  if (G.legacy) {   // 예전 공식 (비교용): 나이 배율 하나
+    af = G.ageFactor[p.age] ?? (p.age < 17 ? 1.3 : 0.1);
+    room = cur >= p.hidden.potential ? -0.12 : Math.max(0, 1 - Math.pow(cur / p.hidden.potential, 2));
+  } else {          // 능력치별 나이 배율 × 상한 근처 감소 (js/engine/aging.js)
+    af = trainFactor(p, key);
+    room = Math.max(0, 1 - Math.pow(cur / p.hidden.potential, 2));
+  }
   const gain = base * p.hidden.growth * af * (0.15 + room) * (1 - fatigue / 200);
   p.statFrac = p.statFrac || {};
   p.statFrac[key] = (p.statFrac[key] || 0) + gain;
@@ -119,6 +127,7 @@ export function growMastery(p, champ, base) {
   const cur = p.champs[champ] || 0;
   const gain = masteryGainOf(cur, p.stats.pool, base);
   p.champs[champ] = clamp(Math.round((cur + gain) * 10) / 10, 0, 100);
+  touchChamp(p, champ);
   return gain;
 }
 

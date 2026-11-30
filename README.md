@@ -54,6 +54,8 @@ node tools/validate-community.mjs   # ★ 커뮤니티 검사: 템플릿 개수,
 node tools/build-pages.mjs     # 배포 준비: 이미지 목록·서비스 워커 캐시 목록·버전 생성 + 경로(절대 경로·대소문자) 검사
 node tools/render-minimap.mjs 7 --out docs/movement --tag after   # 미니맵 연속 컷 시트 (0~3분·8~12분·20~25분, 20초 이동 궤적)
 node tools/build-navgraph.mjs  # 미니맵 이미지에서 걸을 수 있는 격자·이동 그래프(data/navgraph.js) 다시 만들기
+node tools/validate-longterm.mjs     # ★ 장기 성장·업적·통산 기록·베테랑 콘텐츠 검사
+node tools/sim-career.mjs --curve 200 # 커리어 곡선(나이별 OVR·정점·은퇴 고민 나이·업적·그랜드슬램)
 node tools/validate-manager.mjs      # ★ 매니저 한서아 대사·튜토리얼 검사 (상황별 5개 이상·표정·변수·금지 표현·중복 방지)
 node tools/sim-career.mjs 6 --advisor   # 추천 루틴 3종을 시즌 내내 쓴 경우 비교 (시즌 말 OVR·부상·1군 출전·평점 안정성)
 node tools/stats-report.mjs    # 능력치 기준 비교표: LCK 1군·2군·내 선수 OVR 분포와 능력치 8개 평균 (세이브 JSON을 주면 그 세이브 기준)
@@ -140,6 +142,7 @@ tools/                검증 스크립트 (validate-match, replay-bug, sim-seaso
 bug-reports/          버그 신고 JSON을 넣는 곳
 docs/DESIGN.md        전체 설계
 docs/MATCH_FIX.md     경기 엔진 정합성 수정 기록 (원인·새 구조·검사 결과)
+docs/LONGTERM.md 장기 성장(에이징 커브·폼·상한 감소)·장기 목표(업적·통산 기록·명예의 전당·우승 스킨)·베테랑 콘텐츠
 docs/MANAGER.md 매니저 한서아 (연출·튜토리얼 만드는 법·신뢰도·검증)
 docs/ROUTINE_ADVISOR.md 추천 루틴 (계산 방식·플랜별 가중치·예상 vs 실제·시즌 비교)
 docs/STATS_FIX.md     능력치 기준 통일 (내 선수·AI 같은 OVR 공식·생성기, 난이도, 옛 세이브 보정)

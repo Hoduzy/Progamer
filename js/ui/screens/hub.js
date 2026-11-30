@@ -7,8 +7,10 @@ import { saveTo } from '../save.js';
 import { userMatchOn, nextUserMatch, userRef } from '../../engine/season.js';
 import { teamInfo, rivalProfile, userProfile } from '../../engine/roster.js';
 import { competitorOf } from '../../engine/state.js';
-import { ACTIVITIES, TRAINABLE, actKey, computeCondition, soloRankLabel, activityPreview, fatigueWarning, isRecoveryDay } from '../../engine/daily.js';
-import { topChamps } from '../../engine/players.js';
+import { availableActs, ACTIVITIES, TRAINABLE, actKey, computeCondition, soloRankLabel, activityPreview, fatigueWarning, isRecoveryDay } from '../../engine/daily.js';
+import { topChamps, potentialGrade } from '../../engine/players.js';
+import { mentorCandidates } from '../../engine/veteran.js';
+import { leadershipOf } from '../../engine/aging.js';
 import { ovr } from '../../stats.js';
 import { champIcon, teamLogo } from '../assets.js';
 import { champName, CHAMPIONS } from '../../../data/champions.js';
@@ -53,7 +55,7 @@ function render(root) {
       })() : `
       ${isRecoveryDay(st) ? `<div class="note-line">🛌 회복일 (어제 경기): 피로 -${CONFIG.daily.recoveryDay.fatigue} · 멘탈 +${CONFIG.daily.recoveryDay.mental}이 자동으로 들어가고, 휴식 효과가 ${Math.round((CONFIG.daily.recoveryDay.restMult - 1) * 100)}% 더 큽니다.</div>` : ''}
       ${fatigueWarning(st) ? `<div class="warn small" style="margin-bottom:8px">⚠ ${esc(fatigueWarning(st))}</div>` : ''}
-      <div class="day-acts">${Object.keys(ACTIVITIES).map(k => actCardHTML(st, k, plan)).join('')}</div>
+      <div class="day-acts">${availableActs(st).map(k => actCardHTML(st, k, plan)).join('')}</div>
       <div class="tiny muted" style="margin-top:6px">하루에 활동 하나. 카드를 누르면 그 활동으로 하루를 보냅니다. ${ACTIVITIES[plan.a] ? `오늘 루틴: <b>${esc(actLabel(st, plan))}</b>` : ''}</div>`}
       <div class="row wrap" style="margin-top:12px">
         <button class="btn primary" id="day" style="min-width:170px;height:52px;font-size:17px">${todayMatch ? '경기 준비 ▶' : '루틴대로 하루 ▶'}</button>
@@ -80,8 +82,10 @@ function render(root) {
       ${bar('컨디션', st.user.condition, st.user.condition >= 70 ? 'good' : st.user.condition < 50 ? 'warn' : '')}
       ${bar('피로', st.user.fatigue, st.user.fatigue > 60 ? 'warn' : 'blue')}
       ${bar('멘탈', st.user.mental, 'blue')}
+      <div class="statbar ${(u.form || 0) >= 2 ? 'good' : (u.form || 0) <= -2 ? 'warn' : ''}" title="최근 평점·훈련 성실도·피로가 폼을 만듭니다. 경기력에 더해집니다"><span>폼</span><div class="bar"><i style="width:${Math.round(((u.form || 0) + 10) * 5)}%"></i></div><b>${(u.form || 0) > 0 ? '+' : ''}${(u.form || 0).toFixed(1)}</b></div>
       ${bar('감독 신뢰도', st.user.trust)}
       ${bar('스크림 점수', st.user.scrimScore)}
+      <div class="kv-row"><span>리더십</span><b>${leadershipOf(st)}</b></div>
       <div class="kv-row"><span>팀 케미 평균</span><b>${Math.round(avg(Object.values(st.user.chem)) || 0)}</b></div>
       <div class="kv-row"><span>솔로 랭크</span><b>${esc(soloRankLabel(st.user.soloRank))}</b></div>
     </div>
@@ -155,6 +159,7 @@ function defaultParam(st, k) {
   const u = st.players[st.user.pid];
   if (k === 'train') return { a: k, stat: 'laning' };
   if (k === 'practice') return { a: k, champ: topChamps(u, 1)[0] };
+  if (k === 'mentor') { const c = mentorCandidates(st)[0]; return { a: k, mentee: c ? c.id : null }; }
   return { a: k };
 }
 // 카드 선택 → (능력치·챔피언·팀원 고르기) → 그 활동으로 하루 진행
@@ -184,6 +189,10 @@ export function pickActivity(st, current, opts = {}) {
         const list = Object.keys(CHAMPIONS).filter(id => CHAMPIONS[id].pos.includes(u.pos)).sort((x, y) => (u.champs[y] || 0) - (u.champs[x] || 0));
         param = `<div class="small muted" style="margin:10px 0 6px">${sel.a === 'solo' ? '주로 할 챔피언 (선택 안 하면 주력 중 무작위)' : '연습할 챔피언'} · 메타 티어 표시</div><div class="pick-grid">${list.map(id => `<div class="pick-item ${sel.champ === id ? 'sel' : ''}" data-champ="${id}">${champIcon(id, 28)}<span>${esc(CHAMPIONS[id].name)}<br><span class="tiny dim">숙련 ${Math.round(u.champs[id] || 0)} · ${st.meta.tiers[id] === 'OP' ? 'OP' : st.meta.tiers[id] + '티어'}</span></span></div>`).join('')}</div>`;
       }
+      if (sel.a === 'mentor') {
+        const cs = mentorCandidates(st);
+        param = `<div class="small muted" style="margin:10px 0 6px">멘토링할 후배 (같은 팀 2군 신인)</div><div class="pick-grid">${cs.map(c => `<div class="pick-item ${sel.mentee === c.id ? 'sel' : ''}" data-mentee="${c.id}"><b>${esc(c.nick)}</b><span class="tiny dim">${POS_KO[c.pos]} · ${c.age}세 · 종합 ${Math.round(ovr(c))} · 잠재력 ${potentialGrade(c.hidden.potential)}급${st.user.mentee && st.user.mentee.pid === c.id ? ` · 멘토링 ${st.user.mentee.sessions}회` : ''}</span></div>`).join('') || '<span class="muted small">후배가 없습니다</span>'}</div>`;
+      }
       if (sel.a === 'bond') {
         const team = st.teams[u.teamId];
         const mates = team ? Object.keys(team.squadOf).filter(id => id !== u.id) : [];
@@ -193,10 +202,11 @@ export function pickActivity(st, current, opts = {}) {
       const pv = previewText(st, sel);
       body.innerHTML = `${warn ? `<div class="warn small" style="margin-bottom:8px">⚠ ${esc(warn)}</div>` : ''}
         ${opts.fixed ? `<div class="act-head"><b>${a.icon} ${a.name}</b><span class="small muted">${esc(pv.text)}</span>${pv.note ? `<span class="small gold">🔁 ${esc(pv.note)}</span>` : ''}</div>`
-          : `<div class="act-grid">${Object.entries(ACTIVITIES).map(([k, v]) => { const p = previewText(st, sel.a === k ? sel : defaultParam(st, k)); return `<button class="act-btn ${sel.a === k ? 'sel' : ''}" data-a="${k}"><span class="an">${v.icon} ${v.name}</span><span class="ad">${esc(p.text)}</span></button>`; }).join('')}</div>`}${param}`;
+          : `<div class="act-grid">${availableActs(st).map(k => [k, ACTIVITIES[k]]).map(([k, v]) => { const p = previewText(st, sel.a === k ? sel : defaultParam(st, k)); return `<button class="act-btn ${sel.a === k ? 'sel' : ''}" data-a="${k}"><span class="an">${v.icon} ${v.name}</span><span class="ad">${esc(p.text)}</span></button>`; }).join('')}</div>`}${param}`;
       body.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => { sel = { a: b.dataset.a }; if (sel.a === 'train') sel.stat = current.stat || 'laning'; draw(bg); }));
       body.querySelectorAll('[data-stat]').forEach(b => b.addEventListener('click', () => { sel.stat = b.dataset.stat; draw(bg); }));
       body.querySelectorAll('[data-champ]').forEach(b => b.addEventListener('click', () => { sel.champ = sel.champ === b.dataset.champ && sel.a === 'solo' ? undefined : b.dataset.champ; draw(bg); }));
+      body.querySelectorAll('[data-mentee]').forEach(b => b.addEventListener('click', () => { sel.mentee = b.dataset.mentee; draw(bg); }));
       body.querySelectorAll('[data-mate]').forEach(b => b.addEventListener('click', () => { sel.mate = b.dataset.mate; draw(bg); }));
     };
     modal({

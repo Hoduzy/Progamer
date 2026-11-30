@@ -1,5 +1,6 @@
 // 사용자 커리어 일상 시뮬레이션: 예전(하루 3칸) 방식과 새(하루 1개 활동) 방식 비교
 // 사용: node tools/sim-career.mjs [시드 수=6] [--mult 3] [--seasons 1]
+//       node tools/sim-career.mjs --curve [횟수=200] [--legacy] [--json 파일]  (나이별 OVR 곡선·은퇴 나이·업적·그랜드슬램, tools/curve-sim.mjs)
 //       node tools/sim-career.mjs [시드 수] [--only old|new] [--save 파일] [--load 파일,파일]   (예전/새 비교를 나눠 돌리기)
 //       node tools/sim-career.mjs [시드 수] --advisor [--only base,balance,growth,condition] [--skip 시드 건너뛸 수] [--save 파일] [--load 파일,파일]
 //  --advisor: 추천 루틴 3종(균형·성장 집중·컨디션 관리)을 각각 시즌 내내 쓴 경우 비교 — 매주 그 주 상황으로 새로 추천을 계산해 적용.
@@ -9,6 +10,7 @@
 //  - 예전: 평일 3칸(경기일 2칸 + 경기), 새: 경기 없는 날 활동 1개 (예전 주간 루틴의 칸들을 순서대로 하나씩)
 //  - 비교: 능력치 성장, 숙련도, 피로 누적, 평균 피로, 수입(연봉+방송), 팬, 부상, 1군 콜업·첫 1군 출전까지 날짜
 //  - 목표: 능력치 성장·피로 누적·수입이 예전 대비 ±10%
+if (process.argv.includes('--curve')) { await import('./curve-sim.mjs'); process.exit(0); }
 import { newWorld, createUserPlayer, signUserToTeam } from '../js/engine/state.js';
 import { createSeason, beginDay, endDay, userMatchOn, simOtherMatches, allMatches, buildSeries } from '../js/engine/season.js';
 import { simGame } from '../js/engine/series.js';

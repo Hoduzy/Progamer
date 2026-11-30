@@ -1,5 +1,7 @@
 // 하루 1개 활동: 스크림 / 개인 훈련 / 챔피언 연습 / 솔로 랭크 / 리플레이 분석 / 휴식 / 개인 방송 / 팀원과 시간
 // 활동 1개 = 예전 한 칸 효과 × ACTIVITY_DAY_MULTIPLIER. 경기일은 활동 없이 경기만, 경기 다음 날은 회복일.
+import { updateUserForm, idleTick, noteActivity, recoveryPenalty } from './aging.js';
+import { canMentor, mentorCandidates, mentorSession } from './veteran.js';
 import { CONFIG } from '../config.js';
 import { clamp, avg, STAT_KO, POS } from '../core/util.js';
 import { growStat, growMastery, topChamps, potentialGrade } from './players.js';
@@ -18,7 +20,10 @@ export const ACTIVITIES = {
   rest: { name: '휴식', desc: '피로 크게 감소, 멘탈 회복', icon: '🛌' },
   stream: { name: '개인 방송', desc: '팬·수입 증가, 피로 증가. 가끔 논란', icon: '🎥' },
   bond: { name: '팀원과 시간', desc: '선택한 팀원과 케미 상승, 멘탈 회복', icon: '🤝', param: 'mate' },
+  mentor: { name: '후배 멘토링', desc: '26세 이상: 같은 팀 2군 신인의 성장을 도움. 리더십·멘탈 상승, 피로 적음', icon: '🎓', param: 'mentee', veteran: true },
 };
+// 지금 고를 수 있는 활동 (베테랑 활동은 조건이 맞을 때만)
+export const availableActs = state => Object.keys(ACTIVITIES).filter(k => !ACTIVITIES[k].veteran || canMentor(state));
 export const TRAINABLE = ['laning', 'teamfight', 'mechanics', 'decision', 'vision', 'mental', 'pool', 'stamina'];
 
 const TIERS = ['아이언', '브론즈', '실버', '골드', '플래티넘', '에메랄드', '다이아몬드', '마스터', '그랜드마스터', '챌린저'];
@@ -152,6 +157,15 @@ export function runActivity(state, rng, slot, mult = 1, gain = 1) {
       inj = addFatigue(state, D.fatigue.stream * mult, rng);
       break;
     }
+    case 'mentor': {
+      const cands = mentorCandidates(state);
+      const pid = slot.mentee && cands.some(c => c.id === slot.mentee) ? slot.mentee : (cands[0] && cands[0].id);
+      if (!pid) { out.lines.push('멘토링할 후배가 없어 쉬었다.'); addFatigue(state, D.fatigue.rest * mult, rng); break; }
+      const r = mentorSession(state, rng, pid, mult, gain);
+      out.lines.push(...r.lines);
+      inj = addFatigue(state, D.fatigue.mentor * mult, rng);
+      break;
+    }
     case 'bond': {
       const team = state.teams[me.teamId];
       let mate = slot.mate;
@@ -204,6 +218,7 @@ export function runDayActivity(state, rng, act) {
   if (factor < 1) lines.push(`🔁 같은 훈련 연속 — 효과 ${Math.round(factor * 100)}%`);
   const done = { a: res.act === 'rest' && act.a !== 'rest' ? 'rest' : act.a, stat: act.stat, champ: act.champ };
   const key = actKey(done);
+  noteActivity(state, done.a);
   u.actStreak = u.actStreak && u.actStreak.key === key ? { key, n: u.actStreak.n + 1 } : { key, n: 1 };
   res.lines = [...lines, ...res.lines];
   res.factor = factor; res.recovery = recovery; res.fatigueBefore = f0;
@@ -229,6 +244,7 @@ export function activityPreview(state, act) {
     case 'rest': parts.push('피로 크게 회복'); break;
     case 'stream': parts.push('팬·수입 증가', '가끔 논란'); break;
     case 'bond': parts.push(`케미 +${Math.round(D.bondChem[0] * mult)}~${Math.round(D.bondChem[1] * mult)}`); break;
+    case 'mentor': parts.push('후배 능력치 성장', '리더십·멘탈'); break;
   }
   const fatigue = Math.round(D.fatigue[act.a] * mult * (D.fatigue[act.a] > 0 ? staminaMult(me.stats.stamina) : 1) * (act.a === 'rest' && recovery ? D.recoveryDay.restMult : 1));
   const mental = Math.round((D.mental[act.a] || 0) * mult);
@@ -244,14 +260,16 @@ export function fatigueWarning(state) {
 
 export function nightRecovery(state, rng) {
   const u = state.user;
-  u.fatigue = clamp(u.fatigue - CONFIG.daily.nightRecovery, 0, 100);
+  u.fatigue = clamp(u.fatigue - CONFIG.daily.nightRecovery + recoveryPenalty(state.players[u.pid]), 0, 100);
   if (u.injury) {
     u.injury.days--;
     if (u.injury.days <= 0) { u.injury = null; addMsg(state, '팀 닥터', '부상 회복', '부상에서 완전히 회복했습니다. 오늘부터 정상 훈련이 가능합니다.'); }
   }
-  // 폼 변동
+  // 폼 변동: 최근 평점·훈련 성실도·피로를 따라감 (aging.js)
   const me = state.players[u.pid];
-  me.form = clamp((me.form || 0) * 0.92 + rng.normal(0, 0.6), -10, 10);
+  updateUserForm(state, rng);
+  // 메타 적응: 안 쓴 챔피언 숙련도 천천히 하락
+  idleTick(me);
   u.mental = clamp(u.mental + (65 - u.mental) * 0.04, 0, 100);
   u.trust = clamp(u.trust + (50 - u.trust) * 0.012, 0, 100);
   // 인기도는 팬 수 기반 기준값으로 천천히 수렴

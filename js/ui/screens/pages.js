@@ -8,6 +8,9 @@ import { esc, fmtDate, fmtWon, dateAdd, dateDiff, weekday, WEEKDAY_KO, POS, POS_
 import { allMatches, userRef, lckRegularStandings } from '../../engine/season.js';
 import { teamInfo, rivalProfile } from '../../engine/roster.js';
 import { topChamps } from '../../engine/players.js';
+import { rivalOf, menteeOf } from '../../engine/veteran.js';
+import { leadershipOf } from '../../engine/aging.js';
+import { ACHIEVEMENTS, achievedCount } from '../../engine/achievements.js';
 import { ovr } from '../../stats.js';
 import { coachEvaluation, soloRankLabel } from '../../engine/daily.js';
 import { TIER_ORDER, TIER_LABEL } from '../../engine/meta.js';
@@ -202,11 +205,29 @@ function mePage(root, params = {}) {
         <div class="kv-row"><span>솔로 랭크</span><b>${esc(soloRankLabel(st.user.soloRank))} (${st.user.soloRank.wins}승 ${st.user.soloRank.games - st.user.soloRank.wins}패)</b></div>
         <div class="kv-row"><span>시즌 기록</span><b>${S.games}전 ${S.wins}승 · KDA ${S.k}/${S.d}/${S.a} · 평점 ${S.games ? (S.ratingSum / S.games).toFixed(2) : '-'} · POG ${S.pogs}</b></div>
       </div>
+      ${longtermPanel(st, u)}
       <div class="panel"><h3>최근 경기</h3><table class="tbl"><tr><th>날짜</th><th>대회</th><th>상대</th><th>결과</th><th>챔피언</th><th>KDA</th><th>평점</th></tr>
         ${st.user.matchLog.slice(0, 8).map(m => `<tr><td>${m.date.slice(5)}</td><td>${esc(m.compName)}</td><td>${esc(m.opp ? teamInfo(st, m.opp).code : '')}</td><td class="${m.win ? 'pos' : 'neg'}">${m.win ? '승' : '패'}</td><td>${champIcon(m.champ, 22)} ${esc(champName(m.champ))}</td><td>${m.k}/${m.d}/${m.a}</td><td><b>${m.rating.toFixed(1)}</b>${m.pog ? ' <span class="chip gold">POG</span>' : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="muted">아직 경기 기록이 없습니다.</td></tr>'}</table></div>
     </div></div>`;
   const c = shell(root, 'me', html);
   c.querySelectorAll('[data-metab]').forEach(b => b.addEventListener('click', () => go('me', { tab: b.dataset.metab })));
+  const ga = c.querySelector('[data-go-ach]'); if (ga) ga.addEventListener('click', () => go('records', { tab: 'ach' }));
+}
+
+// 폼·리더십·멘토링 후배·라이벌 신인·전향 기록·우승 스킨
+function longtermPanel(st, u) {
+  const us = st.user, rv = rivalOf(st), mt = menteeOf(st);
+  const lead = leadershipOf(st);
+  const rows = [
+    `<div class="kv-row"><span>폼 <span class="tiny dim">(경기력에 더해짐)</span></span><b class="${(u.form || 0) >= 2 ? 'pos' : (u.form || 0) <= -2 ? 'neg' : ''}">${(u.form || 0) > 0 ? '+' : ''}${(u.form || 0).toFixed(1)}</b></div>`,
+    `<div class="kv-row"><span>리더십 <span class="tiny dim">(팀 멘탈·케미 보너스)</span></span><b>${lead}</b></div>`,
+    mt ? `<div class="kv-row"><span>멘토링 후배</span><b>${esc(mt.nick)} · 종합 ${Math.round(ovr(mt))} · ${us.mentee.sessions}회</b></div>` : (u.age >= CONFIG.longterm.mentor.minAge ? '<div class="kv-row"><span>멘토링 후배</span><b class="dim">없음 (활동 "후배 멘토링")</b></div>' : ''),
+    rv ? `<div class="kv-row"><span>라이벌 신인</span><b>${esc(rv.nick)} · 종합 ${Math.round(ovr(rv))} <span class="tiny dim">(나 ${Math.round(ovr(u))})</span>${us.rivalRookie.surpassed ? ' <span class="chip red">추월당함</span>' : ''}</b></div>` : '',
+    us.posChange ? `<div class="kv-row"><span>포지션 전향</span><b>${POS_KO[us.posChange.from]} → ${POS_KO[us.posChange.to]} (${us.posChange.year})</b></div>` : '',
+    (us.skins || []).length ? `<div class="kv-row"><span>우승 기념 스킨</span><b class="gold">${us.skins.map(s => `🏆 ${esc(champName(s.champ))}`).join(' · ')}</b></div>` : '',
+    `<div class="kv-row"><span>업적</span><b>${achievedCount(st)} / ${ACHIEVEMENTS.length} <button class="btn sm" data-go-ach style="margin-left:6px">보기</button></b></div>`,
+  ].filter(Boolean).join('');
+  return `<div class="panel"><h3>장기 목표·베테랑</h3>${rows}</div>`;
 }
 
 // ---------------- 패치 노트 ----------------

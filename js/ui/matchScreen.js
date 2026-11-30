@@ -31,11 +31,13 @@ function render(root, params) {
   const userState = params.userState || { condition: 75, mental: 65, fatigue: 25 };
   const g = createMatch({
     blue: params.input.blue, red: params.input.red, seed: params.seed, meta: params.meta,
-    userPid: params.userPid, visual: true, userMods: userState, gameNo: params.series ? params.series.gameNo : 1, keepInput: true,
+    userPid: params.userPid, visual: true, userMods: userState, rivalPid: App.state && App.state.user && App.state.user.rivalRookie ? App.state.user.rivalRookie.pid : null, gameNo: params.series ? params.series.gameNo : 1, keepInput: true,
     // 최근 경기에서 나온 생성 장면 제목 (같은 제목이 반복되지 않게)
     recentSceneTitles: App.state && App.state.user && App.state.user.recentSceneTitles ? App.state.user.recentSceneTitles.flat() : [],
   });
   const ui = { speed: App.settings.defaultSpeed || 1, paused: false, mode: 'play', timer: null, lastBigT: -999, captionSpk: 0, bigQueue: [], feedEls: [], destroyed: false, lastGoldLine: 0 };
+  // 우승 기념 스킨: 내 선수가 그 챔피언을 쓰면 금색 테두리
+  const skinOn = p => !!(p.isUser && App.state && App.state.user && (App.state.user.skins || []).some(s => s.champ === p.champ));
   const T = [g.sides[0].team, g.sides[1].team];
   const pById = {};
   for (const p of allPlayers(g)) pById[p.pid] = p;
@@ -104,7 +106,7 @@ function render(root, params) {
   function buildPlayerCards() {
     for (const s of g.sides) {
       $('pc' + s.idx).innerHTML = s.players.map(p => `
-        <div class="pcard ${p.isUser ? 'me' : ''}" id="pcard-${p.pid}">
+        <div class="pcard ${p.isUser ? 'me' : ''} ${skinOn(p) ? 'skin' : ''}" id="pcard-${p.pid}">
           <div class="pc-icon">${champIcon(p.champ, 52, 'sq')}<span class="pc-lvl" id="lv-${p.pid}">1</span><span class="pc-ult" id="ul-${p.pid}"></span><div class="pc-dead hidden" id="rd-${p.pid}"></div></div>
           <div class="pc-name">${p.isUser ? '★ ' : ''}${esc(p.nick)}</div>
           <div class="pc-sub">${POS_KO[p.pos]} · ${esc(champName(p.champ))}</div>
@@ -125,7 +127,7 @@ function render(root, params) {
       const [x, y] = geo.nexusPos(s); h += `<div class="mm-ent mm-nexus ${cls}" id="nx-${s}" style="left:${x * 100}%;top:${y * 100}%"></div>`;
     }
     $('mm-struct').innerHTML = h;
-    $('mm-champs').innerHTML = allPlayers(g).map(p => `<div class="mm-ent mm-champ ${p.side === 0 ? 'blue' : 'red'} ${p.isUser ? 'me' : ''}" id="mc-${p.pid}" style="left:${p.x * 100}%;top:${p.y * 100}%;${p.isUser ? '' : `border-color:${sideColor[p.side]}`}">${champIcon(p.champ, 28)}<span class="rt" id="mrt-${p.pid}"></span></div>`).join('');
+    $('mm-champs').innerHTML = allPlayers(g).map(p => `<div class="mm-ent mm-champ ${p.side === 0 ? 'blue' : 'red'} ${p.isUser ? 'me' : ''} ${skinOn(p) ? 'skin' : ''}" id="mc-${p.pid}" style="left:${p.x * 100}%;top:${p.y * 100}%;${p.isUser ? '' : `border-color:${sideColor[p.side]}`}">${champIcon(p.champ, 28)}<span class="rt" id="mrt-${p.pid}"></span></div>`).join('');
   }
   buildPlayerCards();
   buildStructures();

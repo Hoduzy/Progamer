@@ -165,6 +165,8 @@ export function finishComp(state, comp, placements) {
   comp.result = { placements, champion: placements[0] };
   const champ = placements[0];
   addNews(state, `🏆 ${comp.name} 우승: ${teamInfo(state, champ).name}!`, 'trophy');
+  // 우승 횟수(통산 기록): 우승 팀에서 그 대회를 뛴 선수
+  for (const p of Object.values(state.players)) if (!p.isUser && p.career && p.teamId === champ.replace(':A', '') && p.season.byComp && p.season.byComp[comp.id] && p.season.byComp[comp.id].g > 0) p.career.titles = (p.career.titles || 0) + 1;
   compAwards(state, comp);
   const u = state.players[state.user.pid];
   // 사용자 팀 성적 기록
@@ -174,7 +176,8 @@ export function finishComp(state, comp, placements) {
     state.user.career.push({ year: state.year, comp: comp.id, compName: comp.name, team: u.teamId, rank, squad: u.squad });
     if (rank === 1) {
       const played = comp.matches.some(m => m.games.some(gm => gm.me));
-      state.user.trophies.push({ year: state.year, comp: comp.id, name: comp.name, team: u.teamId, played });
+      const tm = state.teams[u.teamId];
+      state.user.trophies.push({ year: state.year, comp: comp.id, name: comp.name, team: u.teamId, played, region: tm ? tm.region : 'LCK', tier: tm ? tm.tier : null, joinTier: state.user.joinTier || null, age: u.age, pos: u.pos });
       addMsg(state, '구단', `${comp.name} 우승!`, played ? `${comp.name} 우승을 축하합니다! 당신의 활약이 컸습니다.` : `팀이 ${comp.name}에서 우승했습니다. 다음엔 무대 위에서 함께하자.`);
       state.user.fans += played ? CONFIG.fans.trophyBonus : Math.round(CONFIG.fans.trophyBonus / 5);
     }

@@ -26,11 +26,11 @@ export { takeObjective, destroyStructure } from './world.js';
 //  생성
 // ------------------------------------------------------------
 export function createMatch(opts) {
-  const { blue, red, seed = Date.now(), meta = null, userPid = null, visual = false, userMods = null } = opts;
+  const { blue, red, seed = Date.now(), meta = null, userPid = null, visual = false, userMods = null, rivalPid = null } = opts;
   const O = CONFIG.match.objectives;
   const obj = (next, extra = {}) => ({ alive: false, next, prog: null, spawnedAt: null, done: false, ...extra });
   const g = {
-    seed, rng: new RNG(seed), t: 0, over: false, winner: null, meta, visual, userPid,
+    seed, rng: new RNG(seed), t: 0, over: false, winner: null, meta, visual, userPid, rivalPid,
     sides: [], userSide: -1,
     obj: {
       dragon: obj(O.dragonSpawn, { type: null }), grubs: obj(O.grubsSpawn), herald: obj(O.heraldSpawn),
@@ -99,7 +99,9 @@ function mkPlayer(g, pl, champ, side, pos, userMods) {
 
 function planScenes(g) {
   const S = CONFIG.scene;
-  const n = g.rng.int(S.perGameMin, S.perGameMax);
+  // 괴물 신인 라이벌이 이 경기에 있으면 주요 장면이 더 자주 나온다 (docs/LONGTERM.md)
+  const rivalOn = g.rivalPid && g.sides.some(s => s.players.some(p => p.pid === g.rivalPid));
+  const n = g.rng.int(S.perGameMin, S.perGameMax) + (rivalOn ? S.rivalExtra : 0);
   const start = S.firstAt, end = 1680;
   const seg = (end - start) / n;
   for (let i = 0; i < n; i++) {

@@ -1,4 +1,5 @@
 // 로스터: 출전 명단, 주전 결정, 콜업/강등
+import { leadershipBonus } from './aging.js';
 import { CONFIG } from '../config.js';
 import { clamp, avg, POS } from '../core/util.js';
 import { ovr } from '../stats.js';
@@ -57,6 +58,8 @@ export function squadForSeries(state, ref) {
     const vals = players.filter(p => p && !p.isUser).map(p => state.user.chem[p.id] || 0);
     chem = avg(vals) / 10;
     mentalBonus = (state.user.mental - 60) * 0.05;
+    const lb = leadershipBonus(state);     // 리더십: 팀원 전체 멘탈·케미 보너스
+    mentalBonus += lb.mental; chem += lb.chem;
   }
   // 도발 인터뷰를 들은 상대 팀은 동기부여
   if (state.user && state.user.flags && state.user.flags.provokedTeam === teamIdOf(ref)) mentalBonus += 3;

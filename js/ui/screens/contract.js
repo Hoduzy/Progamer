@@ -1,4 +1,8 @@
 // 계약·FA·이적 요청·은퇴·명예의 전당
+import { AFTER_PATHS, chooseAfterCareer } from '../../engine/afterCareer.js';
+import { hofScore } from '../../engine/records.js';
+import { ACHIEVEMENTS, achievedCount } from '../../engine/achievements.js';
+import { bigEvent } from '../manager-flow.js';
 import * as flow from '../manager-flow.js';
 import { App, go, modal, toast } from '../app.js';
 import { shell } from '../layout.js';
@@ -11,7 +15,7 @@ import { teamLogo, champIcon, playerPhoto } from '../assets.js';
 import { champName } from '../../../data/champions.js';
 import { saveTo } from '../save.js';
 
-export function register(reg) { reg('contract', { render }); reg('retire', { render: retirePage }); reg('hof', { render: hofPage }); }
+export function register(reg) { reg('contract', { render }); reg('retire', { render: retirePage }); reg('hof', { render: hofPage }); reg('afterCareer', { render: afterCareerPage }); reg('ending', { render: endingPage }); }
 
 const PH = { season: '시즌 진행 중', offseason: '시즌 종료 (FA 대기)', fa: 'FA 기간', faClosed: 'FA 마감' };
 
@@ -34,7 +38,7 @@ function render(root) {
       faHTML = `<div class="panel"><h3>받은 제안 (${open.length})</h3>
         <div class="small muted" style="margin-bottom:8px">${fa.status === 'transfer' ? '이적 요청이 받아들여졌습니다. 새 팀은 바이아웃 금액을 부담합니다.' : '계약이 만료됐습니다.'} 협상 시 인상 요구가 클수록 거절·철회 위험이 커집니다.</div>
         <table class="tbl"><tr><th>팀</th><th>지역</th><th>전력</th><th>스쿼드</th><th>연봉</th><th>기간</th><th>주전 보장</th><th>상태</th><th></th></tr>
-        ${fa.offers.map(o => { const t = st.teams[o.teamId]; return `<tr class="${o.own ? 'hl' : ''}"><td><span class="row" style="gap:6px">${teamLogo(t, 26)}<b>${esc(t.name)}</b>${o.own ? ' <span class="chip gold">원 소속팀</span>' : ''}</span></td><td>${t.region}</td><td>${o.strength} (${t.tier})</td><td>${o.squad === 'main' ? '1군' : '2군'}</td><td><b>${fmtWon(o.salary)}</b></td><td>${o.years}년</td><td>${o.starter ? '<span class="chip green">보장</span>' : '-'}</td>
+        ${fa.offers.map(o => { const t = st.teams[o.teamId]; return `<tr class="${o.own ? 'hl' : ''}"><td><span class="row" style="gap:6px">${teamLogo(t, 26)}<b>${esc(t.name)}</b>${o.own ? ' <span class="chip gold">원 소속팀</span>' : ''}${o.newPos ? ` <span class="chip blue" title="판단력·시야·한타·멘탈·챔프폭·체력은 이어지고, 라인전·피지컬은 -${CONFIG.longterm.posChange.lose}, 새 포지션 챔피언 숙련도는 처음부터">🔄 ${POS_KO[st.players[st.user.pid].pos]} → ${POS_KO[o.newPos]} 전향</span>` : ''}</span></td><td>${t.region}</td><td>${o.strength} (${t.tier})</td><td>${o.squad === 'main' ? '1군' : '2군'}</td><td><b>${fmtWon(o.salary)}</b></td><td>${o.years}년</td><td>${o.starter ? '<span class="chip green">보장</span>' : '-'}</td>
           <td>${o.status === 'open' ? '제안 중' : o.status === 'withdrawn' ? '<span class="neg">철회</span>' : o.status === 'declined' ? '거절' : ''}</td>
           <td>${o.status === 'open' ? `<div class="row"><button class="btn sm primary" data-acc="${o.id}">수락</button><button class="btn sm" data-neg="${o.id}">협상</button></div>` : ''}</td></tr>`; }).join('')}</table></div>`;
     } else {
@@ -66,7 +70,7 @@ function render(root) {
   c.querySelectorAll('[data-acc]').forEach(b => b.addEventListener('click', async () => {
     const o = st.fa.offers.find(x => x.id === Number(b.dataset.acc));
     const t = st.teams[o.teamId];
-    const v = await modal({ title: '계약 확인', body: `<b>${esc(t.name)}</b> ${o.squad === 'main' ? '1군' : '2군'}, ${o.years}년, 연봉 ${fmtWon(o.salary)}${o.starter ? ', 주전 보장' : ''}.<br>이 제안을 수락할까요? 다른 제안은 모두 거절됩니다.`, buttons: [{ label: '취소', value: false }, { label: '수락', primary: true, value: true }] });
+    const v = await modal({ title: '계약 확인', body: `<b>${esc(t.name)}</b> ${o.squad === 'main' ? '1군' : '2군'}, ${o.years}년, 연봉 ${fmtWon(o.salary)}${o.starter ? ', 주전 보장' : ''}.${o.newPos ? `<br><b class="gold">포지션 전향: ${POS_KO[st.players[st.user.pid].pos]} → ${POS_KO[o.newPos]}</b> — 일부 능력치(라인전·피지컬 -${CONFIG.longterm.posChange.lose})가 내려가고 새 포지션 챔피언 숙련도는 처음부터 쌓습니다.` : ''}<br>이 제안을 수락할까요? 다른 제안은 모두 거절됩니다.`, buttons: [{ label: '취소', value: false }, { label: '수락', primary: true, value: true }] });
     if (!v) return;
     acceptOffer(st, App.rng, o.id);
     saveTo('auto', st, App.rng);
@@ -105,8 +109,8 @@ const HOF_KEY = CONFIG.storagePrefix + '.hof';
 export function loadHof() { try { return JSON.parse(localStorage.getItem(HOF_KEY) || '[]'); } catch { return []; } }
 export function addHof(sum) {
   const list = loadHof();
-  const score = Math.round((sum.trophies.length * 30 + sum.awards.length * 15 + (sum.avgRating || 6) * 10 + sum.totals.g * 0.2 + sum.peakOvr) * 10) / 10;
-  list.push({ nick: sum.nick, pos: sum.pos, years: sum.years, trophies: sum.trophies.map(t => `${t.year} ${t.name}`), awards: sum.awards.map(a => `${a.year} ${a.name}`), avgRating: sum.avgRating, games: sum.totals.g, peakOvr: sum.peakOvr, teams: sum.teams, score, date: new Date().toISOString().slice(0, 10) });
+  const score = sum.hof ? sum.hof.score : Math.round((sum.trophies.length * 30 + sum.awards.length * 15 + (sum.avgRating || 6) * 10 + sum.totals.g * 0.2 + sum.peakOvr) * 10) / 10;
+  list.push({ nick: sum.nick, pos: sum.pos, years: sum.years, trophies: sum.trophies.map(t => `${t.year} ${t.name}`), awards: sum.awards.map(a => `${a.year} ${a.name}`), avgRating: sum.avgRating, games: sum.totals.g, peakOvr: sum.peakOvr, teams: sum.teams, score, grade: sum.hof ? sum.hof.grade : null, date: new Date().toISOString().slice(0, 10) });
   list.sort((a, b) => b.score - a.score);
   try { localStorage.setItem(HOF_KEY, JSON.stringify(list.slice(0, 50))); } catch { }
 }
@@ -117,7 +121,8 @@ function retirePage(root, params) {
   const t = sum.totals;
   root.innerHTML = `<div class="create scroll" style="overflow-y:auto">
     <div class="row" style="gap:16px">${playerPhoto(true, sum.nick, '#5a4a12', 90)}<div><div class="muted">커리어 총정리</div><h1 style="font-size:40px">${esc(sum.nick)}</h1><div class="muted">${POS_KO[sum.pos]} · ${sum.age}세 은퇴 · ${sum.years}시즌</div></div><div class="grow"></div>
-      <button class="btn" id="hof">명예의 전당</button><button class="btn primary" id="title">타이틀로</button></div>
+      <button class="btn" id="hof">명예의 전당</button><button class="btn primary" id="after">은퇴 이후 ▶</button></div>
+    ${sum.hof ? `<div class="panel row" style="gap:16px;align-items:center"><div style="text-align:center;min-width:140px"><div class="tiny dim">명예의 전당 등급</div><div style="font-size:34px;font-weight:900" class="gold">${esc(sum.hof.grade)}</div><div class="small">${sum.hof.score.toLocaleString()}점</div></div><div class="small" style="line-height:1.7">${sum.hof.parts.map(p => `${esc(p.label)} <b>${p.v.toLocaleString()}</b>`).join(' · ')}<br>달성한 업적 ${achievedCount(st)} / ${ACHIEVEMENTS.length}</div></div>` : ''}
     <div class="grid3" style="grid-template-columns:repeat(5,1fr)">
       ${[['통산 경기', t.g], ['승률', t.g ? Math.round(t.w / t.g * 100) + '%' : '-'], ['평균 평점', sum.avgRating ?? '-'], ['KDA', `${t.k}/${t.d}/${t.a}`], ['POG', t.pog], ['트로피', sum.trophies.length], ['수상', sum.awards.length], ['최고 종합', sum.peakOvr], ['팬', sum.fans.toLocaleString()], ['자산', fmtWon(sum.money)]].map(([k, v]) => `<div class="panel" style="text-align:center"><div class="tiny dim">${k}</div><div style="font-size:24px;font-weight:900" class="gold">${v}</div></div>`).join('')}
     </div>
@@ -126,14 +131,37 @@ function retirePage(root, params) {
         ${sum.seasons.map(s => `<tr><td>${s.year}</td><td>${s.team ? esc(st.teams[s.team] ? st.teams[s.team].code : s.team) : '-'} ${s.squad === 'academy' ? '(2군)' : ''}</td><td>${s.games}</td><td>${s.rating ?? '-'}</td><td>${s.k}/${s.d}/${s.a}</td><td>${s.topChamp ? champIcon(s.topChamp, 22) : ''}</td><td>${fmtWon(s.salary)}</td><td class="small">${[...s.trophies, ...s.awards].map(esc).join(', ')}</td></tr>`).join('')}</table></div>
       <div class="panel"><h3>트로피·수상</h3>${[...sum.trophies.map(x => `🏆 ${x.year} ${esc(x.name)}${x.played ? '' : ' (벤치)'}`), ...sum.awards.map(x => `🏅 ${x.year} ${esc(x.name)}`)].join('<br>') || '<span class="muted">없음</span>'}</div>
     </div></div>`;
-  root.querySelector('#title').addEventListener('click', () => go('title'));
+  root.querySelector('#after').addEventListener('click', () => go('afterCareer'));
   root.querySelector('#hof').addEventListener('click', () => go('hof'));
+}
+
+// 은퇴 이후 선택
+function afterCareerPage(root) {
+  const st = App.state, u = st.players[st.user.pid];
+  root.innerHTML = `<div class="create"><div class="muted">${esc(u.nick)} · ${u.age}세 은퇴</div><h1>은퇴 이후, 어떤 길을 걸을까요?</h1>
+    <div class="grid2" style="grid-template-columns:repeat(2,1fr)">${Object.entries(AFTER_PATHS).map(([k, p]) => `<button class="panel" data-path="${k}" style="text-align:left;cursor:pointer"><div style="font-size:34px">${p.icon}</div><h3>${p.name}</h3><div class="small muted">${p.desc}</div></button>`).join('')}</div>
+    <button class="btn ghost" id="back">← 총정리로</button></div>`;
+  root.querySelectorAll('[data-path]').forEach(b => b.addEventListener('click', () => { chooseAfterCareer(st, b.dataset.path); saveTo('auto', st, App.rng); go('ending', { path: b.dataset.path }); }));
+  root.querySelector('#back').addEventListener('click', () => go('retire', { sum: careerSummary(st) }));
+}
+
+// 엔딩: 매니저 에필로그 → 한 장짜리 엔딩 카드
+async function endingPage(root, params) {
+  const st = App.state, u = st.players[st.user.pid], P = AFTER_PATHS[params.path] || AFTER_PATHS.none;
+  const sum = careerSummary(st), hof = hofScore(st, { peakOvr: sum.peakOvr, years: sum.years });
+  root.innerHTML = `<div class="create ending" style="align-items:center;justify-content:center;text-align:center;gap:14px"><div style="font-size:60px">${P.icon}</div><h1>${esc(u.nick)}</h1><div class="muted">${POS_KO[u.pos]} · ${sum.years}시즌 · ${P.name}</div>
+    <div class="row" style="gap:14px;justify-content:center"><div class="panel"><div class="tiny dim">명예의 전당</div><b class="gold" style="font-size:26px">${esc(hof.grade)}</b></div><div class="panel"><div class="tiny dim">우승</div><b style="font-size:26px">${sum.trophies.length}</b></div><div class="panel"><div class="tiny dim">업적</div><b style="font-size:26px">${achievedCount(st)}</b></div></div>
+    <div class="row" style="gap:8px"><button class="btn" id="sum">총정리</button><button class="btn" id="hof">명예의 전당</button><button class="btn primary" id="title">타이틀로</button></div></div>`;
+  root.querySelector('#sum').addEventListener('click', () => go('retire', { sum }));
+  root.querySelector('#hof').addEventListener('click', () => go('hof'));
+  root.querySelector('#title').addEventListener('click', () => go('title'));
+  await bigEvent(P.epilogue);
 }
 
 function hofPage(root) {
   const list = loadHof();
   root.innerHTML = `<div class="create"><div class="row between"><h1>명예의 전당</h1><button class="btn" id="back">← 타이틀</button></div>
-    <div class="panel scroll" style="flex:1"><table class="tbl"><tr><th>#</th><th>선수</th><th>포지션</th><th>시즌</th><th>경기</th><th>평점</th><th>최고 종합</th><th>트로피</th><th>수상</th><th>점수</th></tr>
-    ${list.map((h, i) => `<tr><td class="rank-num">${i + 1}</td><td><b>${esc(h.nick)}</b><div class="tiny dim">${esc(h.date)} · ${esc((h.teams || []).join(' → '))}</div></td><td>${POS_KO[h.pos]}</td><td>${h.years}</td><td>${h.games}</td><td>${h.avgRating ?? '-'}</td><td>${h.peakOvr}</td><td class="small" style="white-space:normal;max-width:220px">${h.trophies.map(esc).join(', ') || '-'}</td><td class="small" style="white-space:normal;max-width:200px">${h.awards.map(esc).join(', ') || '-'}</td><td><b class="gold">${h.score}</b></td></tr>`).join('') || '<tr><td colspan="10" class="muted">아직 은퇴한 선수가 없습니다.</td></tr>'}</table></div></div>`;
+    <div class="panel scroll" style="flex:1"><table class="tbl"><tr><th>#</th><th>선수</th><th>포지션</th><th>시즌</th><th>경기</th><th>평점</th><th>최고 종합</th><th>트로피</th><th>수상</th><th>점수</th><th>등급</th></tr>
+    ${list.map((h, i) => `<tr><td class="rank-num">${i + 1}</td><td><b>${esc(h.nick)}</b><div class="tiny dim">${esc(h.date)} · ${esc((h.teams || []).join(' → '))}</div></td><td>${POS_KO[h.pos]}</td><td>${h.years}</td><td>${h.games}</td><td>${h.avgRating ?? '-'}</td><td>${h.peakOvr}</td><td class="small" style="white-space:normal;max-width:220px">${h.trophies.map(esc).join(', ') || '-'}</td><td class="small" style="white-space:normal;max-width:200px">${h.awards.map(esc).join(', ') || '-'}</td><td><b class="gold">${h.score}</b></td><td>${esc(h.grade || '-')}</td></tr>`).join('') || '<tr><td colspan="10" class="muted">아직 은퇴한 선수가 없습니다.</td></tr>'}</table></div></div>`;
   root.querySelector('#back').addEventListener('click', () => go(App.state && App.state.user && !App.state.user.retired ? 'records' : 'title'));
 }

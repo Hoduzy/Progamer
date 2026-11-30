@@ -215,6 +215,7 @@ export const CONFIG = {
       sitWeight: { theyTake: 3, weTake: 3, pickedEnemy: 3, pickedAlly: 3, standoff: 2.5, lateDouble: 2.5, buffSiege: 2, spawnVision: 0.8, sideOut: 0.6 },
     },
     perGameMin: 5, perGameMax: 8,
+    rivalExtra: 2,             // 괴물 신인 라이벌이 출전하는 경기는 장면이 이만큼 더 나온다
     firstAt: 150,              // 2:30 이후부터
     timeLimitSec: 15,
     autoContinueSec: 4,
@@ -314,6 +315,80 @@ export const CONFIG = {
     potentialRange: [68, 99],
     growthRange: [0.75, 1.35],
     varianceRange: [1, 10],
+    legacy: false,   // true 이면 예전 공식(나이 배율 하나·능력치 세 개만 하락) — tools/sim-career.mjs --curve --legacy 비교용
+  },
+
+  // ---------------- 에이징 커브·폼·메타 적응 (js/engine/aging.js) ----------------
+  // docs/LONGTERM.md. 성장 배율/하락은 [나이, 값] 매듭의 선형 보간. 새 성장 공식은 growth.legacy = true 로 예전 공식을 쓸 수 있다 (비교용)
+  aging: {
+    physical: ['mechanics', 'stamina'],
+    // 성장 배율 (훈련·경기·AI 연간 성장 공통)
+    growth: {
+      mechanics: [[17, 1.25], [20, 1.1], [24, 0.9], [25, 0.4], [27, 0.1], [29, 0]],      // 피지컬 20~24세가 가장 잘 오름
+      stamina:   [[17, 1.25], [20, 1.1], [24, 0.9], [25, 0.4], [27, 0.1], [29, 0]],
+      laning:    [[17, 1.25], [20, 1.1], [22, 1.0], [25, 0.55], [27, 0.15], [29, 0]],      // 22~25세 정점
+      teamfight: [[17, 1.2], [21, 1.05], [23, 1.0], [26, 0.6], [28, 0.15], [30, 0]],       // 23~26세 정점
+      decision:  [[17, 1.2], [22, 1.0], [26, 0.6], [28, 0.35], [30, 0.12], [32, 0]],        // 28세까지 계속
+      vision:    [[17, 1.2], [22, 1.0], [26, 0.6], [28, 0.35], [30, 0.12], [32, 0]],
+      mental:    [[17, 0.7], [22, 0.8], [28, 0.6], [34, 0.3]],                              // 훈련 효과는 낮고 경험(출전)으로 오름
+      pool:      [[17, 1.2], [24, 0.9], [27, 0.5], [30, 0.1]],
+    },
+    // 해마다 자연 하락 평균 (실제 하락 = 평균 × 0.5~1.5)
+    decline: {
+      mechanics: [[25, 0], [26, 2], [28, 2.2], [29, 3], [34, 3]],                         // 26세부터 -1~-3, 29세 이후 -2~-4
+      stamina:   [[25, 0], [26, 2], [28, 2.2], [29, 3], [34, 3]],
+      laning:    [[26, 0], [27, 1.5], [29, 1.5], [30, 2.2], [34, 2.5]],                     // 27세부터 완만
+      teamfight: [[27, 0], [28, 1.5], [30, 1.6], [31, 2], [34, 2.2]],
+      decision:  [[30, 0], [31, 1.6], [33, 2.2], [34, 2.6]],                                // 31세 이후에야
+      vision:    [[30, 0], [31, 1.6], [33, 2.2], [34, 2.6]],
+      mental:    [[33, 0], [34, 0.3]],                                                      // 나이로는 거의 안 떨어짐
+      pool:      [[30, 0], [31, 1.0], [33, 1.5]],
+    },
+    declineRange: [0.67, 1.33],
+    // 상한(잠재력) 근처 훈련 효과: 남은 폭이 이 값 이하면 배율
+    ceiling: [[2, 0.10], [5, 0.25], [10, 0.50]],
+    capSlack: 3,                  // 능력치 상한 = 잠재력 + 이 값
+    legacyHalf: 0.5,              // 기존 세이브: 첫 시즌 하락 폭 배율
+    mentalPerSet: 0.025, mentalBig: 3,   // 멘탈: 출전 세트마다 경험치, 큰 경기(결승·국제대회) 배율
+    mentalCapAge: 40,
+    // 메타 적응: 안 쓴 챔피언 숙련도 하락
+    recovery: { from: 28, perYear: 0.8, max: 5 },   // 베테랑은 회복이 느리다: 28세부터 밤 회복량 -0.8/년 (최대 -5)
+    masteryIdleDays: 30, masteryDecay: 2, masteryFloor: 50,
+  },
+  // 폼(-10~+10): 최근 평점·훈련 성실도·피로의 목표값을 매일 조금씩 따라간다
+  form: {
+    range: 10, pull: 0.15, noise: 0.3,
+    ratingRef: 6.5, ratingK: 2.5, ratingN: 5,
+    activeDays: 7, activeRef: 2, activeK: 0.8, activeMin: -2, activeMax: 3,
+    fatigueFrom: 50, fatigueK: 0.08, restBonus: 0.5, restUnder: 30,
+  },
+  // 리더십 (0~100, 종합 OVR에는 안 들어감): 출전 세트·우승·나이
+  leadership: { base: 10, perSet: 0.02, setCap: 30, perTrophy: 3, trophyCap: 25, ageFrom: 22, perAge: 1.5, ageCap: 20, teamMental: 0.06, teamChem: 0.02, perMentor: 0.2, mentorCap: 10 },
+
+  // ---------------- 장기 목표·베테랑 콘텐츠 (docs/LONGTERM.md) ----------------
+  longterm: {
+    retiredKeep: 80,                       // 은퇴한 AI 선수 통산 기록 보관 수 (기록실 순위 비교용)
+    boardSize: 10,                         // 기록실 통산 순위 표시 수
+    // 통산 기록 시작값(월드 생성·옛 세이브): 나이·종합으로 만든 대략의 커리어 (세트당 킬·어시스트)
+    seed: { gamesPerYear: 80, kPerGame: { TOP: 2.6, JGL: 2.3, MID: 3.3, ADC: 3.9, SUP: 1.0 }, aPerGame: { TOP: 4.2, JGL: 6.5, MID: 5.0, ADC: 4.6, SUP: 8.6 }, pogPerGame: 0.05, titleRate: 0.012 },
+    // 명예의 전당 점수와 등급
+    hof: {
+      title: { worlds: 300, msi: 150, fs: 100, lckpo: 120, lckCup: 40, other: 30 },
+      award: { mvp: 80, finalsMvp: 100, allLck1: 40, allLck2: 25, allLck3: 15, rookie: 30, other: 8 },
+      rank: { top1: 120, top3: 80, top10: 40 },      // 통산 순위 부문별 (킬·어시스트·POG·경기·우승)
+      achievement: { bronze: 5, silver: 12, gold: 25, platinum: 50 },
+      peakOvr: 2, years: 3,                           // 최고 종합 ×, 활동 연수 ×
+      grades: [['브론즈', 0], ['실버', 500], ['골드', 1000], ['플래티넘', 1800], ['다이아', 2800], ['레전드', 4200]],
+    },
+    skinHue: '#f3c23c',                               // 우승 스킨 금색
+    // 괴물 신인: 매 시즌 잠재력 S급 1~2명, 같은 포지션이면 라이벌
+    rookies: { n: [1, 2], sameTeamChance: 0.5, samePosChance: 0.6, rivalSceneBoost: 1.6, rivalPostBoost: 3 },
+    // 후배 멘토링 (26세 이상 활동)
+    mentor: { minAge: 26, growthBase: 0.5, sessionFatigue: 4, mentorMental: 1, leaderXp: 1.0, stardom: 80, megaStar: 88 },
+    // 포지션 전향 제안 (27세 이상 FA)
+    posChange: { minAge: 27, chance: 0.5, map: { MID: ['SUP', 'JGL'], ADC: ['SUP', 'MID'], TOP: ['JGL', 'SUP'], JGL: ['SUP', 'TOP'], SUP: ['MID', 'JGL'] }, keep: ['decision', 'vision', 'teamfight', 'mental', 'pool', 'stamina'], lose: 6, newPool: 42 },
+    // sim-career --curve 의 우승 통계 모델 (리그 전체를 돌리지 않으므로 근사): 팀 전력 잠재값 → 대회별 우승 확률
+    sim: { teamTierByOvr: [[88, 'S'], [82, 'A'], [76, 'B'], [0, 'C']], tierBase: { S: 0.10, A: 0.058, B: 0.025, C: 0.009 }, yearSd: 0.95, comps: { lckCup: 1, lckpo: 1, fsGivenCup: 0.55, msiGivenQual: 0.30, worldsGivenQual: 0.30 }, qualMsi: 0.55, qualWorlds: 0.75, ovrSlope: 0.12 },
   },
 
   // ---------------- 일상 ----------------
@@ -324,7 +399,7 @@ export const CONFIG = {
     streakFrom: 3, streakStep: 0.15, streakMin: 0.55,   // 같은 훈련 3일째부터 -15%씩, 최소 55%
     recoveryDay: { fatigue: 8, mental: 2, restMult: 1.3 }, // 경기 다음 날: 피로 -8, 멘탈 +2, 휴식 효과 ×1.3
     fatigueWarn: 70,                                       // 활동 선택 화면 경고 기준 (훈련 효과 감소·부상 위험)
-    fatigue: { scrim: 8, train: 7, practice: 5, solo: 6, replay: 3, rest: -18, stream: 7, bond: 1, match: 14 },
+    fatigue: { scrim: 8, train: 7, practice: 5, solo: 6, replay: 3, rest: -18, stream: 7, bond: 1, mentor: 4, match: 14 },
     // 활동 효과 보정(예전 3칸 vs 하루 1개 ±10%) 비교는 피로 모델과 분리해 예전 피로 기준으로 돌린다 — tools/sim-career.mjs (--advisor 없이)
     // 피로·컨디션이 실제로 영향을 주게 바꾼 뒤(nightRecovery·match.userPerf)에는 스크림 많은 시험 루틴이 부상·낮은 컨디션으로 비교가 틀어진다
     legacyFatigue: { nightRecovery: 18, userPerf: { condition: 0.06, conditionRef: 70, fatigue: 0.05, fatigueFrom: 40, mental: 0.03 } },

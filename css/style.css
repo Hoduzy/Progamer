@@ -854,3 +854,21 @@ html.ph .cmp-tbl { font-size: 12px; }
 .mgr-bell.read .nb { background: #33487f; }
 @keyframes bellHop { 0%, 55%, 100% { transform: translateY(0); } 15% { transform: translateY(-12px); } 30% { transform: translateY(0); } 40% { transform: translateY(-5px); } 48% { transform: translateY(0); } }
 .ph .mgr-bell { width: 50px; height: 50px; left: 8px; bottom: 8px; }
+
+/* ---------- 우승 기념 스킨: 금색 테두리 ---------- */
+.mm-champ.skin { border-color: #f3c23c !important; box-shadow: 0 0 0 2px #fff3b0, 0 0 14px 3px #f3c23c; animation: skinGlow 2s ease-in-out infinite alternate; }
+.pcard.skin { border-color: #f3c23c !important; box-shadow: 0 0 0 1px #f3c23c, 0 0 14px rgba(243,194,60,.65); }
+.pcard.skin .pc-icon { outline: 2px solid #f3c23c; outline-offset: 1px; }
+.pcard.skin .pc-name::after { content: ' 🏆'; font-size: .85em; }
+@keyframes skinGlow { from { box-shadow: 0 0 0 2px #fff3b0, 0 0 8px 1px #f3c23c; } to { box-shadow: 0 0 0 2px #fff3b0, 0 0 18px 5px #f3c23c; } }
+/* 업적·통산 순위 */
+.ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+.ach { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: rgba(255,255,255,.02); opacity: .62; }
+.ach.on { opacity: 1; border-color: var(--gold-dim); background: linear-gradient(180deg, rgba(212,175,55,.12), rgba(212,175,55,.02)); }
+.ach .an { font-weight: 800; font-size: 14px; }
+.ach .ad { font-size: 12px; color: var(--txt2); margin-top: 2px; }
+.ach .tier { font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 8px; margin-left: 6px; }
+.tier.bronze { background: #6b4a2b; color: #ffd9b0; } .tier.silver { background: #566079; color: #e8ecf8; } .tier.gold { background: #8c7426; color: #fff3b0; } .tier.platinum { background: #3b5f8c; color: #d7ecff; }
+.ach .pbar { height: 4px; border-radius: 2px; background: #0a0f22; margin-top: 6px; overflow: hidden; } .ach .pbar i { display: block; height: 100%; background: var(--gold); }
+.board tr.me td { background: rgba(255,225,77,.12); font-weight: 800; color: var(--me); }
+.board td.rk { width: 30px; color: var(--txt3); }
