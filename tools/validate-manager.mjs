@@ -28,7 +28,7 @@ for (const f of MG.DIALOGUE_FILES) {
 MG.setDialogues(D);
 
 const FACES = new Set(MANAGER.expressions);
-const VARS = new Set(['nick', 'team', 'opp', 'streak', 'fatigue', 'days', 'patch', 'rating', 'champ', 'pos', 'trust', 'oppChamps', 'oppWeak', 'achName', 'achCount', 'rankCat', 'rank', 'passed', 'mentee', 'menteeOvr', 'rival', 'fromPos', 'toPos', 'ovrBefore', 'ovrAfter', 'grade', 'titles', 'years', 'mover', 'movePos', 'moveOvr', 'moveTeam', 'moveType']);
+const VARS = new Set(['nick', 'team', 'opp', 'streak', 'fatigue', 'days', 'patch', 'rating', 'champ', 'pos', 'trust', 'oppChamps', 'oppWeak', 'achName', 'achCount', 'rankCat', 'rank', 'passed', 'mentee', 'menteeOvr', 'rival', 'fromPos', 'toPos', 'ovrBefore', 'ovrAfter', 'grade', 'titles', 'years', 'mover', 'movePos', 'moveOvr', 'moveTeam', 'moveType', 'pay', 'fixed', 'money']);
 const KINDS = new Set(['follow', 'sincere', 'brush', 'neutral']);
 const FX = new Set(['mental', 'trust', 'fatigue', 'condition']);
 const ROMANCE = ['사랑해', '연애', '애인', '남친', '여친', '키스', '데이트', '자기야', '오빠', '좋아한다', '설레', '고백', '스킨십'];
@@ -80,7 +80,7 @@ for (const f of MG.DIALOGUE_FILES) {
   }
 }
 // 필수 상황
-const REQUIRED = ['briefing.injured', 'briefing.tired', 'briefing.lazy', 'briefing.lowMental', 'briefing.loseStreak', 'briefing.winStreak', 'briefing.matchTomorrow', 'briefing.matchToday', 'briefing.patch', 'briefing.normal', 'briefing.rivalSigned', 'briefing.teamTransferIn', 'briefing.teamTransferOut',
+const REQUIRED = ['briefing.injured', 'briefing.tired', 'briefing.lazy', 'briefing.lowMental', 'briefing.loseStreak', 'briefing.winStreak', 'briefing.matchTomorrow', 'briefing.matchToday', 'briefing.patch', 'briefing.normal', 'briefing.rivalSigned', 'briefing.teamTransferIn', 'briefing.teamTransferOut', 'briefing.shopIntro', 'briefing.moneyShort',
   'match.pre', 'match.win', 'match.lose', 'match.pog', 'match.penta', 'match.badRating', 'match.comfort',
   'event.callup', 'event.contract', 'event.faOffer', 'event.intl', 'event.champion', 'event.award', 'event.injury', 'event.controversy', 'event.transfer', 'event.newTeam', 'memo.memo', 'story.stories',
   'event.achievement', 'event.rank', 'event.rivalSurpass', 'event.menteeStar', 'event.menteeMega', 'event.skin', 'event.posChange', 'event.retireThought', 'event.epilogue_coach', 'event.epilogue_caster', 'event.epilogue_streamer', 'event.epilogue_none', 'event.jacket', 'wardrobe.office', 'wardrobe.office_glasses', 'wardrobe.jacket', 'wardrobe.jacket_glasses'];

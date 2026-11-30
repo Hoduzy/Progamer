@@ -10,6 +10,7 @@ import { CHAMPIONS, champName } from '../../data/champions.js';
 import { addMsg } from './state.js';
 import { dateAdd } from '../core/util.js';
 import { lineup } from './roster.js';
+import * as SHOP from './shop.js';
 
 export const ACTIVITIES = {
   scrim: { name: '스크림', desc: '팀 스크림. 한타·판단력 소폭 성장, 스크림 성적(주전 경쟁)·케미 상승', icon: '⚔' },
@@ -41,13 +42,14 @@ function updateSoloTier(sr) {
   sr.rank = sr.tier === '챌린저' ? Math.max(1, Math.round(300 - (sr.lp - 900) / 4)) : null;
 }
 
-export function conditionOf(fatigue, mental, injured = false) {
+export function conditionOf(fatigue, mental, injured = false, floor = 0) {
   const C = CONFIG.condition;
-  return clamp(Math.round(C.base + 10 - fatigue * C.fatigueWeight + (mental - 60) * C.mentalWeight + (injured ? -25 : 0)), 5, 100);
+  const raw = Math.round(C.base + 10 - fatigue * C.fatigueWeight + (mental - 60) * C.mentalWeight + (injured ? -25 : 0));
+  return clamp(injured ? raw : Math.max(raw, floor), 5, 100);   // 영양사: 부상이 아니면 컨디션이 하한선 아래로 잘 안 떨어진다
 }
 export function computeCondition(state) {
   const u = state.user;
-  return conditionOf(u.fatigue, u.mental, !!u.injury);
+  return conditionOf(u.fatigue, u.mental, !!u.injury, SHOP.condFloor(state));
 }
 // 피로가 쌓일 때 체력 능력치 보정 (체력이 높을수록 덜 쌓임)
 export const staminaMult = stamina => clamp(1.25 - stamina / 200, 0.7, 1.2);
@@ -55,10 +57,12 @@ export const staminaMult = stamina => clamp(1.25 - stamina / 200, 0.7, 1.2);
 function addFatigue(state, v, rng) {
   const u = state.user;
   const me = state.players[u.pid];
-  u.fatigue = clamp(u.fatigue + v * (v > 0 ? staminaMult(me.stats.stamina) : 1), 0, 100);
+  // 개인 트레이너: 쌓이는 피로가 줄고(휴식 회복은 그대로) 부상 확률이 낮아진다
+  const fv = v > 0 ? v * (1 - SHOP.fatigueCut(state)) : v;
+  u.fatigue = clamp(u.fatigue + fv * (v > 0 ? staminaMult(me.stats.stamina) : 1), 0, 100);
   // 부상 체크
   const I = CONFIG.injury;
-  if (v > 0 && !u.injury && u.fatigue > I.threshold && rng.chance((u.fatigue - I.threshold) * I.perPoint)) {
+  if (v > 0 && !u.injury && u.fatigue > I.threshold && rng.chance((u.fatigue - I.threshold) * I.perPoint * SHOP.injuryMult(state))) {
     const days = rng.int(...I.days);
     u.injury = { type: rng.pick(I.types), days, total: days };
     return { injury: u.injury };
@@ -73,13 +77,13 @@ export function runActivity(state, rng, slot, mult = 1, gain = 1) {
   const me = state.players[u.pid];
   const G = CONFIG.growth, D = CONFIG.daily;
   const out = { act: slot.a, lines: [] };
-  const g = mult * gain;
+  const g = mult * gain * SHOP.campMult(state);      // 해외 부트캠프 중에는 훈련 효과 2배
   if (u.injury && !['rest', 'replay', 'stream'].includes(slot.a)) {
     out.lines.push(`부상(${u.injury.type}) 때문에 ${ACTIVITIES[slot.a].name} 대신 휴식했다.`);
     slot = { a: 'rest' };
   }
   const st = (k, base) => { const up = growStat(me, k, base * g, u.fatigue); if (up) out.lines.push(`${STAT_KO[k]} +${up}`); return up; };
-  const mental = v => { u.mental = clamp(u.mental + v * mult, 0, 100); };
+  const mental = v => { u.mental = clamp(u.mental + v * mult * (v < 0 ? 1 - SHOP.mentalLossCut(state) : 1), 0, 100); };
   let inj = null;
   switch (slot.a) {
     case 'scrim': {
@@ -134,19 +138,19 @@ export function runActivity(state, rng, slot, mult = 1, gain = 1) {
       break;
     }
     case 'replay':
-      st('decision', G.baseGain.replay); st('vision', G.baseGain.replay * 0.7);
+      st('decision', G.baseGain.replay * (1 + SHOP.replayBonus(state))); st('vision', G.baseGain.replay * 0.7 * (1 + SHOP.replayBonus(state)));
       out.lines.push('리플레이 분석: 운영과 시야 이해도가 높아졌다.');
       inj = addFatigue(state, D.fatigue.replay * mult, rng);
       break;
     case 'rest':
-      addFatigue(state, D.fatigue.rest * mult, rng);
+      addFatigue(state, D.fatigue.rest * mult * (1 + SHOP.restBonus(state)), rng);
       mental(D.mental.rest);
       out.lines.push(`휴식 · 피로 ${Math.round(u.fatigue)}`);
       break;
     case 'stream': {
       const fans = Math.round(rng.int(...D.streamFans) * (1 + u.popularity / 50) * g);
       const money = Math.round(rng.int(...D.streamMoney) * (1 + u.popularity / 40) * g / 10000) * 10000;
-      u.fans += fans; u.money += money; u.popularity = clamp(u.popularity + 0.3 * mult, 0, 100);
+      u.fans += fans; SHOP.earn(state, 'stream', money); u.popularity = clamp(u.popularity + 0.3 * mult, 0, 100);
       mental(D.mental.stream);
       out.lines.push(`개인 방송 · 팬 +${fans.toLocaleString()} · 수입 +${(money / 10000).toLocaleString()}만 원`);
       if (rng.chance(Math.min(1, D.streamControversy * mult))) {
@@ -246,7 +250,7 @@ export function activityPreview(state, act) {
     case 'bond': parts.push(`케미 +${Math.round(D.bondChem[0] * mult)}~${Math.round(D.bondChem[1] * mult)}`); break;
     case 'mentor': parts.push('후배 능력치 성장', '리더십·멘탈'); break;
   }
-  const fatigue = Math.round(D.fatigue[act.a] * mult * (D.fatigue[act.a] > 0 ? staminaMult(me.stats.stamina) : 1) * (act.a === 'rest' && recovery ? D.recoveryDay.restMult : 1));
+  const fatigue = Math.round(D.fatigue[act.a] * mult * (D.fatigue[act.a] > 0 ? staminaMult(me.stats.stamina) * (1 - SHOP.fatigueCut(state)) : 1 + (act.a === 'rest' ? SHOP.restBonus(state) : 0)) * (act.a === 'rest' && recovery ? D.recoveryDay.restMult : 1));
   const mental = Math.round((D.mental[act.a] || 0) * mult);
   const note = factor < 1 ? `같은 훈련 연속 — 효과 ${Math.round(factor * 100)}%` : '';
   return { parts, fatigue, mental, factor, note, recovery };
@@ -270,7 +274,9 @@ export function nightRecovery(state, rng) {
   updateUserForm(state, rng);
   // 메타 적응: 안 쓴 챔피언 숙련도 천천히 하락
   idleTick(me);
-  u.mental = clamp(u.mental + (65 - u.mental) * 0.04, 0, 100);
+  u.mental = clamp(u.mental + (65 - u.mental) * (0.04 + SHOP.mentalRegen(state)), 0, 100);
+  if (me.form < 0) me.form = Math.min(0, me.form + SHOP.formRegen(state) * 10);        // 심리 상담사: 슬럼프 회복이 빨라진다
+  if (SHOP.popDaily(state)) u.popularity = clamp(u.popularity + SHOP.popDaily(state), 0, 100);
   u.trust = clamp(u.trust + (50 - u.trust) * 0.012, 0, 100);
   // 인기도는 팬 수 기반 기준값으로 천천히 수렴
   const base = clamp(Math.log10(u.fans + 1) * 9 - 20, 0, 70);

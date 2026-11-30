@@ -11,6 +11,7 @@ import { STAT_KEYS } from '../core/util.js';
 import { CHAMPIONS } from '../../data/champions.js';
 import { rosterOf, LCK_ROSTERS } from '../../data/rosters.js';
 import { newManagerState, needsManagerMigration, migrateManager, migrateWardrobe } from './manager-state.js';
+import { newShop, needsShopMigration, migrateShop } from './shop.js';
 import { newLongtermUser, needsLongtermMigration, migrateLongterm, seedCareer } from './longterm-state.js';
 
 
@@ -328,8 +329,8 @@ export function migrateStats(state) {
   u.statsVersion = STATS_VERSION;
   return u.statFix;
 }
-export { needsManagerMigration, needsLongtermMigration };
-export const needsMigration = state => needsNameMigration(state) || needsDailyMigration(state) || needsStatsMigration(state) || needsManagerMigration(state) || needsLongtermMigration(state);
+export { needsManagerMigration, needsLongtermMigration, needsShopMigration };
+export const needsMigration = state => needsNameMigration(state) || needsDailyMigration(state) || needsStatsMigration(state) || needsManagerMigration(state) || needsLongtermMigration(state) || needsShopMigration(state);
 
 export function deserialize(json) {
   const state = typeof json === 'string' ? JSON.parse(json) : json;
@@ -338,6 +339,7 @@ export function deserialize(json) {
   migrateStats(state);
   migrateManager(state);
   migrateWardrobe(state);
+  migrateShop(state);
   migrateLongterm(state, ovr);
   setNextPlayerId(state.nextPlayerId || 10000);
   const rng = RNG.from(state.rng);

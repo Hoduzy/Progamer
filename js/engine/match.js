@@ -83,7 +83,7 @@ function mkPlayer(g, pl, champ, side, pos, userMods) {
   const isUser = pl.id === g.userPid;
   if (isUser && userMods) {
     const U = CONFIG.match.userPerf;   // 컨디션·피로·멘탈이 내 선수 경기력(파워)에 미치는 영향
-    perf += (userMods.condition - U.conditionRef) * U.condition - Math.max(0, userMods.fatigue - U.fatigueFrom) * U.fatigue + (userMods.mental - 60) * U.mental;
+    perf += (userMods.condition - U.conditionRef) * U.condition - Math.max(0, userMods.fatigue - U.fatigueFrom) * U.fatigue + (userMods.mental - 60) * U.mental + (userMods.equip || 0);   // 장비(마우스·키보드·모니터·의자) 보너스
   }
   const build = BUILDS[BUILD_OVERRIDE[champ] || (CHAMPIONS[champ] ? CHAMPIONS[champ].cls : 'bruiser')] || BUILDS.bruiser;
   return {

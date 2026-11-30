@@ -11,6 +11,7 @@
 //  - 비교: 능력치 성장, 숙련도, 피로 누적, 평균 피로, 수입(연봉+방송), 팬, 부상, 1군 콜업·첫 1군 출전까지 날짜
 //  - 목표: 능력치 성장·피로 누적·수입이 예전 대비 ±10%
 if (process.argv.includes('--curve')) { await import('./curve-sim.mjs'); process.exit(0); }
+if (process.argv.includes('--shop')) { await import('./sim-shop.mjs'); process.exit(0); }
 import { newWorld, createUserPlayer, signUserToTeam } from '../js/engine/state.js';
 import { createSeason, beginDay, endDay, userMatchOn, simOtherMatches, allMatches, buildSeries } from '../js/engine/season.js';
 import { simGame } from '../js/engine/series.js';

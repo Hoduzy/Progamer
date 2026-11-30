@@ -18,6 +18,7 @@ import { generateTopicPosts } from '../engine/community.js';
 import { autoApply } from '../routine-advisor.js';
 import * as MGR from '../engine/manager.js';
 import * as flow from './manager-flow.js';
+import * as SHOP from '../engine/shop.js';
 import { longtermChecks, offerSkin } from './longterm-flow.js';
 import { lineup } from '../engine/roster.js';
 import { rivalInMatch } from '../engine/veteran.js';
@@ -277,7 +278,7 @@ export async function playUserMatch(match, done) {
   let penta = false;
   playSeries({
     series: s, userTeamIdx: ut, userPid: u.id, meta: st.meta, rng,
-    getUserState: () => ({ condition: st.user.condition, mental: st.user.mental, fatigue: st.user.fatigue }),
+    getUserState: () => ({ condition: st.user.condition, mental: st.user.mental, fatigue: st.user.fatigue, equip: SHOP.equipBonus(st) }),
     onGameEnd: result => { st.user.fatigue = Math.min(100, st.user.fatigue + CONFIG.daily.fatigue.match / s.bo); if (result.sceneLog) scenes.push(...result.sceneLog); if (result.penta) penta = true; },
     onSeriesEnd: async ser => {
       recordSeries(st, rng, match, ser);

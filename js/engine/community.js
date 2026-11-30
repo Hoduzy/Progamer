@@ -14,8 +14,8 @@ import { KO_OF } from '../../data/rosters.js';
 const C = () => CONFIG.community;
 
 // ---------- 템플릿 정리 ----------
-const KIND_ALIAS = { other: 'otherTeam', big: 'bigMatch', stand: 'standings', meta: 'meta', rumor: 'rumor', intl: 'intl', q: 'question', any: 'any', xfer: ['xferEval', 'xferChamp', 'xferFan', 'xferRoster'] };
-const XFER_KINDS = ['xferEval', 'xferChamp', 'xferFan', 'xferRoster'];
+const KIND_ALIAS = { other: 'otherTeam', big: 'bigMatch', stand: 'standings', meta: 'meta', rumor: 'rumor', intl: 'intl', q: 'question', any: 'any', xfer: ['xferEval', 'xferChamp', 'xferFan', 'xferRoster'], lux: 'luxury' };
+const XFER_KINDS = ['xferEval', 'xferChamp', 'xferFan', 'xferRoster', 'luxury'];   // 선수 이름 변수가 없는 특수 글 (욕·안티·고닉 스레드 없음)
 // '@' 태그 없는 댓글이 달리는 글 종류 (경기·선수 이야기)
 export const ME_KINDS = ['review', 'myGood', 'myBad', 'anti', 'fan', 'compare', 'meme', 'story'];
 export const POST_KINDS = ['review', 'myGood', 'myBad', 'otherTeam', 'bigMatch', 'standings', 'meta', 'compare', 'rumor', 'intl', 'meme', 'question', 'anti', 'fan'];
@@ -637,6 +637,14 @@ export function applyInterview(state, rng, kind, info) {
 }
 
 // 이적 소식 반응 글 (구현은 아래에서 채움)
+// 사치품을 자주 샀을 때 올라오는 "요즘 폼 떨어진 이유" 글 (상점)
+export function generateLuxuryPost(state, rng) {
+  commUsers(state);
+  const ctx = buildContext(state, rng, {});
+  const posts = hasFreshTitle(state, ctx, 'luxury') ? [makePost(state, rng, ctx, 'luxury')].filter(Boolean) : [];
+  storePosts(state, posts);
+  return posts;
+}
 export function generateTransferPosts(state, rng, ev) {
   commUsers(state);
   const ctx = buildContext(state, rng, {});

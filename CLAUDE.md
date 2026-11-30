@@ -39,6 +39,8 @@
 
 - **이적시장(`js/engine/market.js`, `js/ui/screens/market.js`, `CONFIG.market`, `career.js`의 시장 부분)을 고치면** `node tools/validate-market.mjs 12`로 위반 0건을 확인한 뒤 커밋한다 (LCK 이동 15~30건·날짜 분포·IN/OUT=로스터·같은 날 이중 이동·실제 선수 루머). 커뮤니티 이적 글을 고치면 `validate-community.mjs`(오래 걸림, 백그라운드)도. 설계: `docs/MARKET.md`.
 
+- **상점(`js/engine/shop.js`, `js/ui/screens/shop.js`, `CONFIG.shop`)·돈 흐름을 고치면** `node tools/sim-shop.mjs`로 위반 0건(신인은 숙소+일반 스태프, 주전은 표준 묶음, 슈퍼스타도 최고 묶음이 월 수입의 25% 이상)을 확인한다. 상점 효과(트레이너·상담사·분석가·영양사·주거)를 바꾸면 `daily.js`와 `routine-advisor.js`의 `P.fx`를 같이 고친다. 세이브 필드는 `migrateShop`. 설계: `docs/SHOP.md`.
+
 ## 배포 (GitHub Pages)
 
 - `main`에 push하면 `.github/workflows/pages.yml`이 배포한다. 주소: https://hoduzy.github.io/Progamer/
@@ -55,6 +57,7 @@
 - `node tools/validate-community.mjs [설정 수] [--show N]` — 커뮤니티 템플릿·중복·금지 표현 검사
 - `node tools/validate-manager.mjs` — 매니저 대사(상황별 5개 이상·표정·변수·금지 표현)·튜토리얼 단계·중복 방지 검사
 - `node tools/validate-market.mjs [시장 수=3]` — 이적시장 검사: LCK 이동 건수·날짜 분포·팀별 IN/OUT↔로스터·이중 이동·루머
+- `node tools/sim-shop.mjs` — 상점 가격 점검(연봉 구간별 감당 가능한 월 고정 지출·장비 풀세트 개월 수·자동 해지)
 - `node tools/validate-longterm.mjs` — 에이징 커브·상한 감소·폼·숙련도 하락·업적 60개 이상·통산 순위·명예의 전당·멘토링·라이벌·전향·옛 세이브 변환 검사
 - `node tools/sim-career.mjs --curve [횟수=200] [--legacy]` — 커리어 곡선: 나이별 평균 OVR·정점·은퇴 고민 나이·능력치별 곡선·업적 분포·그랜드슬램 달성률 (`--legacy`는 예전 성장 공식)
 - `node tools/build-pages.mjs [--check]` — 배포 준비·경로 검사

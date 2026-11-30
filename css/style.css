@@ -1007,3 +1007,27 @@ html.ph .cmp-tbl { font-size: 12px; }
 .pb-label.win { color: #ffd23c; } .pb-label.lose { color: #ff8a95; }
 .pb-skip { position: absolute; right: 18px; bottom: 14px; font-size: 12px; color: #9ab; z-index: 70; }
 .ph .pb-label { font-size: 20px; }
+
+/* ---- 상점 ---- */
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.shop-card { display: flex; flex-direction: column; gap: 6px; }
+.shop-card.on { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(255, 210, 60, .25); }
+.shop-card.locked { opacity: .65; }
+.sc-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.sc-ic { font-size: 22px; }
+.sc-fx { display: flex; gap: 5px; flex-wrap: wrap; }
+.sc-price { font-weight: 800; color: var(--gold2); }
+.sc-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 5px 6px; border-radius: 8px; background: #101a3c; }
+.sc-row.cur { outline: 1px solid var(--gold-dim); }
+.shop-prev { color: var(--muted); }
+.hub-money { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.h-sub { font-weight: 800; color: var(--gold2); margin: 4px 0 6px; }
+@media (max-width: 760px) { .shop-grid { grid-template-columns: 1fr; } }
+.ph .shop-grid { grid-template-columns: 1fr; }
+.ph.pl .shop-grid { grid-template-columns: 1fr 1fr; }
+
+.shop-sum { display: flex; gap: 12px; align-items: stretch; margin-bottom: 10px; flex-wrap: wrap; }
+.shop-sum > .panel { flex: 1 1 200px; min-width: 0; }
+.ph.pt .shop-sum { flex-direction: column; gap: 8px; }
+.ph.pt .shop-sum h3 { font-size: 15px; }
+.ph.pl .shop-sum > .panel { padding: 8px 10px; }

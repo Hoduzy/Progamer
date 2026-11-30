@@ -496,6 +496,71 @@ export const CONFIG = {
     meanReversion: 0.15,
   },
 
+  // ---------------- 상점 (돈 쓸 곳) ----------------
+  // 금액은 모두 원. 가격은 tools/sim-career.mjs --shop 으로 "연봉 대비 감당 가능한 수준"을 보면서 맞춘다.
+  shop: {
+    settleDay: '25',                 // 매달 25일: 월급·광고 수입, 고정 지출(월세·스태프) 정산 (월급 지급일과 같다)
+    weeksPerMonth: 4,                // 스태프 주급 → 월 지출
+    maxFixedShare: 0.9,              // 새로 시작하는 고정 지출이 월급(월 환산)의 이만큼을 넘으면 계약할 수 없다
+    // 주거: unlock = 계약 연봉(원) 이상이어야 열린다 (2군 신인은 숙소만)
+    housing: {
+      dorm:      { name: '숙소', icon: '🏢', rent: 0,          unlock: 0,     rest: 0,    mentalRegen: 0,     popDaily: 0,     desc: '구단 숙소 (무료)' },
+      studio:    { name: '원룸', icon: '🏠', rent: 1500000,    unlock: 1.0e8, rest: 0.10, mentalRegen: 0.004, popDaily: 0,     desc: '조용한 개인 공간' },
+      officetel: { name: '오피스텔', icon: '🏙', rent: 4000000, unlock: 3.0e8, rest: 0.20, mentalRegen: 0.012, popDaily: 0,     desc: '컨디션 관리가 쉬운 신축 오피스텔' },
+      penthouse: { name: '고급 펜트하우스', icon: '🌇', rent: 15000000, unlock: 9.0e8, rest: 0.30, mentalRegen: 0.02, popDaily: 0.02, desc: '한강 뷰 펜트하우스 · 인기도가 서서히 오른다' },
+    },
+    // 개인 스태프 (주급). 등급 0 일반 / 1 숙련 / 2 최고급 — 비쌀수록 효과가 크다
+    gradeNames: ['일반', '숙련', '최고급'],
+    staff: {
+      trainer:   { name: '개인 트레이너', icon: '🏋', week: [400000, 1200000, 3200000], fatigueCut: [0.10, 0.20, 0.30], injuryMult: [0.85, 0.70, 0.55], desc: '피로가 덜 쌓이고 부상 확률이 줄어든다' },
+      psych:     { name: '심리 상담사', icon: '🧠', week: [400000, 1200000, 3200000], mentalLossCut: [0.20, 0.35, 0.50], regen: [0.008, 0.016, 0.028], formRegen: [0.010, 0.020, 0.035], desc: '멘탈 하락 폭이 줄고 슬럼프에서 빨리 돌아온다' },
+      analyst:   { name: '개인 분석가', icon: '📊', week: [500000, 1500000, 3600000], replayBonus: [0.20, 0.35, 0.50], desc: '리플레이 분석 효과가 커지고, 경기 전 상대 정보를 알려 준다' },
+      dietitian: { name: '영양사', icon: '🥗', week: [300000, 900000, 2400000], condFloor: [40, 48, 56], desc: '컨디션이 이 아래로는 잘 떨어지지 않는다' },
+    },
+    // 장비: 단계 0(기본)~4. price[i] = i단계로 올리는 값(원). perf = 단계당 경기력 보너스(OVR 점수). 다 합쳐 최대 약 +1.3
+    equip: {
+      mouse:    { name: '마우스',   icon: '🖱', price: [0, 300000, 1200000, 4000000, 12000000],  perf: 0.10, tiers: ['기본', '게이밍', '프로', '프로 에디션', '선수 전용'] },
+      keyboard: { name: '키보드',   icon: '⌨', price: [0, 400000, 1500000, 5000000, 15000000],  perf: 0.08, tiers: ['기본', '게이밍', '기계식 프로', '커스텀', '선수 전용'] },
+      monitor:  { name: '모니터',   icon: '🖥', price: [0, 800000, 3000000, 9000000, 25000000],  perf: 0.08, tiers: ['기본', '144Hz', '240Hz', '360Hz', '선수 전용'] },
+      chair:    { name: '의자',     icon: '💺', price: [0, 600000, 2500000, 8000000, 20000000],  perf: 0.06, tiers: ['기본', '게이밍', '인체공학', '프리미엄', '선수 전용'] },
+    },
+    equipLife: [0, 240, 300, 360, 420],   // 단계별 수명(일). 지나면 낡아서 보너스가 줄어든다
+    equipWornFloor: 0.3,                  // 아주 낡았을 때 남는 보너스 비율
+    equipRepurchase: 0.8,                 // 같은 단계를 다시 사서 새것으로 바꿀 때 가격 비율
+    camp: { name: '해외 부트캠프', icon: '✈', price: 25000000, days: 7, gainMult: 2, desc: '시즌 오프에만 · 일주일 동안 훈련 효과 2배' },
+    events: {
+      sponsor:  { name: '팬 이벤트 후원', icon: '🎁', price: 8000000,  fans: 1500, pop: 0.4, cooldown: 14, minFans: 0,    desc: '팬 이벤트를 후원해 팬이 늘어난다' },
+      meeting:  { name: '팬미팅 개최',   icon: '🎤', price: 30000000, fans: 6000, pop: 1.5, cooldown: 45, minFans: 2000, desc: '단독 팬미팅 · 팬 수와 인기도가 크게 오른다' },
+    },
+    luxury: {
+      outfit: { name: '명품 의류', icon: '👔', price: 4000000,  pop: 0.2 },
+      watch:  { name: '시계',     icon: '⌚', price: 15000000, pop: 0.5 },
+      car:    { name: '스포츠카', icon: '🚗', price: 60000000, pop: 1.5 },
+      postRecent: 3,                      // 최근 이 일수 안에 이만큼 사면 커뮤니티에 "요즘 폼 떨어진 이유" 글이 올라온다
+      postDays: 60,
+    },
+    donate: {
+      small:  { name: '소액 기부',   icon: '💝', price: 5000000,   pop: 0.3, trust: 0.5, favor: 0 },
+      mid:    { name: '정기 후원',   icon: '🤝', price: 20000000,  pop: 0.8, trust: 1,   favor: 1 },
+      big:    { name: '대규모 기부', icon: '🏥', price: 100000000, pop: 2.0, trust: 2,   favor: 1 },
+      cooldown: 7,
+    },
+    // 수입: 광고(인기도가 오르면 제안이 들어온다), 대회 상금 배분, 우승 보너스
+    ads: {
+      minPop: 15, maxBy: [[15, 1], [30, 2], [50, 3]],          // 인기도 → 동시 광고 수
+      monthly: 1500000, popExp: 1.3, popRef: 20,               // 월 광고료 = monthly × (인기도/popRef)^popExp
+      months: [3, 6], chance: 0.5,
+      brands: ['스포츠 음료 "볼트"', '게이밍 기어 "루프"', '모바일 통신사 "넥스트"', '에너지 드링크 "스파크"', '패션 브랜드 "아웃라인"', '배달 앱 "오더온"'],
+    },
+    prize: {
+      team: { lckCup: 1.2e8, fs: 3.0e8, lck12: 4.0e8, rtm: 1.0e8, msi: 1.5e9, lck34: 4.0e8, lckpo: 6.0e8, worlds: 3.0e9, cl12: 4.0e7, cl34: 4.0e7, clpo: 6.0e7 },   // 우승팀 상금
+      rank: [1, 0.5, 0.3, 0.2, 0.12, 0.1, 0.08, 0.06],
+      cut: { played: 0.12, bench: 0.04 },                     // 선수 몫
+      championBonus: 0.08,                                    // 우승 보너스 = 연봉 × 이 값 (뛴 경우)
+    },
+    keep: 12,                                                 // 월별 수입·지출 기록 보관 개월
+  },
+
   // ---------------- 연봉/계약 ----------------
   salary: {
     base: 30000000, growth: 1.118, popularityMult: 0.8, minAcademy: 25000000,

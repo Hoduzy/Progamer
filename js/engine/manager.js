@@ -9,6 +9,7 @@ import { topChamps } from './players.js';
 import { ovr } from '../stats.js';
 import { champName } from '../../data/champions.js';
 import { eventById, TYPE_KO } from './market.js';
+import * as SHOP from './shop.js';
 
 const M = () => CONFIG.manager;
 
@@ -79,6 +80,7 @@ export function ctxOf(state, extra = {}) {
     nick: u.nick, team: team ? team.name : '소속 팀', pos: POS_KO[u.pos], opp: opp ? opp.info.name : '상대 팀',
     streak: Math.max(streaks(state).win, streaks(state).lose), fatigue: Math.round(us.fatigue), days: us.injury ? us.injury.days : 0,
     patch: state.meta ? state.meta.version : '', rating: last != null ? last.toFixed(1) : '-', champ: topChamps(u, 1)[0] ? champName(topChamps(u, 1)[0]) : '', trust: trustOf(state),
+    pay: SHOP.fmtMoney(SHOP.monthlyPay(state)), fixed: SHOP.fmtMoney(SHOP.fixedMonthly(state).total), money: SHOP.fmtMoney(us.money),
     grade: us.hofGrade || '', titles: (us.trophies || []).filter(t => t.played !== false).length, years: (state.records.seasons || []).length + 1,
     ...extra,
   };
@@ -119,6 +121,8 @@ export function briefingSituation(state) {
   if (userMatchOn(state, state.date)) return 'matchToday';
   const tev = transferEvent(state);
   if (tev) return tev.rival ? 'rivalSigned' : tev.to === state.players[us.pid].teamId ? 'teamTransferIn' : 'teamTransferOut';
+  if (SHOP.shopShortNeeded(state)) return 'moneyShort';
+  if (SHOP.shopIntroNeeded(state) && us.joinedDate && dateDiff(us.joinedDate, state.date) >= 3) return 'shopIntro';
   if (us.fatigue >= c.tired) return 'tired';
   if (sk.lose >= c.streakLose) return 'loseStreak';
   if (us.mental < c.lowMental) return 'lowMental';
@@ -145,7 +149,7 @@ export function makeBriefing(state, rng) {
   if (!d) return null;
   d.key = key;
   // 신뢰도 30+: 다음 상대 분석 메모를 이어서 알려 준다 (경기 하루 전·당일)
-  if (trustOf(state) >= M().tier.memo && (key === 'matchTomorrow' || key === 'matchToday')) {
+  if ((trustOf(state) >= M().tier.memo || SHOP.hasAnalyst(state)) && (key === 'matchTomorrow' || key === 'matchToday')) {
     const memo = opponentMemo(state);
     if (memo) {
       const md = makeDialogue(state, rng, 'memo', 'memo', memo.vars);
@@ -160,6 +164,8 @@ export function markBriefingRead(state, key) {
   if (['rivalSigned', 'teamTransferIn', 'teamTransferOut'].includes(key)) state.user.mgrTransfers = [];
   if (m.briefingDate !== state.date) { m.briefingDate = state.date; trustAdd(state, M().trust.read, '브리핑'); }
   if (key === 'patch') m.patchSeen = m.patchDate;
+  if (key === 'shopIntro') SHOP.shopOf(state).introSeen = true;
+  if (key === 'moneyShort') SHOP.shopOf(state).short = null;
 }
 export function opponentMemo(state) {
   const o = nextOpponent(state);

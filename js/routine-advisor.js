@@ -10,6 +10,7 @@ import { clamp, avg, dateAdd, dateDiff, weekday, STAT_KO, STAT_KEYS, POS_KO, WEE
 import { ovrExact } from './stats.js';
 import { growStat, masteryGainOf, topChamps } from './engine/players.js';
 import { conditionOf, staminaMult, TRAINING, TRAINABLE, actKey } from './engine/daily.js';
+import * as SHOP from './engine/shop.js';
 import { allMatches, userRef } from './engine/season.js';
 import { competitorOf } from './engine/state.js';
 import { userProfile, rivalProfile, lineupScore } from './engine/roster.js';
@@ -84,13 +85,15 @@ function startState(state) {
     moneyGain: 0, fansGain: 0, noInj: 1, peak: u.fatigue, matchCond: [], J: 0,
     rating: u.recentRatings.length ? avg(u.recentRatings.slice(-5)) : A().defaultRating,
     fatigue0: u.fatigue, mental0: u.mental, trust0: u.trust, scrim0: u.scrimScore,
+    // 상점 효과 (engine/daily.js 와 같은 함수·같은 값)
+    fx: { fatigueCut: SHOP.fatigueCut(state), injuryMult: SHOP.injuryMult(state), restBonus: SHOP.restBonus(state), replayBonus: SHOP.replayBonus(state), mentalLossCut: SHOP.mentalLossCut(state), mentalRegen: SHOP.mentalRegen(state), condFloor: SHOP.condFloor(state) },
   };
   P.ovr0 = ovrExact(P.pos, fracStats(P));
   return P;
 }
 const cloneP = P => ({ ...P, stats: { ...P.stats }, frac: { ...P.frac }, mast: { ...P.mast }, chem: { ...P.chem }, gain: { ...P.gain }, gainRaw: { ...P.gainRaw }, mgain: { ...P.mgain }, matchCond: P.matchCond.slice(), streak: P.streak ? { ...P.streak } : null });
 const fracStats = P => Object.fromEntries(STAT_KEYS.map(k => [k, P.stats[k] + (P.frac[k] || 0)]));
-const cond = P => conditionOf(P.fatigue, P.mental, P.injDays > 0);
+const cond = P => conditionOf(P.fatigue, P.mental, P.injDays > 0, P.fx.condFloor);
 
 // 능력치 경험치: growStat과 같은 식 (복사본에 적용해 얻은 소수 증가량)
 function gStat(P, k, base) {
@@ -110,10 +113,10 @@ function gMastery(P, c, base) {
 // 피로 변화 (+면 체력 보정, 부상 확률의 기댓값을 누적). 반환: 이번 활동의 부상 확률
 function addF(P, v) {
   const I = CONFIG.injury;
-  P.fatigue = clamp(P.fatigue + v * (v > 0 ? staminaMult(P.stats.stamina) : 1), 0, 100);
+  P.fatigue = clamp(P.fatigue + (v > 0 ? v * (1 - P.fx.fatigueCut) : v) * (v > 0 ? staminaMult(P.stats.stamina) : 1), 0, 100);
   P.peak = Math.max(P.peak, P.fatigue);
   if (v > 0 && P.injDays <= 0 && P.fatigue > I.threshold) {
-    const p = Math.min(1, (P.fatigue - I.threshold) * I.perPoint);
+    const p = Math.min(1, (P.fatigue - I.threshold) * I.perPoint * P.fx.injuryMult);
     const h = P.noInj * p;
     P.noInj *= 1 - p;
     return h;
@@ -149,7 +152,7 @@ function dayStep(P, ctx, day, act) {
   const factor = streakFactorP(P, act);
   const mult = S.ACTIVITY_DAY_MULTIPLIER * (act.a === 'rest' && day.recovery ? S.recoveryDay.restMult : 1);
   const g = mult * factor;
-  const mental = v => { P.mental = clamp(P.mental + v * mult, 0, 100); };
+  const mental = v => { P.mental = clamp(P.mental + v * mult * (v < 0 ? 1 - P.fx.mentalLossCut : 1), 0, 100); };
   switch (act.a) {
     case 'scrim': {
       const perf = (ovrExact(P.pos, fracStats(P)) - 65) * 0.06 + (cond(P) - 70) * 0.04;
@@ -186,11 +189,11 @@ function dayStep(P, ctx, day, act) {
       break;
     }
     case 'replay':
-      gStat(P, 'decision', G.baseGain.replay * g); gStat(P, 'vision', G.baseGain.replay * 0.7 * g);
+      gStat(P, 'decision', G.baseGain.replay * g * (1 + P.fx.replayBonus)); gStat(P, 'vision', G.baseGain.replay * 0.7 * g * (1 + P.fx.replayBonus));
       hazard = addF(P, S.fatigue.replay * mult);
       break;
     case 'rest':
-      addF(P, S.fatigue.rest * mult);
+      addF(P, S.fatigue.rest * mult * (1 + P.fx.restBonus));
       mental(S.mental.rest);
       break;
     case 'stream': {
@@ -220,7 +223,7 @@ function dayStep(P, ctx, day, act) {
 function night(P) {
   P.fatigue = clamp(P.fatigue - D().nightRecovery, 0, 100);
   if (P.injDays > 0) P.injDays--;
-  P.mental = clamp(P.mental + (65 - P.mental) * 0.04, 0, 100);
+  P.mental = clamp(P.mental + (65 - P.mental) * (0.04 + P.fx.mentalRegen), 0, 100);
   P.trust = clamp(P.trust + (50 - P.trust) * 0.012, 0, 100);
 }
 

@@ -21,6 +21,7 @@ import { tickerEvents, markTickerSeen, eventLine, eventById } from '../../engine
 import { showCard } from './market.js';
 import { onScreen as onMgrScreen, openBriefing } from '../manager-flow.js';
 import { faceSrc } from '../manager-sprite.js';
+import * as SHOP from '../../engine/shop.js';
 
 export function register(reg) { reg('hub', { render }); }
 
@@ -92,6 +93,9 @@ function render(root) {
       <div class="kv-row"><span>리더십</span><b>${leadershipOf(st)}</b></div>
       <div class="kv-row"><span>팀 케미 평균</span><b>${Math.round(avg(Object.values(st.user.chem)) || 0)}</b></div>
       <div class="kv-row"><span>솔로 랭크</span><b>${esc(soloRankLabel(st.user.soloRank))}</b></div>
+      ${(() => { const m = SHOP.monthSummary(st); return `<div class="hub-money"><div class="kv-row"><span>💰 보유 자금</span><b>${SHOP.fmtMoney(st.user.money)}</b></div>
+        <div class="kv-row" title="월급·광고·방송·상금 / 월세·스태프·구매"><span>이번 달 수입·지출</span><b><span class="pos">+${SHOP.fmtMoney(m.income)}</span> <span class="neg">-${SHOP.fmtMoney(m.expense)}</span></b></div>
+        <div class="row" style="gap:6px;margin-top:4px"><button class="btn sm" id="hub-shop">🛒 상점</button><span class="tiny muted">고정 지출 ${Math.round(m.afford * 100)}%</span></div></div>`; })()}
     </div>
     <div class="panel" data-tut="rival"><h3>주전 경쟁</h3>
       ${rp ? `<table class="tbl"><tr><th></th><th>나</th><th>${esc(rp.nick)}</th></tr>
@@ -108,6 +112,7 @@ function render(root) {
   </div>`;
   const c = shell(root, 'hub', html);
   markTickerSeen(st, tk);
+  const hs = c.querySelector('#hub-shop'); if (hs) hs.addEventListener('click', () => go('shop'));
   c.querySelectorAll('[data-ev]').forEach(r => r.addEventListener('click', () => { const ev = eventById(st, Number(r.dataset.ev)); if (ev) showCard(st, ev); }));
   mountBell(root, st);
   c.querySelectorAll('[data-act]').forEach(el => el.addEventListener('click', () => chooseToday(el.dataset.act)));

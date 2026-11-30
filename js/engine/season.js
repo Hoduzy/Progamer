@@ -3,7 +3,8 @@ import { CONFIG } from '../config.js';
 import { clamp, avg, dateAdd, dateDiff, weekday, POS } from '../core/util.js';
 import { LCK_TEAMS, FIRST_CUP_GROUPS } from '../../data/teams.js';
 import { createSeries, simSeries } from './series.js';
-import { conditionOf } from './daily.js';
+import { conditionOf, computeCondition } from './daily.js';
+import * as SHOP from './shop.js';
 import { squadForSeries, teamInfo, isAcademyRef, teamIdOf, weeklyReview } from './roster.js';
 import { mkMatch, newStandings, addResult, sortStandings, rrRounds, scheduleSequential, nextDay, newBracket, advanceBracket, newGauntlet, advanceGauntlet } from './tournament.js';
 import { rollPatch } from './meta.js';
@@ -174,6 +175,9 @@ export function finishComp(state, comp, placements) {
   if (myRef && placements.includes(myRef)) {
     const rank = placements.indexOf(myRef) + 1;
     state.user.career.push({ year: state.year, comp: comp.id, compName: comp.name, team: u.teamId, rank, squad: u.squad });
+    const played0 = comp.matches.some(m => m.games.some(gm => gm.me));
+    const pr = SHOP.prizeShare(state, comp, rank, played0);
+    if (pr && (pr.prize || pr.bonus)) addMsg(state, '구단', `${comp.name} 상금 배분`, `팀 ${rank}위 상금 중 당신 몫 ${SHOP.fmtMoney(pr.prize)}${pr.bonus ? ` + 우승 보너스 ${SHOP.fmtMoney(pr.bonus)}` : ''}이(가) 입금됐습니다.`);
     if (rank === 1) {
       const played = comp.matches.some(m => m.games.some(gm => gm.me));
       const tm = state.teams[u.teamId];
@@ -233,7 +237,7 @@ export function simulateMatch(state, rng, match) {
   // 내 선수가 뛰는 경기면 컨디션·멘탈·피로를 경기력에 반영 (직접 진행하는 경기와 같은 식)
   const u = state.user, me = u && state.players[u.pid];
   const plays = me && s.teams.some(t => t.players.some(p => p && p.id === me.id));
-  simSeries(s, rng, state.meta, plays ? { pid: me.id, mods: { condition: conditionOf(u.fatigue, u.mental, !!u.injury), mental: u.mental, fatigue: u.fatigue } } : null);
+  simSeries(s, rng, state.meta, plays ? { pid: me.id, mods: { condition: computeCondition(state), mental: u.mental, fatigue: u.fatigue, equip: SHOP.equipBonus(state) } } : null);
   recordSeries(state, rng, match, s);
   return s;
 }

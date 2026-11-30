@@ -134,6 +134,7 @@ async function boot() {
     import('./screens/intlStandings.js'),
     import('./screens/contract.js'),
     import('./screens/market.js'),
+    import('./screens/shop.js'),
   ]);
   for (const m of mods) if (m.register) m.register(registerScreen);
   initImageLoader();

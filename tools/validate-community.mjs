@@ -71,8 +71,11 @@ function checkText(s, where, tpl = false) {
 let seqs = { t: [], b: [], c: [], r: [] };
 const runSeqs = [];
 const shown = [];
+const recorded = new Set();       // 이미 기록한 글 (이적시장 글처럼 시즌 진행 중에 생긴 글도 같은 순서로 검사하려고)
 function record(posts) {
   for (const p of posts) {
+    if (recorded.has(p.id)) continue;
+    recorded.add(p.id);
     stat.posts++; stat.kinds[p.story ? 'story:' + p.story : p.kind] = (stat.kinds[p.story ? 'story:' + p.story : p.kind] || 0) + 1;
     if (p.story) stat.stories[p.story] = (stat.stories[p.story] || 0) + 1;
     seqs.t.push(p.tid); if (p.bid) seqs.b.push(p.bid);
@@ -133,6 +136,7 @@ for (let run = 0; run < N; run++) {
     if (res.patch) record(generateTopicPosts(state, rng, 'patch'));
     if (rng.chance(0.004)) communityReact(state, 'controversy');
     const evs = seasonTick(state, rng);
+    record((state.community || []).filter(p => !recorded.has(p.id)).sort((a, b) => Number(a.id.slice(1)) - Number(b.id.slice(1))));   // 이적시장 글 등 시즌 진행 중 생긴 글
     if (state.fa && state.fa.status !== 'signed' && state.fa.offers.length) {
       const best = state.fa.offers.filter(o => o.status === 'open').sort((a, b) => b.salary - a.salary)[0];
       if (best) acceptOffer(state, rng, best.id);

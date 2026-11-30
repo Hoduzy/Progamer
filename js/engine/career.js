@@ -3,6 +3,7 @@ import { startMarket, marketDay, userRumors, logUserMove } from './market.js';
 import { spawnMonsterRookies, promoteBest, addPositionOffers, convertPosition } from './veteran.js';
 import { hofScore } from './records.js';
 import * as AG from './aging.js';
+import * as SHOP from './shop.js';
 import { CONFIG } from '../config.js';
 import { clamp, avg, POS, dateAdd, STAT_KEYS } from '../core/util.js';
 import { makePlayer, marketValue, emptySeason, potentialGrade, assignStarAliases } from './players.js';
@@ -32,9 +33,10 @@ export function seasonTick(state, rng) {
   const S = state.season;
   const out = [];
   // 월급 (매달 25일)
-  if (state.date.endsWith('-25') && state.user.pid) {
-    const u = state.players[state.user.pid];
-    if (u.contract) { const pay = Math.round(u.contract.salary / 12 / 10000) * 10000; state.user.money += pay; }
+  if (state.date.endsWith('-' + CONFIG.shop.settleDay) && state.user.pid) {
+    const r = SHOP.settleMonth(state, rng);
+    if (r.notes.length) addMsg(state, '재무 담당', `${state.date.slice(5, 7)}월 정산`, `이번 달 정산이 끝났습니다. 보유 자금 ${SHOP.fmtMoney(state.user.money)}.\n${r.notes.join('\n')}`);
+    out.push({ type: 'shopSettle', rec: r.rec, cancelled: r.cancelled });
   }
   if (S.phase === 'season' && S.order.every(id => S.comps[id].done)) {
     S.phase = 'offseason';
