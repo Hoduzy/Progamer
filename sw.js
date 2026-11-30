@@ -3,7 +3,7 @@
 // 알림의 새로고침을 누르면 SKIP_WAITING → 새 버전으로 바뀐 뒤 페이지를 다시 불러온다.
 
 // BUILD:BEGIN (node tools/build-pages.mjs 가 채움)
-const VERSION = '47e944c64be5';
+const VERSION = '81f357a2ef92';
 const FILES = [
   "./",
   "assets/characters/manager/jacket/BFX/manager_annoyed.webp",

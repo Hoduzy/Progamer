@@ -433,7 +433,11 @@ function assign(g, s, p) {
   }
   // 귀환
   if (needRecall(g, s, p)) { doRecall(g, p); return; }
-  if (p.avoidUntil > t && !(s.plan && s.plan.pri >= 8)) { setTask(p, 'retreat', retreatPoint(g, p)); return; }
+  if (p.avoidUntil > t && !(s.plan && s.plan.pri >= 8)) {
+    // 오브젝트를 두고 대치하다 불리해 물러나는 경우는 교전 거리 밖으로만 물러난다 (포탑까지 가지 않음). 그 밖의 상황(라인전 등)은 기존대로 포탑 쪽 후퇴
+    const objy = s.plan && ['objContest', 'objTake', 'objSetup'].includes(s.plan.kind) && (!s.plan.parts || s.plan.parts.includes(p.pid)) && !(s.sideLaners || []).includes(p.pid);
+    setTask(p, 'retreat', objy ? avoidPoint(g, p) : retreatPoint(g, p)); return;
+  }
 
   const plan = s.plan;
   const inPlan = plan && (!plan.parts || plan.parts.includes(p.pid)) && !(s.sideLaners || []).includes(p.pid);
@@ -665,6 +669,27 @@ function doRecall(g, p) {
     p.chan = { kind: 'recall', until: g.t + (buffed ? S.recallChannelBaron : S.recallChannel), dest: geo.fountain(p.side) };
     setTask(p, 'recall', [p.x, p.y]);
   } else setTask(p, 'recall', retreatPoint(g, p));
+}
+// 교전을 피해 물러날 때(전력이 불리하지만 쫓기지는 않는 상황): 적과 교전 거리 밖으로 조금만 물러나 대치한다.
+// 포탑·우물까지 가는 후퇴(retreatPoint)는 도망(flee)·귀환에만 쓴다 (버그 신고 374635097: 쫓아오지 않는데 전원이 먼 포탑까지 빠짐)
+export function avoidPoint(g, p) {
+  if (p.avoidPt && p.avoidPt.until === p.avoidUntil) return p.avoidPt.pt;      // 같은 회피 구간에서는 같은 자리를 유지 (적이 움직일 때마다 방향을 바꾸지 않는다)
+  const pt = avoidPointNow(g, p);
+  p.avoidPt = { pt, until: p.avoidUntil };
+  return pt;
+}
+function avoidPointNow(g, p) {
+  const S = SIM();
+  const E = g.sides[1 - p.side].players.filter(e => e.alive && Math.hypot(e.x - p.x, e.y - p.y) < 0.3);
+  if (!E.length) return [p.x, p.y];
+  const cx = E.reduce((a, e) => a + e.x, 0) / E.length, cy = E.reduce((a, e) => a + e.y, 0) / E.length;
+  const d = Math.hypot(p.x - cx, p.y - cy), want = S.engageRange + S.avoidGap;
+  if (d >= want) return [p.x, p.y];
+  const home = retreatPoint(g, p), step = want - d;
+  // 기본은 아군 포탑 쪽, 그 방향이 적 쪽이면 적의 반대 방향으로
+  let t = geo.stepToward(p.x, p.y, home[0], home[1], step);
+  if (Math.hypot(t[0] - cx, t[1] - cy) < d) t = geo.stepToward(p.x, p.y, p.x + (p.x - cx), p.y + (p.y - cy), step);
+  return t;
 }
 export function retreatPoint(g, p) {
   // 가장 가까운 아군 포탑(지금 위치보다 기지에서 멀지 않은 것) 바로 뒤, 없으면 우물.

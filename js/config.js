@@ -105,7 +105,7 @@ export const CONFIG = {
       catchBase: 0.17,         // 도주자가 잡힐 기본 확률
       trade: { chance: 0.07, intensity: 0.45, fleeHp: 0.45 }, // 라인전 견제
       engage: { objective: 0.11, objTaking: { baron: 0.08, elder: 0.7 }, objTakingMin: { elder: 4 }, structure: 0.05, numbers: 0.07, gank: 0.25, roam: 0.02, late: 0.02 },
-      avoidRatio: 0.8, retreatSlack: 0.02, retreatBehind: 0.02, siegeChainRadius: 0.2, siegeChainRatio: 0.9,         // 전력비가 이 아래면 교전을 피해 물러남
+      avoidRatio: 0.8, avoidGap: 0.12, retreatSlack: 0.02, retreatBehind: 0.02, siegeChainRadius: 0.2, siegeChainRatio: 0.9,         // 전력비가 이 아래면 교전을 피해 물러남 (avoidGap: 교전 개시 거리 밖으로 이만큼만 물러난다 — 포탑까지 가지 않는다)
       // 킬 배분: 마무리 일격 = 그 대상에게 준 피해(기여) × 포지션 가중치 × 챔피언 성향
       // 오브젝트 준비 중 강가 장악: 둥지 근처(radius) 전력비로 control(둥지 앞 강가 전진)·push(상대 대기 지점까지 밀기)·hold·yield(더 뒤로)
       river: { radius: 0.35, controlEnter: 1.15, controlKeep: 0.9, pushRatio: 1.9, pushKeep: 1.6, yieldBelow: 0.7, yieldKeep: 0.8,

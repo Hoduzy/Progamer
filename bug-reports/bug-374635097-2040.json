@@ -1,0 +1,3062 @@
+{
+ "kind": "lckc-bug-report",
+ "version": 1,
+ "createdAt": "2026-11-30T13:37:04.907Z",
+ "note": "용칠때 상대가 쫓아오지도 않는데 자꾸 저 멀리 포탑까지 모두가 빠짐",
+ "seed": 374635097,
+ "gameT": 1240,
+ "gameTime": "20:40",
+ "input": {
+  "blue": {
+   "team": {
+    "id": "DK",
+    "code": "DK",
+    "name": "디플러스 기아",
+    "color": "#1CC4B4"
+   },
+   "players": [
+    {
+     "id": "p31",
+     "nick": "Siwoo",
+     "pos": "TOP",
+     "age": 23,
+     "teamId": "DK",
+     "squad": "main",
+     "region": "LCK",
+     "stats": {
+      "laning": 88,
+      "teamfight": 93,
+      "mechanics": 96,
+      "decision": 77,
+      "vision": 81,
+      "mental": 73,
+      "pool": 82,
+      "stamina": 72
+     },
+     "hidden": {
+      "potential": 90,
+      "growth": 1.34,
+      "variance": 2
+     },
+     "form": 1.8242458981996057,
+     "champs": {
+      "Jax": 76.39999999999999,
+      "Jayce": 91.79999999999998,
+      "Gnar": 87.39999999999999,
+      "Fiora": 67.6,
+      "Aatrox": 77,
+      "Irelia": 80.6,
+      "Darius": 67.6,
+      "Sion": 58,
+      "Ornn": 58,
+      "Kennen": 69.19999999999999,
+      "Gwen": 65
+     },
+     "contract": {
+      "salary": 952000000,
+      "endSeason": 2027,
+      "buyout": 2677000000,
+      "starter": true
+     },
+     "season": {
+      "games": 22,
+      "wins": 11,
+      "k": 57,
+      "d": 51,
+      "a": 128,
+      "ratingSum": 140.39999999999998,
+      "cs": 5147,
+      "dmgShare": 0,
+      "pogs": 0,
+      "champs": {
+       "Kennen": 4,
+       "Jax": 3,
+       "Darius": 2,
+       "Jayce": 6,
+       "Fiora": 2,
+       "Irelia": 2,
+       "Gnar": 3
+      },
+      "lckGames": 4,
+      "lckRatingSum": 28.5,
+      "byComp": {
+       "lckCup": {
+        "g": 18,
+        "r": 111.89999999999998,
+        "w": 9,
+        "k": 40,
+        "d": 40,
+        "a": 88
+       },
+       "lck12": {
+        "g": 4,
+        "r": 28.5,
+        "w": 2,
+        "k": 17,
+        "d": 11,
+        "a": 40
+       }
+      }
+     },
+     "history": [],
+     "isUser": false,
+     "rookieSeason": 2021,
+     "lastRatings": [
+      4,
+      6.3,
+      5.6,
+      6.3,
+      5.1,
+      5.3,
+      7.7,
+      8.8,
+      6.8,
+      5.2
+     ],
+     "ko": "시우",
+     "career": {
+      "g": 363,
+      "k": 930,
+      "a": 1502,
+      "pog": 32,
+      "titles": 0
+     },
+     "champIdle": {}
+    },
+    {
+     "id": "p32",
+     "nick": "Lucid",
+     "pos": "JGL",
+     "age": 21,
+     "teamId": "DK",
+     "squad": "main",
+     "region": "LCK",
+     "stats": {
+      "laning": 96,
+      "teamfight": 89,
+      "mechanics": 86,
+      "decision": 89,
+      "vision": 79,
+      "mental": 93,
+      "pool": 79,
+      "stamina": 85
+     },
+     "hidden": {
+      "potential": 99,
+      "growth": 0.83,
+      "variance": 5
+     },
+     "form": 2.8586360114404714,
+     "champs": {
+      "Taliyah": 96.39999999999999,
+      "Lillia": 87,
+      "Zac": 78.6,
+      "Hecarim": 98.79999999999998,
+      "Nidalee": 62.8,
+      "Pantheon": 79,
+      "Kindred": 82.59999999999998,
+      "Sejuani": 61.599999999999994,
+      "Nocturne": 83,
+      "Graves": 67.8
+     },
+     "contract": {
+      "salary": 1089000000,
+      "endSeason": 2028,
+      "buyout": 2868000000,
+      "starter": true
+     },
+     "season": {
+      "games": 22,
+      "wins": 11,
+      "k": 82,
+      "d": 65,
+      "a": 186,
+      "ratingSum": 161,
+      "cs": 3477,
+      "dmgShare": 0,
+      "pogs": 1,
+      "champs": {
+       "Hecarim": 6,
+       "Taliyah": 3,
+       "Zac": 2,
+       "Kindred": 7,
+       "Sejuani": 2,
+       "Graves": 1,
+       "Nidalee": 1
+      },
+      "lckGames": 4,
+      "lckRatingSum": 34.099999999999994,
+      "byComp": {
+       "lckCup": {
+        "g": 18,
+        "r": 126.89999999999998,
+        "w": 9,
+        "k": 52,
+        "d": 54,
+        "a": 133
+       },
+       "lck12": {
+        "g": 4,
+        "r": 34.099999999999994,
+        "w": 2,
+        "k": 30,
+        "d": 11,
+        "a": 53
+       }
+      }
+     },
+     "history": [],
+     "isUser": false,
+     "rookieSeason": 2023,
+     "lastRatings": [
+      6,
+      8.6,
+      5.8,
+      6.6,
+      4.6,
+      7.7,
+      8.4,
+      10,
+      8.4,
+      7.3
+     ],
+     "ko": "루시드",
+     "career": {
+      "g": 146,
+      "k": 267,
+      "a": 754,
+      "pog": 11,
+      "titles": 0
+     },
+     "champIdle": {}
+    },
+    {
+     "id": "p238",
+     "nick": "Lumen",
+     "pos": "MID",
+     "age": 17,
+     "teamId": "DK",
+     "squad": "main",
+     "region": "LCK",
+     "stats": {
+      "laning": 83,
+      "teamfight": 74,
+      "mechanics": 77,
+      "decision": 72,
+      "vision": 67,
+      "mental": 65,
+      "pool": 71,
+      "stamina": 63
+     },
+     "hidden": {
+      "potential": 82,
+      "growth": 1.09,
+      "variance": 5
+     },
+     "form": 6.3978078615467435,
+     "champs": {
+      "Azir": 76.5,
+      "Akali": 70.9,
+      "Sylas": 65,
+      "Anivia": 38,
+      "Vex": 37,
+      "Ahri": 60.9,
+      "Annie": 42,
+      "Ryze": 51.6,
+      "Cassiopeia": 30.5,
+      "Neeko": 25,
+      "Tristana": 38,
+      "Lissandra": 42,
+      "Yasuo": 32.4
+     },
+     "contract": {
+      "salary": 47000000,
+      "endSeason": 2027,
+      "buyout": 114000000,
+      "starter": false
+     },
+     "season": {
+      "games": 13,
+      "wins": 10,
+      "k": 69,
+      "d": 38,
+      "a": 159,
+      "ratingSum": 107.60000000000001,
+      "cs": 2877,
+      "dmgShare": 0,
+      "pogs": 4,
+      "champs": {
+       "Ryze": 4,
+       "Akali": 5,
+       "Yasuo": 2,
+       "Azir": 1,
+       "Cassiopeia": 1
+      },
+      "lckGames": 4,
+      "lckRatingSum": 28.799999999999997,
+      "byComp": {
+       "cl12": {
+        "g": 9,
+        "r": 78.80000000000001,
+        "w": 8,
+        "k": 56,
+        "d": 25,
+        "a": 96
+       },
+       "lck12": {
+        "g": 4,
+        "r": 28.799999999999997,
+        "w": 2,
+        "k": 13,
+        "d": 13,
+        "a": 63
+       }
+      },
+      "pom": 2
+     },
+     "history": [],
+     "isUser": true,
+     "rookieSeason": 2026,
+     "lastRatings": [
+      5.7,
+      10,
+      10,
+      7.1,
+      9.9,
+      9,
+      7.3,
+      8,
+      6.1,
+      7.4
+     ],
+     "style": "라인전 괴물",
+     "mains": [
+      "Azir",
+      "Akali",
+      "Sylas"
+     ],
+     "statFrac": {
+      "pool": 0.22762311907859933,
+      "teamfight": 0.3914755233027086,
+      "decision": 0.754765736486319,
+      "mental": 0.7206816421659725,
+      "mechanics": 0.06081382986317673,
+      "laning": 0.08227807614515172
+     },
+     "career": {
+      "g": 0,
+      "k": 0,
+      "a": 0,
+      "pog": 0,
+      "titles": 0
+     },
+     "champIdle": {
+      "Azir": 3,
+      "Akali": 4,
+      "Sylas": 10,
+      "Anivia": 63,
+      "Vex": 63,
+      "Ahri": 17,
+      "Annie": 63,
+      "Ryze": 4,
+      "Cassiopeia": 6,
+      "Neeko": 63,
+      "Tristana": 63,
+      "Lissandra": 63,
+      "Yasuo": 63
+     }
+    },
+    {
+     "id": "p34",
+     "nick": "Smash",
+     "pos": "ADC",
+     "age": 26,
+     "teamId": "DK",
+     "squad": "main",
+     "region": "LCK",
+     "stats": {
+      "laning": 76,
+      "teamfight": 78,
+      "mechanics": 82,
+      "decision": 80,
+      "vision": 87,
+      "mental": 79,
+      "pool": 81,
+      "stamina": 84
+     },
+     "hidden": {
+      "potential": 81,
+      "growth": 1.06,
+      "variance": 3
+     },
+     "form": 1.818617476261623,
+     "champs": {
+      "Aphelios": 88.19999999999999,
+      "Kalista": 76.19999999999999,
+      "Sivir": 72.19999999999999,
+      "Ziggs": 69.8,
+      "Ezreal": 60.8,
+      "MissFortune": 64.39999999999999,
+      "KogMaw": 77,
+      "Senna": 64.39999999999999,
+      "Varus": 66.8,
+      "Ashe": 63,
+      "Caitlyn": 60.8
+     },
+     "contract": {
+      "salary": 472000000,
+      "endSeason": 2028,
+      "buyout": 1103000000,
+      "starter": true
+     },
+     "season": {
+      "games": 22,
+      "wins": 11,
+      "k": 90,
+      "d": 63,
+      "a": 186,
+      "ratingSum": 147.90000000000003,
+      "cs": 5258,
+      "dmgShare": 0,
+      "pogs": 3,
+      "champs": {
+       "Sivir": 4,
+       "Senna": 3,
+       "MissFortune": 3,
+       "Kalista": 4,
+       "Aphelios": 4,
+       "Ezreal": 1,
+       "Varus": 1,
+       "Ziggs": 1,
+       "Caitlyn": 1
+      },
+      "lckGames": 4,
+      "lckRatingSum": 28.6,
+      "byComp": {
+       "lckCup": {
+        "g": 18,
+        "r": 119.30000000000003,
+        "w": 9,
+        "k": 64,
+        "d": 49,
+        "a": 140
+       },
+       "lck12": {
+        "g": 4,
+        "r": 28.6,
+        "w": 2,
+        "k": 26,
+        "d": 14,
+        "a": 46
+       }
+      },
+      "pom": 2
+     },
+     "history": [],
+     "isUser": false,
+     "rookieSeason": 2018,
+     "lastRatings": [
+      6.2,
+      7.2,
+      4.4,
+      5,
+      4.7,
+      5.6,
+      8,
+      8.1,
+      4.5,
+      8
+     ],
+     "ko": "스매시",
+     "career": {
+      "g": 473,
+      "k": 1730,
+      "a": 2041,
+      "pog": 26,
+      "titles": 0
+     },
+     "champIdle": {}
+    },
+    {
+     "id": "p35",
+     "nick": "Career",
+     "pos": "SUP",
+     "age": 21,
+     "teamId": "DK",
+     "squad": "main",
+     "region": "LCK",
+     "stats": {
+      "laning": 77,
+      "teamfight": 89,
+      "mechanics": 79,
+      "decision": 83,
+      "vision": 81,
+      "mental": 84,
+      "pool": 89,
+      "stamina": 79
+     },
+     "hidden": {
+      "potential": 89,
+      "growth": 0.95,
+      "variance": 9
+     },
+     "form": 2.82657684847475,
+     "champs": {
+      "Nami": 77.6,
+      "Seraphine": 78,
+      "Alistar": 91.79999999999998,
+      "Milio": 71,
+      "Bard": 67.6,
+      "Rakan": 79.8,
+      "Leona": 73.19999999999999,
+      "Renata": 58,
+      "Blitzcrank": 77.79999999999998,
+      "Pyke": 65.8
+     },
+     "contract": {
+      "salary": 659000000,
+      "endSeason": 2027,
+      "buyout": 1639000000,
+      "starter": true
+     },
+     "season": {
+      "games": 22,
+      "wins": 11,
+      "k": 13,
+      "d": 52,
+      "a": 255,
+      "ratingSum": 176.6,
+      "cs": 721,
+      "dmgShare": 0,
+      "pogs": 5,
+      "champs": {
+       "Pyke": 1,
+       "Leona": 4,
+       "Blitzcrank": 6,
+       "Nami": 2,
+       "Alistar": 6,
+       "Bard": 2,
+       "Rakan": 1
+      },
+      "lckGames": 4,
+      "lckRatingSum": 33.1,
+      "byComp": {
+       "lckCup": {
+        "g": 18,
+        "r": 143.5,
+        "w": 9,
+        "k": 11,
+        "d": 40,
+        "a": 184
+       },
+       "lck12": {
+        "g": 4,
+        "r": 33.1,
+        "w": 2,
+        "k": 2,
+        "d": 12,
+        "a": 71
+       }
+      },
+      "pom": 2
+     },
+     "history": [],
+     "isUser": false,
+     "rookieSeason": 2023,
+     "lastRatings": [
+      6,
+      10,
+      6.9,
+      6.2,
+      5.6,
+      6.9,
+      8.6,
+      10,
+      7.4,
+      7.1
+     ],
+     "ko": "커리어",
+     "career": {
+      "g": 230,
+      "k": 287,
+      "a": 2468,
+      "pog": 21,
+      "titles": 0
+     },
+     "champIdle": {}
+    }
+   ],
+   "picks": [
+    "Gnar",
+    "Nocturne",
+    "Azir",
+    "Sivir",
+    "Bard"
+   ],
+   "mentalBonus": 2.4628,
+   "chem": 3.2200000000000006
+  },
+  "red": {
+   "team": {
+    "id": "GEN",
+    "code": "GEN",
+    "name": "젠지",
+    "color": "#AA8A00"
+   },
+   "players": [
+    {
+     "id": "p1",
+     "nick": "Kiin",
+     "pos": "TOP",
+     "age": 23,
+     "teamId": "GEN",
+     "squad": "main",
+     "region": "LCK",
+     "stats": {
+      "laning": 82,
+      "teamfight": 86,
+      "mechanics": 82,
+      "decision": 91,
+      "vision": 76,
+      "mental": 84,
+      "pool": 88,
+      "stamina": 85
+     },
+     "hidden": {
+      "potential": 90,
+      "growth": 1.24,
+      "variance": 8
+     },
+     "form": -3.9502753026412725,
+     "champs": {
+      "Rumble": 97.99999999999997,
+      "Yorick": 82.99999999999999,
+      "Riven": 98.79999999999998,
+      "Mordekaiser": 75.39999999999999,
+      "Gwen": 81.19999999999999,
+      "Ornn": 72.19999999999999,
+      "Shen": 74.59999999999998,
+      "Malphite": 68.6,
+      "Gnar": 66.39999999999999,
+      "Renekton": 58.8,
+      "Irelia": 72
+     },
+     "contract": {
+      "salary": 788000000,
+      "endSeason": 2027,
+      "buyout": 1297000000,
+      "starter": true
+     },
+     "season": {
+      "games": 45,
+      "wins": 29,
+      "k": 68,
+      "d": 99,
+      "a": 276,
+      "ratingSum": 276.09999999999997,
+      "cs": 9530,
+      "dmgShare": 0,
+      "pogs": 0,
+      "champs": {
+       "Yorick": 5,
+       "Rumble": 10,
+       "Shen": 7,
+       "Riven": 6,
+       "Gwen": 4,
+       "Ornn": 4,
+       "Mordekaiser": 3,
+       "Gnar": 3,
+       "Malphite": 2,
+       "Renekton": 1
+      },
+      "lckGames": 4,
+      "lckRatingSum": 20.8,
+      "byComp": {
+       "lckCup": {
+        "g": 23,
+        "r": 145,
+        "w": 15,
+        "k": 41,
+        "d": 51,
+        "a": 140
+       },
+       "fs": {
+        "g": 18,
+        "r": 110.3,
+        "w": 12,
+        "k": 24,
+        "d": 40,
+        "a": 128
+       },
+       "lck12": {
+        "g": 4,
+        "r": 20.8,
+        "w": 2,
+        "k": 3,
+        "d": 8,
+        "a": 8
+       }
+      }
+     },
+     "history": [],
+     "isUser": false,
+     "rookieSeason": 2021,
+     "lastRatings": [
+      7.6,
+      6.9,
+      4.7,
+      5.8,
+      5.5,
+      5.5,
+      5.9,
+      3.3,
+      6.4,
+      5.2
+     ],
+     "ko": "기인",
+     "career": {
+      "g": 326,
+      "k": 752,
+      "a": 1214,
+      "pog": 24,
+      "titles": 1
+     },
+     "champIdle": {}
+    },
+    {
+     "id": "p2",
+     "nick": "Canyon",
+     "pos": "JGL",
+     "age": 21,
+     "teamId": "GEN",
+     "squad": "main",
+     "region": "LCK",
+     "stats": {
+      "laning": 91,
+      "teamfight": 84,
+      "mechanics": 83,
+      "decision": 95,
+      "vision": 92,
+      "mental": 92,
+      "pool": 86,
+      "stamina": 87
+     },
+     "hidden": {
+      "potential": 90,
+      "growth": 1.15,
+      "variance": 10
+     },
+     "form": 6.621238572138563,
+     "champs": {
+      "RekSai": 91.59999999999998,
+      "Nocturne": 81.6,
+      "Diana": 90.99999999999999,
+      "Graves": 68.8,
+      "Maokai": 74.6,
+      "MonkeyKing": 100,
+      "Skarner": 86.39999999999998,
+      "Volibear": 71.8,
+      "Nidalee": 72.99999999999999,
+      "Elise": 84.6
+     },
+     "contract": {
+      "salary": 1346000000,
+      "endSeason": 2027,
+      "buyout": 2127000000,
+      "starter": true
+     },
+     "season": {
+      "games": 45,
+      "wins": 29,
+      "k": 139,
+      "d": 131,
+      "a": 417,
+      "ratingSum": 331.40000000000003,
+      "cs": 6669,
+      "dmgShare": 0,
+      "pogs": 5,
+      "champs": {
+       "MonkeyKing": 12,
+       "Nidalee": 5,
+       "Elise": 2,
+       "Graves": 1,
+       "RekSai": 7,
+       "Skarner": 8,
+       "Diana": 5,
+       "Nocturne": 2,
+       "Maokai": 2,
+       "Volibear": 1
+      },
+      "lckGames": 4,
+      "lckRatingSum": 28.2,
+      "byComp": {
+       "lckCup": {
+        "g": 23,
+        "r": 163.79999999999998,
+        "w": 15,
+        "k": 69,
+        "d": 69,
+        "a": 202
+       },
+       "fs": {
+        "g": 18,
+        "r": 139.4,
+        "w": 12,
+        "k": 64,
+        "d": 50,
+        "a": 191
+       },
+       "lck12": {
+        "g": 4,
+        "r": 28.2,
+        "w": 2,
+        "k": 6,
+        "d": 12,
+        "a": 24
+       }
+      }
+     },
+     "history": [],
+     "isUser": false,
+     "rookieSeason": 2023,
+     "lastRatings": [
+      8.8,
+      8.4,
+      8.5,
+      7,
+      7.7,
+      9,
+      6.1,
+      5.6,
+      9.7,
+      6.8
+     ],
+     "ko": "캐니언",
+     "career": {
+      "g": 198,
+      "k": 491,
+      "a": 1387,
+      "pog": 23,
+      "titles": 1
+     },
+     "champIdle": {}
+    },
+    {
+     "id": "p3",
+     "nick": "Chovy",
+     "pos": "MID",
+     "age": 22,
+     "teamId": "GEN",
+     "squad": "main",
+     "region": "LCK",
+     "stats": {
+      "laning": 90,
+      "teamfight": 91,
+      "mechanics": 96,
+      "decision": 78,
+      "vision": 93,
+      "mental": 83,
+      "pool": 86,
+      "stamina": 94
+     },
+     "hidden": {
+      "potential": 95,
+      "growth": 1.2,
+      "variance": 10
+     },
+     "form": 4.352622739980267,
+     "champs": {
+      "Ahri": 100,
+      "Ryze": 90.99999999999999,
+      "Galio": 97.8,
+      "Lissandra": 64.39999999999999,
+      "Vex": 78.6,
+      "Viktor": 91.79999999999998,
+      "TwistedFate": 81.39999999999998,
+      "Annie": 86.79999999999998,
+      "Anivia": 80,
+      "Leblanc": 82.19999999999999,
+      "Tristana": 73.8
+     },
+     "contract": {
+      "salary": 1361000000,
+      "endSeason": 2027,
+      "buyout": 2447000000,
+      "starter": true
+     },
+     "season": {
+      "games": 45,
+      "wins": 29,
+      "k": 207,
+      "d": 136,
+      "a": 377,
+      "ratingSum": 320.79999999999995,
+      "cs": 9490,
+      "dmgShare": 0,
+      "pogs": 5,
+      "champs": {
+       "Ahri": 9,
+       "Viktor": 6,
+       "TwistedFate": 8,
+       "Annie": 6,
+       "Leblanc": 4,
+       "Ryze": 5,
+       "Galio": 1,
+       "Lissandra": 3,
+       "Vex": 2,
+       "Tristana": 1
+      },
+      "lckGames": 4,
+      "lckRatingSum": 24.5,
+      "byComp": {
+       "lckCup": {
+        "g": 23,
+        "r": 164.49999999999997,
+        "w": 15,
+        "k": 109,
+        "d": 68,
+        "a": 181
+       },
+       "fs": {
+        "g": 18,
+        "r": 131.79999999999998,
+        "w": 12,
+        "k": 91,
+        "d": 58,
+        "a": 175
+       },
+       "lck12": {
+        "g": 4,
+        "r": 24.5,
+        "w": 2,
+        "k": 7,
+        "d": 10,
+        "a": 21
+       }
+      }
+     },
+     "history": [],
+     "isUser": false,
+     "rookieSeason": 2022,
+     "lastRatings": [
+      8.4,
+      7.6,
+      6.5,
+      7.3,
+      8.5,
+      7.7,
+      4.2,
+      5.5,
+      6.7,
+      8.1
+     ],
+     "ko": "쵸비",
+     "career": {
+      "g": 212,
+      "k": 537,
+      "a": 814,
+      "pog": 17,
+      "titles": 1
+     },
+     "champIdle": {}
+    },
+    {
+     "id": "p4",
+     "nick": "Ruler",
+     "pos": "ADC",
+     "age": 21,
+     "teamId": "GEN",
+     "squad": "main",
+     "region": "LCK",
+     "stats": {
+      "laning": 99,
+      "teamfight": 80,
+      "mechanics": 99,
+      "decision": 89,
+      "vision": 83,
+      "mental": 88,
+      "pool": 93,
+      "stamina": 88
+     },
+     "hidden": {
+      "potential": 95,
+      "growth": 0.89,
+      "variance": 9
+     },
+     "form": 5.392098173776839,
+     "champs": {
+      "Senna": 95.19999999999997,
+      "Lucian": 84.8,
+      "KogMaw": 98.39999999999998,
+      "Jhin": 79,
+      "Jinx": 84.6,
+      "Kaisa": 89.39999999999998,
+      "Ezreal": 76.59999999999998,
+      "Varus": 72.8,
+      "Caitlyn": 71,
+      "Twitch": 80.39999999999999,
+      "Draven": 58,
+      "Sivir": 82.79999999999998,
+      "Aphelios": 72
+     },
+     "contract": {
+      "salary": 1664000000,
+      "endSeason": 2026,
+      "buyout": 3602000000,
+      "starter": true
+     },
+     "season": {
+      "games": 45,
+      "wins": 29,
+      "k": 304,
+      "d": 129,
+      "a": 278,
+      "ratingSum": 333.59999999999997,
+      "cs": 10589,
+      "dmgShare": 0,
+      "pogs": 10,
+      "champs": {
+       "Sivir": 6,
+       "Kaisa": 8,
+       "Twitch": 3,
+       "Ezreal": 7,
+       "Senna": 9,
+       "KogMaw": 8,
+       "Jinx": 2,
+       "Lucian": 1,
+       "Varus": 1
+      },
+      "lckGames": 4,
+      "lckRatingSum": 29.1,
+      "byComp": {
+       "lckCup": {
+        "g": 23,
+        "r": 162.6,
+        "w": 15,
+        "k": 138,
+        "d": 68,
+        "a": 132
+       },
+       "fs": {
+        "g": 18,
+        "r": 141.89999999999998,
+        "w": 12,
+        "k": 147,
+        "d": 51,
+        "a": 134
+       },
+       "lck12": {
+        "g": 4,
+        "r": 29.1,
+        "w": 2,
+        "k": 19,
+        "d": 10,
+        "a": 12
+       }
+      },
+      "pom": 2
+     },
+     "history": [],
+     "isUser": false,
+     "rookieSeason": 2023,
+     "lastRatings": [
+      7,
+      10,
+      5.7,
+      6.6,
+      10,
+      9.2,
+      7.5,
+      6.4,
+      6.8,
+      8.4
+     ],
+     "ko": "룰러",
+     "alias": "라인의 지배자",
+     "career": {
+      "g": 176,
+      "k": 658,
+      "a": 776,
+      "pog": 19,
+      "titles": 1
+     },
+     "champIdle": {}
+    },
+    {
+     "id": "p5",
+     "nick": "Duro",
+     "pos": "SUP",
+     "age": 21,
+     "teamId": "GEN",
+     "squad": "main",
+     "region": "LCK",
+     "stats": {
+      "laning": 72,
+      "teamfight": 96,
+      "mechanics": 72,
+      "decision": 95,
+      "vision": 82,
+      "mental": 74,
+      "pool": 79,
+      "stamina": 82
+     },
+     "hidden": {
+      "potential": 89,
+      "growth": 1.02,
+      "variance": 4
+     },
+     "form": 9.335316947089828,
+     "champs": {
+      "Bard": 88.99999999999999,
+      "Rakan": 81.6,
+      "Janna": 84.59999999999998,
+      "Lulu": 85.79999999999998,
+      "Braum": 67,
+      "Thresh": 99.99999999999997,
+      "Renata": 57,
+      "Blitzcrank": 79.79999999999998,
+      "Yuumi": 59.8,
+      "Rell": 60.999999999999986,
+      "Nami": 73.39999999999999
+     },
+     "contract": {
+      "salary": 771000000,
+      "endSeason": 2028,
+      "buyout": 1775000000,
+      "starter": true
+     },
+     "season": {
+      "games": 45,
+      "wins": 29,
+      "k": 32,
+      "d": 130,
+      "a": 528,
+      "ratingSum": 371.1999999999999,
+      "cs": 1375,
+      "dmgShare": 0,
+      "pogs": 9,
+      "champs": {
+       "Blitzcrank": 6,
+       "Thresh": 10,
+       "Janna": 7,
+       "Rell": 5,
+       "Rakan": 2,
+       "Lulu": 6,
+       "Nami": 3,
+       "Bard": 5,
+       "Yuumi": 1
+      },
+      "lckGames": 4,
+      "lckRatingSum": 32.199999999999996,
+      "byComp": {
+       "lckCup": {
+        "g": 23,
+        "r": 186.49999999999997,
+        "w": 15,
+        "k": 16,
+        "d": 62,
+        "a": 250
+       },
+       "fs": {
+        "g": 18,
+        "r": 152.50000000000003,
+        "w": 12,
+        "k": 14,
+        "d": 59,
+        "a": 249
+       },
+       "lck12": {
+        "g": 4,
+        "r": 32.199999999999996,
+        "w": 2,
+        "k": 2,
+        "d": 9,
+        "a": 29
+       }
+      },
+      "pom": 9
+     },
+     "history": [],
+     "isUser": false,
+     "rookieSeason": 2023,
+     "lastRatings": [
+      8.9,
+      8.4,
+      6.3,
+      6.3,
+      9.9,
+      9.4,
+      7.3,
+      6.8,
+      9.7,
+      8.4
+     ],
+     "ko": "듀로",
+     "career": {
+      "g": 211,
+      "k": 242,
+      "a": 2085,
+      "pog": 20,
+      "titles": 1
+     },
+     "champIdle": {}
+    }
+   ],
+   "picks": [
+    "Malphite",
+    "Maokai",
+    "Ahri",
+    "Kaisa",
+    "Thresh"
+   ],
+   "mentalBonus": 0,
+   "chem": 0
+  },
+  "seed": 374635097,
+  "meta": {
+   "year": 2026,
+   "num": 8,
+   "version": "26.8",
+   "power": {
+    "Aatrox": -0.3,
+    "Ambessa": -0.5,
+    "Camille": -1.1,
+    "Gnar": 0.6,
+    "Gragas": 0.9,
+    "Gwen": -1,
+    "Jax": 1.8,
+    "Jayce": -0.7,
+    "KSante": -0.6,
+    "Renekton": -0.3,
+    "Rumble": -0.3,
+    "Sion": 0.9,
+    "Ornn": -1.2,
+    "Kennen": 0.7,
+    "Fiora": 0.3,
+    "Yorick": -0.5,
+    "Poppy": -0.5,
+    "Malphite": 0.5,
+    "Irelia": -0.5,
+    "Gangplank": -0.3,
+    "Shen": -0.3,
+    "Mordekaiser": -0.2,
+    "Darius": -0.3,
+    "Vladimir": -0.7,
+    "Riven": -0.9,
+    "Kled": -0.3,
+    "LeeSin": 0.9,
+    "Viego": 0.3,
+    "Vi": -1.2,
+    "XinZhao": 0.3,
+    "Sejuani": 0.7,
+    "Maokai": 0.6,
+    "Nidalee": -0.3,
+    "Elise": -0.3,
+    "JarvanIV": -1.6,
+    "MonkeyKing": 0.2,
+    "Skarner": 0.6,
+    "Kindred": 0.5,
+    "Graves": -0.3,
+    "Belveth": 0.3,
+    "Lillia": -0.6,
+    "Diana": 0.8,
+    "Nocturne": -0.3,
+    "RekSai": 0.6,
+    "Taliyah": -1.5,
+    "Ivern": 1,
+    "Pantheon": -0.3,
+    "Kayn": 0.7,
+    "Hecarim": -1.1,
+    "Zac": 0.4,
+    "Volibear": -0.3,
+    "Azir": 1,
+    "Orianna": 0.4,
+    "Ahri": 0.3,
+    "Syndra": -0.4,
+    "Viktor": -0.7,
+    "Sylas": -0.6,
+    "Leblanc": 0.3,
+    "Corki": 0.2,
+    "Yone": -0.2,
+    "Yasuo": 0.7,
+    "Akali": -0.1,
+    "Galio": -0.9,
+    "Tristana": -0.3,
+    "Hwei": -0.3,
+    "Aurora": -0.3,
+    "Ryze": 0.8,
+    "TwistedFate": 0.6,
+    "Annie": 0.3,
+    "Cassiopeia": 0.9,
+    "Zoe": 0.5,
+    "Lissandra": 0.3,
+    "Vex": -0.3,
+    "Mel": -0.3,
+    "Neeko": -0.5,
+    "Anivia": -0.8,
+    "AurelionSol": 0.6,
+    "Kaisa": 0.3,
+    "Varus": -0.3,
+    "Ezreal": 0.6,
+    "Xayah": 0.3,
+    "Jinx": -0.3,
+    "Aphelios": -0.2,
+    "Zeri": 0.4,
+    "Kalista": 1.3,
+    "Jhin": -0.3,
+    "Ashe": -0.1,
+    "Caitlyn": 1.9,
+    "Lucian": -1.1,
+    "Senna": 0.3,
+    "Sivir": 0.3,
+    "Draven": 0.3,
+    "Smolder": 0.3,
+    "Ziggs": 0.7,
+    "KogMaw": 0,
+    "MissFortune": -0.5,
+    "Twitch": -0.3,
+    "Rakan": -0.3,
+    "Nautilus": -1.8,
+    "Alistar": -0.3,
+    "Leona": 1,
+    "Rell": 1.2,
+    "Braum": -0.7,
+    "Thresh": 0.3,
+    "Renata": -0.3,
+    "Lulu": 0.2,
+    "Milio": 0.1,
+    "Karma": 0.3,
+    "Bard": 1,
+    "Pyke": 0.7,
+    "Blitzcrank": 0.4,
+    "Taric": -1.2,
+    "Yuumi": -0.4,
+    "Nami": -0.3,
+    "Janna": -0.1,
+    "Seraphine": -0.5,
+    "Zilean": 0.3
+   },
+   "tiers": {
+    "KSante": "3",
+    "Gragas": "OP",
+    "Sion": "1",
+    "Darius": "2",
+    "Kennen": "1",
+    "Shen": "2",
+    "Vladimir": "3",
+    "Ornn": "4",
+    "Jayce": "3",
+    "Yorick": "3",
+    "Fiora": "2",
+    "Gwen": "4",
+    "Jax": "OP",
+    "Mordekaiser": "2",
+    "Gangplank": "2",
+    "Kled": "3",
+    "Malphite": "1",
+    "Renekton": "2",
+    "Rumble": "2",
+    "Aatrox": "2",
+    "Ambessa": "3",
+    "Poppy": "3",
+    "Irelia": "3",
+    "Gnar": "1",
+    "Riven": "4",
+    "Camille": "4",
+    "Sejuani": "1",
+    "RekSai": "2",
+    "Kindred": "2",
+    "Zac": "2",
+    "Taliyah": "4",
+    "Hecarim": "4",
+    "XinZhao": "2",
+    "Diana": "1",
+    "Viego": "2",
+    "Lillia": "3",
+    "Kayn": "1",
+    "MonkeyKing": "2",
+    "Ivern": "OP",
+    "Nidalee": "3",
+    "Graves": "3",
+    "Pantheon": "3",
+    "Skarner": "2",
+    "Elise": "3",
+    "Maokai": "1",
+    "Volibear": "3",
+    "Nocturne": "3",
+    "LeeSin": "OP",
+    "Belveth": "2",
+    "Vi": "4",
+    "JarvanIV": "4",
+    "Sylas": "4",
+    "Yasuo": "1",
+    "Aurora": "3",
+    "TwistedFate": "1",
+    "Corki": "2",
+    "Viktor": "4",
+    "Zoe": "2",
+    "Orianna": "2",
+    "Ahri": "2",
+    "Hwei": "3",
+    "Annie": "2",
+    "Leblanc": "2",
+    "Mel": "3",
+    "Akali": "2",
+    "Yone": "3",
+    "Vex": "3",
+    "Azir": "OP",
+    "Ryze": "1",
+    "AurelionSol": "1",
+    "Lissandra": "2",
+    "Syndra": "3",
+    "Neeko": "3",
+    "Galio": "4",
+    "Cassiopeia": "OP",
+    "Tristana": "3",
+    "Anivia": "4",
+    "Ezreal": "1",
+    "MissFortune": "4",
+    "Kaisa": "2",
+    "Draven": "2",
+    "Aphelios": "3",
+    "Sivir": "2",
+    "Smolder": "2",
+    "Senna": "2",
+    "Twitch": "4",
+    "Kalista": "1",
+    "Ziggs": "1",
+    "KogMaw": "3",
+    "Ashe": "3",
+    "Zeri": "2",
+    "Xayah": "2",
+    "Caitlyn": "OP",
+    "Varus": "3",
+    "Jhin": "3",
+    "Jinx": "3",
+    "Lucian": "4",
+    "Rell": "OP",
+    "Leona": "1",
+    "Janna": "2",
+    "Blitzcrank": "2",
+    "Thresh": "2",
+    "Karma": "2",
+    "Zilean": "2",
+    "Nautilus": "4",
+    "Lulu": "2",
+    "Milio": "2",
+    "Nami": "3",
+    "Bard": "1",
+    "Renata": "3",
+    "Rakan": "3",
+    "Alistar": "3",
+    "Pyke": "1",
+    "Yuumi": "3",
+    "Seraphine": "3",
+    "Braum": "4",
+    "Taric": "4"
+   },
+   "notes": [
+    {
+     "champ": "Taliyah",
+     "type": "nerf",
+     "lines": [
+      "E 보호막 흡수량: 20 → 5",
+      "E 기본 공격력: 90 → 70"
+     ],
+     "from": "2",
+     "to": "4"
+    },
+    {
+     "champ": "Azir",
+     "type": "buff",
+     "lines": [
+      "W 사거리: 70 → 80",
+      "Q 사거리: 85 → 105"
+     ],
+     "from": "3",
+     "to": "OP"
+    },
+    {
+     "champ": "Kalista",
+     "type": "buff",
+     "lines": [
+      "W 재사용 대기시간: 15초 → 13초",
+      "R 피해량: 45 → 55"
+     ],
+     "from": "2",
+     "to": "1"
+    },
+    {
+     "champ": "Galio",
+     "type": "nerf",
+     "lines": [
+      "E 레벨당 체력: 75 → 60"
+     ],
+     "from": "OP",
+     "to": "4"
+    },
+    {
+     "champ": "Nautilus",
+     "type": "nerf",
+     "lines": [
+      "W 마나 소모량: 19 → 21",
+      "E 사거리: 65 → 60"
+     ],
+     "from": "2",
+     "to": "4"
+    },
+    {
+     "champ": "Maokai",
+     "type": "buff",
+     "lines": [
+      "R 둔화 지속시간: 60 → 70",
+      "R 보호막 흡수량: 45 → 65"
+     ],
+     "from": "3",
+     "to": "1"
+    },
+    {
+     "champ": "Corki",
+     "type": "buff",
+     "lines": [
+      "기본 지속 효과 체력 회복량: 70 → 85"
+     ],
+     "from": "4",
+     "to": "2"
+    },
+    {
+     "champ": "Hecarim",
+     "type": "nerf",
+     "lines": [
+      "E 피해량: 60 → 55",
+      "W 피해량: 25 → 20"
+     ],
+     "from": "2",
+     "to": "4"
+    },
+    {
+     "champ": "KSante",
+     "type": "nerf",
+     "lines": [
+      "R 재사용 대기시간: 12초 → 15초",
+      "W 기본 방어력: 70 → 65"
+     ],
+     "from": "OP",
+     "to": "3"
+    },
+    {
+     "champ": "Pyke",
+     "type": "buff",
+     "lines": [
+      "E 기본 방어력: 65 → 80"
+     ],
+     "from": "3",
+     "to": "1"
+    },
+    {
+     "champ": "Caitlyn",
+     "type": "buff",
+     "lines": [
+      "E 둔화 지속시간: 80 → 85"
+     ],
+     "from": "3",
+     "to": "OP"
+    }
+   ],
+   "history": [
+    {
+     "version": "26.8",
+     "notes": [
+      {
+       "champ": "Taliyah",
+       "type": "nerf",
+       "lines": [
+        "E 보호막 흡수량: 20 → 5",
+        "E 기본 공격력: 90 → 70"
+       ],
+       "from": "2",
+       "to": "4"
+      },
+      {
+       "champ": "Azir",
+       "type": "buff",
+       "lines": [
+        "W 사거리: 70 → 80",
+        "Q 사거리: 85 → 105"
+       ],
+       "from": "3",
+       "to": "OP"
+      },
+      {
+       "champ": "Kalista",
+       "type": "buff",
+       "lines": [
+        "W 재사용 대기시간: 15초 → 13초",
+        "R 피해량: 45 → 55"
+       ],
+       "from": "2",
+       "to": "1"
+      },
+      {
+       "champ": "Galio",
+       "type": "nerf",
+       "lines": [
+        "E 레벨당 체력: 75 → 60"
+       ],
+       "from": "OP",
+       "to": "4"
+      },
+      {
+       "champ": "Nautilus",
+       "type": "nerf",
+       "lines": [
+        "W 마나 소모량: 19 → 21",
+        "E 사거리: 65 → 60"
+       ],
+       "from": "2",
+       "to": "4"
+      },
+      {
+       "champ": "Maokai",
+       "type": "buff",
+       "lines": [
+        "R 둔화 지속시간: 60 → 70",
+        "R 보호막 흡수량: 45 → 65"
+       ],
+       "from": "3",
+       "to": "1"
+      },
+      {
+       "champ": "Corki",
+       "type": "buff",
+       "lines": [
+        "기본 지속 효과 체력 회복량: 70 → 85"
+       ],
+       "from": "4",
+       "to": "2"
+      },
+      {
+       "champ": "Hecarim",
+       "type": "nerf",
+       "lines": [
+        "E 피해량: 60 → 55",
+        "W 피해량: 25 → 20"
+       ],
+       "from": "2",
+       "to": "4"
+      },
+      {
+       "champ": "KSante",
+       "type": "nerf",
+       "lines": [
+        "R 재사용 대기시간: 12초 → 15초",
+        "W 기본 방어력: 70 → 65"
+       ],
+       "from": "OP",
+       "to": "3"
+      },
+      {
+       "champ": "Pyke",
+       "type": "buff",
+       "lines": [
+        "E 기본 방어력: 65 → 80"
+       ],
+       "from": "3",
+       "to": "1"
+      },
+      {
+       "champ": "Caitlyn",
+       "type": "buff",
+       "lines": [
+        "E 둔화 지속시간: 80 → 85"
+       ],
+       "from": "3",
+       "to": "OP"
+      }
+     ]
+    },
+    {
+     "version": "26.7",
+     "notes": [
+      {
+       "champ": "Shen",
+       "type": "nerf",
+       "lines": [
+        "E 체력 회복량: 80 → 70"
+       ],
+       "from": "1",
+       "to": "3"
+      },
+      {
+       "champ": "Ornn",
+       "type": "nerf",
+       "lines": [
+        "W 보호막 흡수량: 90 → 85"
+       ],
+       "from": "2",
+       "to": "4"
+      },
+      {
+       "champ": "Janna",
+       "type": "nerf",
+       "lines": [
+        "R 피해량: 50 → 30",
+        "Q 마나 소모량: 20 → 22"
+       ],
+       "from": "1",
+       "to": "2"
+      },
+      {
+       "champ": "Corki",
+       "type": "nerf",
+       "lines": [
+        "R 보호막 흡수량: 45 → 35"
+       ],
+       "from": "1",
+       "to": "4"
+      },
+      {
+       "champ": "Cassiopeia",
+       "type": "buff",
+       "lines": [
+        "R 보호막 흡수량: 35 → 40",
+        "W 재사용 대기시간: 15초 → 13초"
+       ],
+       "from": "4",
+       "to": "OP"
+      },
+      {
+       "champ": "Jax",
+       "type": "buff",
+       "lines": [
+        "R 레벨당 체력: 60 → 70",
+        "Q 체력 회복량: 85 → 100"
+       ],
+       "from": "2",
+       "to": "OP"
+      }
+     ]
+    },
+    {
+     "version": "26.6",
+     "notes": [
+      {
+       "champ": "Diana",
+       "type": "buff",
+       "lines": [
+        "기본 지속 효과 체력 회복량: 90 → 105"
+       ],
+       "from": "4",
+       "to": "1"
+      },
+      {
+       "champ": "Gnar",
+       "type": "buff",
+       "lines": [
+        "기본 지속 효과 보호막 흡수량: 85 → 105"
+       ],
+       "from": "4",
+       "to": "1"
+      },
+      {
+       "champ": "Skarner",
+       "type": "buff",
+       "lines": [
+        "E 체력 회복량: 35 → 55",
+        "R 둔화 지속시간: 75 → 80"
+       ],
+       "from": "2",
+       "to": "1"
+      },
+      {
+       "champ": "Belveth",
+       "type": "buff",
+       "lines": [
+        "R 체력 회복량: 55 → 60"
+       ],
+       "from": "3",
+       "to": "2"
+      },
+      {
+       "champ": "Ryze",
+       "type": "buff",
+       "lines": [
+        "기본 지속 효과 기본 방어력: 85 → 105"
+       ],
+       "from": "4",
+       "to": "OP"
+      },
+      {
+       "champ": "LeeSin",
+       "type": "buff",
+       "lines": [
+        "기본 지속 효과 기본 방어력: 60 → 75",
+        "기본 지속 효과 사거리: 85 → 100"
+       ],
+       "from": "3",
+       "to": "OP"
+      },
+      {
+       "champ": "Malphite",
+       "type": "buff",
+       "lines": [
+        "Q 피해량: 50 → 55"
+       ],
+       "from": "2",
+       "to": "2"
+      },
+      {
+       "champ": "Galio",
+       "type": "buff",
+       "lines": [
+        "W 사거리: 70 → 75",
+        "Q 보호막 흡수량: 90 → 105"
+       ],
+       "from": "4",
+       "to": "OP"
+      },
+      {
+       "champ": "Gwen",
+       "type": "nerf",
+       "lines": [
+        "W 기본 공격력: 30 → 10",
+        "기본 지속 효과 사거리: 65 → 60"
+       ],
+       "from": "2",
+       "to": "4"
+      },
+      {
+       "champ": "Viktor",
+       "type": "nerf",
+       "lines": [
+        "Q 체력 회복량: 90 → 80"
+       ],
+       "from": "1",
+       "to": "4"
+      }
+     ]
+    },
+    {
+     "version": "26.5",
+     "notes": [
+      {
+       "champ": "Ryze",
+       "type": "nerf",
+       "lines": [
+        "기본 지속 효과 마나 소모량: 12 → 15",
+        "Q 체력 회복량: 75 → 65"
+       ],
+       "from": "1",
+       "to": "4"
+      },
+      {
+       "champ": "Sylas",
+       "type": "nerf",
+       "lines": [
+        "E 재사용 대기시간: 11초 → 12초",
+        "W 피해량: 70 → 50"
+       ],
+       "from": "OP",
+       "to": "3"
+      },
+      {
+       "champ": "Bard",
+       "type": "buff",
+       "lines": [
+        "기본 지속 효과 마나 소모량: 14 → 12",
+        "W 기본 방어력: 85 → 95"
+       ],
+       "from": "3",
+       "to": "1"
+      },
+      {
+       "champ": "Jayce",
+       "type": "nerf",
+       "lines": [
+        "E 재사용 대기시간: 7초 → 9초"
+       ],
+       "from": "1",
+       "to": "4"
+      },
+      {
+       "champ": "Aphelios",
+       "type": "nerf",
+       "lines": [
+        "E 마나 소모량: 17 → 20",
+        "R 피해량: 30 → 20"
+       ],
+       "from": "2",
+       "to": "3"
+      },
+      {
+       "champ": "Yorick",
+       "type": "nerf",
+       "lines": [
+        "R 마나 소모량: 13 → 15"
+       ],
+       "from": "2",
+       "to": "3"
+      }
+     ]
+    },
+    {
+     "version": "26.4",
+     "notes": [
+      {
+       "champ": "Vladimir",
+       "type": "nerf",
+       "lines": [
+        "E 재사용 대기시간: 14초 → 17초",
+        "W 보호막 흡수량: 30 → 20"
+       ],
+       "from": "2",
+       "to": "4"
+      },
+      {
+       "champ": "MissFortune",
+       "type": "nerf",
+       "lines": [
+        "Q 마나 소모량: 16 → 17"
+       ],
+       "from": "1",
+       "to": "4"
+      },
+      {
+       "champ": "Ziggs",
+       "type": "buff",
+       "lines": [
+        "E 체력 회복량: 45 → 60",
+        "E 기본 방어력: 85 → 100"
+       ],
+       "from": "3",
+       "to": "OP"
+      },
+      {
+       "champ": "Twitch",
+       "type": "nerf",
+       "lines": [
+        "기본 지속 효과 체력 회복량: 90 → 75"
+       ],
+       "from": "2",
+       "to": "3"
+      },
+      {
+       "champ": "Lissandra",
+       "type": "buff",
+       "lines": [
+        "E 마나 소모량: 6 → 5"
+       ],
+       "from": "3",
+       "to": "2"
+      },
+      {
+       "champ": "Darius",
+       "type": "nerf",
+       "lines": [
+        "E 재사용 대기시간: 14초 → 16초",
+        "기본 지속 효과 레벨당 체력: 80 → 65"
+       ],
+       "from": "1",
+       "to": "3"
+      }
+     ]
+    },
+    {
+     "version": "26.3",
+     "notes": [
+      {
+       "champ": "AurelionSol",
+       "type": "buff",
+       "lines": [
+        "R 피해량: 70 → 85"
+       ],
+       "from": "3",
+       "to": "1"
+      },
+      {
+       "champ": "Aurora",
+       "type": "nerf",
+       "lines": [
+        "기본 지속 효과 둔화 지속시간: 60 → 50"
+       ],
+       "from": "1",
+       "to": "3"
+      },
+      {
+       "champ": "Kayn",
+       "type": "buff",
+       "lines": [
+        "E 둔화 지속시간: 35 → 40",
+        "기본 지속 효과 보호막 흡수량: 40 → 55"
+       ],
+       "from": "2",
+       "to": "1"
+      },
+      {
+       "champ": "Ivern",
+       "type": "buff",
+       "lines": [
+        "R 피해량: 65 → 70"
+       ],
+       "from": "2",
+       "to": "OP"
+      },
+      {
+       "champ": "Hwei",
+       "type": "nerf",
+       "lines": [
+        "Q 기본 방어력: 35 → 20",
+        "R 체력 회복량: 80 → 70"
+       ],
+       "from": "2",
+       "to": "3"
+      },
+      {
+       "champ": "Lillia",
+       "type": "nerf",
+       "lines": [
+        "Q 체력 회복량: 25 → 20"
+       ],
+       "from": "2",
+       "to": "4"
+      }
+     ]
+    },
+    {
+     "version": "26.2",
+     "notes": [
+      {
+       "champ": "Tristana",
+       "type": "buff",
+       "lines": [
+        "E 기본 방어력: 75 → 80"
+       ],
+       "from": "4",
+       "to": "3"
+      },
+      {
+       "champ": "Ryze",
+       "type": "buff",
+       "lines": [
+        "R 둔화 지속시간: 85 → 95"
+       ],
+       "from": "3",
+       "to": "1"
+      },
+      {
+       "champ": "Diana",
+       "type": "nerf",
+       "lines": [
+        "기본 지속 효과 피해량: 55 → 35",
+        "Q 마나 소모량: 16 → 17"
+       ],
+       "from": "2",
+       "to": "4"
+      },
+      {
+       "champ": "Xayah",
+       "type": "buff",
+       "lines": [
+        "Q 마나 소모량: 9 → 6",
+        "W 체력 회복량: 30 → 35"
+       ],
+       "from": "3",
+       "to": "2"
+      },
+      {
+       "champ": "Zeri",
+       "type": "buff",
+       "lines": [
+        "W 피해량: 25 → 40"
+       ],
+       "from": "3",
+       "to": "1"
+      },
+      {
+       "champ": "Mel",
+       "type": "nerf",
+       "lines": [
+        "E 재사용 대기시간: 18초 → 20초",
+        "W 기본 공격력: 30 → 10"
+       ],
+       "from": "2",
+       "to": "3"
+      }
+     ]
+    }
+   ]
+  },
+  "userPid": "p238",
+  "userMods": {
+   "condition": 90,
+   "mental": 97.256,
+   "fatigue": 5.635000000000002,
+   "equip": 0
+  },
+  "gameNo": 1
+ },
+ "choices": [
+  {
+   "t": 250,
+   "id": "obj:dragon:sideOut",
+   "opt": 1
+  },
+  {
+   "t": 630,
+   "id": "mid_invade",
+   "opt": 0
+  },
+  {
+   "t": 950,
+   "id": "mid_flank",
+   "opt": 0
+  }
+ ],
+ "recent": [
+  {
+   "t": 1210,
+   "ps": [
+    [
+     "p31",
+     0.702,
+     0.7109,
+     1,
+     1,
+     "objContest",
+     ""
+    ],
+    [
+     "p32",
+     0.6902,
+     0.6821,
+     1,
+     1,
+     "objContest",
+     ""
+    ],
+    [
+     "p238",
+     0.6914,
+     0.6604,
+     1,
+     1,
+     "objContest",
+     ""
+    ],
+    [
+     "p34",
+     0.6809,
+     0.6515,
+     1,
+     1,
+     "objContest",
+     ""
+    ],
+    [
+     "p35",
+     0.6608,
+     0.6916,
+     1,
+     1,
+     "objContest",
+     ""
+    ],
+    [
+     "p1",
+     0.6496,
+     0.5099,
+     1,
+     1,
+     "objTake",
+     ""
+    ],
+    [
+     "p2",
+     0.6706,
+     0.7018,
+     1,
+     1,
+     "objTake",
+     ""
+    ],
+    [
+     "p3",
+     0.6629,
+     0.6992,
+     1,
+     1,
+     "objTake",
+     ""
+    ],
+    [
+     "p4",
+     0.686,
+     0.7059,
+     1,
+     1,
+     "objTake",
+     ""
+    ],
+    [
+     "p5",
+     0.6711,
+     0.7254,
+     1,
+     1,
+     "objTake",
+     ""
+    ]
+   ],
+   "plans": [
+    "드래곤 견제",
+    "드래곤 처치"
+   ],
+   "waves": [
+    0.5,
+    0.5,
+    0.578
+   ]
+  },
+  {
+   "t": 1215,
+   "ps": [
+    [
+     "p31",
+     0.679,
+     0.725,
+     1,
+     1,
+     "objContest",
+     ""
+    ],
+    [
+     "p32",
+     0.6496,
+     0.6925,
+     1,
+     1,
+     "objContest",
+     ""
+    ],
+    [
+     "p238",
+     0.69,
+     0.7086,
+     1,
+     1,
+     "objContest",
+     ""
+    ],
+    [
+     "p34",
+     0.6766,
+     0.6716,
+     1,
+     1,
+     "objContest",
+     ""
+    ],
+    [
+     "p35",
+     0.6719,
+     0.684,
+     1,
+     1,
+     "objContest",
+     ""
+    ],
+    [
+     "p1",
+     0.6684,
+     0.5744,
+     1,
+     1,
+     "objTake",
+     ""
+    ],
+    [
+     "p2",
+     0.668,
+     0.685,
+     1,
+     1,
+     "objTake",
+     ""
+    ],
+    [
+     "p3",
+     0.6832,
+     0.6951,
+     1,
+     1,
+     "objTake",
+     ""
+    ],
+    [
+     "p4",
+     0.6752,
+     0.7201,
+     1,
+     1,
+     "objTake",
+     ""
+    ],
+    [
+     "p5",
+     0.659,
+     0.7006,
+     1,
+     1,
+     "objTake",
+     ""
+    ]
+   ],
+   "plans": [
+    "드래곤 견제",
+    "드래곤 처치"
+   ],
+   "waves": [
+    0.5,
+    0.5,
+    0.572
+   ]
+  },
+  {
+   "t": 1220,
+   "ps": [
+    [
+     "p31",
+     0.6567,
+     0.7027,
+     1,
+     1,
+     "objContest",
+     ""
+    ],
+    [
+     "p32",
+     0.6632,
+     0.6799,
+     1,
+     1,
+     "objContest",
+     ""
+    ],
+    [
+     "p238",
+     0.6677,
+     0.7098,
+     1,
+     1,
+     "objContest",
+     ""
+    ],
+    [
+     "p34",
+     0.689,
+     0.7105,
+     1,
+     1,
+     "objContest",
+     ""
+    ],
+    [
+     "p35",
+     0.6879,
+     0.6969,
+     1,
+     1,
+     "objContest",
+     ""
+    ],
+    [
+     "p1",
+     0.6851,
+     0.6395,
+     1,
+     1,
+     "objTake",
+     ""
+    ],
+    [
+     "p2",
+     0.6763,
+     0.6941,
+     1,
+     1,
+     "objTake",
+     ""
+    ],
+    [
+     "p3",
+     0.6886,
+     0.7125,
+     1,
+     1,
+     "objTake",
+     ""
+    ],
+    [
+     "p4",
+     0.6708,
+     0.7005,
+     1,
+     1,
+     "objTake",
+     ""
+    ],
+    [
+     "p5",
+     0.6915,
+     0.6829,
+     1,
+     1,
+     "objTake",
+     ""
+    ]
+   ],
+   "plans": [
+    "드래곤 견제",
+    "드래곤 처치"
+   ],
+   "waves": [
+    0.5,
+    0.5,
+    0.566
+   ]
+  },
+  {
+   "t": 1225,
+   "ps": [
+    [
+     "p31",
+     0.6692,
+     0.684,
+     1,
+     1,
+     "objContest",
+     ""
+    ],
+    [
+     "p32",
+     0.6898,
+     0.6863,
+     1,
+     1,
+     "objContest",
+     ""
+    ],
+    [
+     "p238",
+     0.6639,
+     0.6951,
+     1,
+     1,
+     "objContest",
+     ""
+    ],
+    [
+     "p34",
+     0.6685,
+     0.7149,
+     1,
+     1,
+     "objContest",
+     ""
+    ],
+    [
+     "p35",
+     0.6813,
+     0.7109,
+     1,
+     1,
+     "objContest",
+     ""
+    ],
+    [
+     "p1",
+     0.6839,
+     0.6791,
+     1,
+     1,
+     "objTake",
+     ""
+    ],
+    [
+     "p2",
+     0.6815,
+     0.7021,
+     1,
+     1,
+     "objTake",
+     ""
+    ],
+    [
+     "p3",
+     0.6648,
+     0.7106,
+     1,
+     1,
+     "objTake",
+     ""
+    ],
+    [
+     "p4",
+     0.6791,
+     0.6968,
+     1,
+     1,
+     "objTake",
+     ""
+    ],
+    [
+     "p5",
+     0.6919,
+     0.7183,
+     1,
+     1,
+     "objTake",
+     ""
+    ]
+   ],
+   "plans": [
+    "드래곤 견제",
+    "드래곤 처치"
+   ],
+   "waves": [
+    0.5,
+    0.5,
+    0.56
+   ]
+  },
+  {
+   "t": 1230,
+   "ps": [
+    [
+     "p31",
+     0.7706,
+     0.7504,
+     1,
+     1,
+     "retreat",
+     ""
+    ],
+    [
+     "p32",
+     0.7661,
+     0.7572,
+     1,
+     1,
+     "retreat",
+     ""
+    ],
+    [
+     "p238",
+     0.7742,
+     0.7431,
+     1,
+     1,
+     "recall",
+     ""
+    ],
+    [
+     "p34",
+     0.613,
+     0.6328,
+     1,
+     1,
+     "retreat",
+     ""
+    ],
+    [
+     "p35",
+     0.7704,
+     0.7289,
+     1,
+     1,
+     "retreat",
+     ""
+    ],
+    [
+     "p1",
+     0.7121,
+     0.6574,
+     1,
+     1,
+     "objTake",
+     ""
+    ],
+    [
+     "p2",
+     0.6778,
+     0.6473,
+     1,
+     1,
+     "objTake",
+     ""
+    ],
+    [
+     "p3",
+     0.6887,
+     0.6536,
+     1,
+     1,
+     "objTake",
+     ""
+    ],
+    [
+     "p4",
+     0.6839,
+     0.6421,
+     1,
+     1,
+     "objTake",
+     ""
+    ],
+    [
+     "p5",
+     0.7012,
+     0.6639,
+     1,
+     1,
+     "objTake",
+     ""
+    ]
+   ],
+   "plans": [
+    "미드 그룹 + 사이드",
+    "바론 처치"
+   ],
+   "waves": [
+    0.5,
+    0.5,
+    0.554
+   ]
+  },
+  {
+   "t": 1235,
+   "ps": [
+    [
+     "p31",
+     0.689,
+     0.8448,
+     1,
+     1,
+     "retreat",
+     ""
+    ],
+    [
+     "p32",
+     0.6534,
+     0.8266,
+     1,
+     1,
+     "retreat",
+     ""
+    ],
+    [
+     "p238",
+     0.6825,
+     0.8366,
+     1,
+     1,
+     "recall",
+     ""
+    ],
+    [
+     "p34",
+     0.4704,
+     0.6741,
+     1,
+     1,
+     "retreat",
+     ""
+    ],
+    [
+     "p35",
+     0.6972,
+     0.8356,
+     1,
+     1,
+     "retreat",
+     ""
+    ],
+    [
+     "p1",
+     0.664,
+     0.6122,
+     1,
+     1,
+     "objTake",
+     ""
+    ],
+    [
+     "p2",
+     0.6261,
+     0.6001,
+     1,
+     1,
+     "objTake",
+     ""
+    ],
+    [
+     "p3",
+     0.6398,
+     0.6061,
+     1,
+     1,
+     "objTake",
+     ""
+    ],
+    [
+     "p4",
+     0.634,
+     0.5929,
+     1,
+     1,
+     "objTake",
+     ""
+    ],
+    [
+     "p5",
+     0.6527,
+     0.6174,
+     1,
+     1,
+     "objTake",
+     ""
+    ]
+   ],
+   "plans": [
+    "미드 그룹 + 사이드",
+    "바론 처치"
+   ],
+   "waves": [
+    0.5,
+    0.5,
+    0.548
+   ]
+  },
+  {
+   "t": 1240,
+   "ps": [
+    [
+     "p31",
+     0.8048,
+     0.8793,
+     1,
+     1,
+     "side",
+     ""
+    ],
+    [
+     "p32",
+     0.5091,
+     0.8323,
+     1,
+     1,
+     "group",
+     ""
+    ],
+    [
+     "p238",
+     0.6825,
+     0.8366,
+     1,
+     1,
+     "recall",
+     "recall"
+    ],
+    [
+     "p34",
+     0.4326,
+     0.6004,
+     1,
+     1,
+     "group",
+     ""
+    ],
+    [
+     "p35",
+     0.6305,
+     0.7609,
+     1,
+     1,
+     "group",
+     ""
+    ],
+    [
+     "p1",
+     0.614,
+     0.57,
+     1,
+     1,
+     "objTake",
+     ""
+    ],
+    [
+     "p2",
+     0.574,
+     0.5556,
+     1,
+     1,
+     "objTake",
+     ""
+    ],
+    [
+     "p3",
+     0.5854,
+     0.5616,
+     1,
+     1,
+     "objTake",
+     ""
+    ],
+    [
+     "p4",
+     0.5813,
+     0.548,
+     1,
+     1,
+     "objTake",
+     ""
+    ],
+    [
+     "p5",
+     0.6008,
+     0.5713,
+     1,
+     1,
+     "objTake",
+     ""
+    ]
+   ],
+   "plans": [
+    "미드 그룹 + 사이드",
+    "바론 처치"
+   ],
+   "waves": [
+    0.5,
+    0.5,
+    0.542
+   ]
+  }
+ ],
+ "events": [
+  {
+   "type": "dragon",
+   "dragon": "바람",
+   "soul": false,
+   "big": false,
+   "side": 1,
+   "stolen": false,
+   "pos": [
+    0.675,
+    0.7
+   ],
+   "parts": [
+    "p1",
+    "p2",
+    "p3",
+    "p4",
+    "p5"
+   ],
+   "progSide": 1,
+   "start": 1195,
+   "spawnedAt": 990,
+   "obj": "dragon",
+   "t": 1225,
+   "id": 104
+  }
+ ],
+ "plans": [
+  {
+   "plan": {
+    "kind": "midGroup",
+    "pri": 1,
+    "since": 1230,
+    "until": 11239,
+    "dur": 9999
+   },
+   "label": "미드 그룹 + 사이드"
+  },
+  {
+   "plan": {
+    "kind": "objTake",
+    "pri": 7.3,
+    "since": 1230,
+    "until": 1320,
+    "key": "baron",
+    "parts": [
+     "p1",
+     "p2",
+     "p3",
+     "p4",
+     "p5"
+    ],
+    "dur": 80,
+    "dead0": 0,
+    "en0": 0
+   },
+   "label": "바론 처치"
+  }
+ ],
+ "objectives": {
+  "dragon": {
+   "alive": false,
+   "next": 1525,
+   "prog": null,
+   "spawnedAt": 990,
+   "done": false,
+   "type": "바람"
+  },
+  "grubs": {
+   "alive": false,
+   "next": 480,
+   "prog": null,
+   "spawnedAt": 480,
+   "done": true
+  },
+  "herald": {
+   "alive": false,
+   "next": 900,
+   "prog": null,
+   "spawnedAt": 900,
+   "done": true
+  },
+  "baron": {
+   "alive": true,
+   "next": 1200,
+   "prog": null,
+   "spawnedAt": 1200,
+   "done": false
+  },
+  "elder": {
+   "alive": false,
+   "next": null,
+   "prog": null,
+   "spawnedAt": null,
+   "done": false
+  },
+  "atakhan": {
+   "alive": false,
+   "next": null,
+   "prog": null,
+   "spawnedAt": null,
+   "done": true
+  }
+ },
+ "waves": {
+  "TOP": {
+   "s": 0.5,
+   "n": [
+    0,
+    30
+   ],
+   "atRed": false,
+   "atBlue": false
+  },
+  "MID": {
+   "s": 0.5,
+   "n": [
+    30,
+    0
+   ],
+   "atRed": false,
+   "atBlue": false
+  },
+  "BOT": {
+   "s": 0.5417810385533877,
+   "n": [
+    0,
+    30
+   ],
+   "atRed": false,
+   "atBlue": false
+  }
+ },
+ "structures": [
+  {
+   "towers": {
+    "TOP": [
+     0.9279999999999999,
+     1,
+     1
+    ],
+    "MID": [
+     0,
+     0.35808,
+     1
+    ],
+    "BOT": [
+     0,
+     1,
+     1
+    ]
+   },
+   "inhibs": {
+    "TOP": {
+     "alive": true,
+     "at": 0,
+     "hp": 1
+    },
+    "MID": {
+     "alive": true,
+     "at": 0,
+     "hp": 1
+    },
+    "BOT": {
+     "alive": true,
+     "at": 0,
+     "hp": 1
+    }
+   },
+   "nexusTowerHp": [
+    1,
+    1
+   ],
+   "nexusHp": 1
+  },
+  {
+   "towers": {
+    "TOP": [
+     0,
+     1,
+     1
+    ],
+    "MID": [
+     0.8545,
+     1,
+     1
+    ],
+    "BOT": [
+     0.776,
+     1,
+     1
+    ]
+   },
+   "inhibs": {
+    "TOP": {
+     "alive": true,
+     "at": 0,
+     "hp": 1
+    },
+    "MID": {
+     "alive": true,
+     "at": 0,
+     "hp": 1
+    },
+    "BOT": {
+     "alive": true,
+     "at": 0,
+     "hp": 1
+    }
+   },
+   "nexusTowerHp": [
+    1,
+    1
+   ],
+   "nexusHp": 1
+  }
+ ]
+}
